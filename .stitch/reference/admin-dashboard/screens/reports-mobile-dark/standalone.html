@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Reports &amp; Issues (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="550b0c6dcbe78327===../../design-systems/graphite-jade-editorial-font/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-cobalt': '#5EEAD4',
+        'brand-emerald': '#4ADE80',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#14B8A6',
+        'light-on-primary-container': '#CCFBF1',
+        'light-secondary': '#15803D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCFCE7',
+        'light-on-secondary-container': '#14532D',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F2FBF7',
+        'light-on-background': '#0F1F1C',
+        'light-surface': '#F2FBF7',
+        'light-surface-dim': '#D5E5DF',
+        'light-surface-bright': '#F2FBF7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EAF5F0',
+        'light-surface-container': '#E0EFE9',
+        'light-surface-container-high': '#D6E8E1',
+        'light-surface-container-highest': '#CCE0D8',
+        'light-on-surface': '#0F1F1C',
+        'light-surface-variant': '#D6E8E1',
+        'light-on-surface-variant': '#3D524C',
+        'light-outline': '#68827B',
+        'light-outline-variant': '#B8CEC7',
+        'light-inverse-surface': '#192E29',
+        'light-inverse-on-surface': '#E2F4EF',
+        'light-inverse-primary': '#5EEAD4',
+        'light-available': '#15803D',
+        'light-on-available': '#FFFFFF',
+        'light-available-container': '#DCFCE7',
+        'light-on-available-container': '#14532D',
+        'light-occupied': '#475569',
+        'light-on-occupied': '#FFFFFF',
+        'light-occupied-container': '#E2E8F0',
+        'light-on-occupied-container': '#1E293B',
+        'light-unknown': '#B45309',
+        'light-on-unknown': '#FFFFFF',
+        'light-unknown-container': '#FEF3C7',
+        'light-on-unknown-container': '#78350F',
+        'light-restricted': '#B91C1C',
+        'light-on-restricted': '#FFFFFF',
+        'light-restricted-container': '#FEE2E2',
+        'light-on-restricted-container': '#7F1D1D',
+        'dark-primary': '#5EEAD4',
+        'dark-on-primary': '#042F2E',
+        'dark-primary-container': '#0F766E',
+        'dark-on-primary-container': '#CCFBF1',
+        'dark-secondary': '#4ADE80',
+        'dark-on-secondary': '#052E16',
+        'dark-secondary-container': '#166534',
+        'dark-on-secondary-container': '#BBF7D0',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#431407',
+        'dark-tertiary-container': '#9A3412',
+        'dark-on-tertiary-container': '#FFEDD5',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#071210',
+        'dark-on-background': '#E2F4EF',
+        'dark-surface': '#071210',
+        'dark-surface-dim': '#071210',
+        'dark-surface-bright': '#213933',
+        'dark-surface-container-lowest': '#040C0B',
+        'dark-surface-container-low': '#0D1B18',
+        'dark-surface-container': '#122420',
+        'dark-surface-container-high': '#192E29',
+        'dark-surface-container-highest': '#213933',
+        'dark-on-surface': '#E2F4EF',
+        'dark-surface-variant': '#2D4640',
+        'dark-on-surface-variant': '#9DBAB2',
+        'dark-outline': '#64857C',
+        'dark-outline-variant': '#2D4640',
+        'dark-inverse-surface': '#E2F4EF',
+        'dark-inverse-on-surface': '#0D1B18',
+        'dark-inverse-primary': '#0F766E',
+        'dark-available': '#4ADE80',
+        'dark-on-available': '#052E16',
+        'dark-available-container': '#064E3B',
+        'dark-on-available-container': '#A7F3D0',
+        'dark-occupied': '#94A3B8',
+        'dark-on-occupied': '#0F172A',
+        'dark-occupied-container': '#1E293B',
+        'dark-on-occupied-container': '#CBD5E1',
+        'dark-unknown': '#FBBF24',
+        'dark-on-unknown': '#451A03',
+        'dark-unknown-container': '#451A03',
+        'dark-on-unknown-container': '#FDE68A',
+        'dark-restricted': '#F87171',
+        'dark-on-restricted': '#450A0A',
+        'dark-restricted-container': '#450A0A',
+        'dark-on-restricted-container': '#FECACA',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'serif'],
+        'headline': ['"Playfair Display"', 'serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'drawer-enter': '240ms',
+        'drawer-exit': '160ms',
+        'marker-select': '180ms',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex flex-col bg-dark-surface">
+
+    <header class="px-4 pt-4 pb-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"></path>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"></rect>
+            </svg>
+          </div>
+          <div>
+            <span class="font-label text-label-lg text-dark-on-surface block leading-none">SthalSync Admin</span>
+            <span class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+        </div>
+        <a href="../admin-reports-mobile-light/AdminReportsMobileLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+        </a>
+      </div>
+      <div>
+        <h1 class="font-headline text-headline-md text-dark-on-surface">Reports &amp; Issues</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Requires admin review · Does not auto-update zones</p>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-3.5">
+
+      <!-- 2x2 Summary KPIs -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3">
+          <span class="font-label text-label-sm text-dark-on-surface-variant block">Total (Demo)</span>
+          <span class="font-headline text-headline-md text-dark-on-surface tabular-nums">42</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3">
+          <span class="font-label text-label-sm text-dark-on-surface-variant block">Pending (Demo)</span>
+          <span class="font-headline text-headline-md text-dark-restricted tabular-nums">9</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3">
+          <span class="font-label text-label-sm text-dark-on-surface-variant block">Verified (Demo)</span>
+          <span class="font-headline text-headline-md text-dark-primary tabular-nums">18</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3">
+          <span class="font-label text-label-sm text-dark-on-surface-variant block">Resolved (Demo)</span>
+          <span class="font-headline text-headline-md text-dark-available tabular-nums">15</span>
+        </div>
+      </div>
+
+      <!-- Selected Report Inspector Card -->
+      <section aria-label="Selected report" class="rounded border border-dark-primary bg-dark-surface-container-lowest p-3.5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="font-mono text-mono-sm text-dark-primary">RPT-882 · DEMO</span>
+            <h2 class="font-label text-label-lg text-dark-on-surface">Obstructed Parking — Indiranagar</h2>
+          </div>
+          <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-restricted">PENDING</span>
+        </div>
+        <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">IMG_4092 · UNVERIFIED</span>
+          <span class="font-mono text-mono-sm text-dark-primary">CONF 64%</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-10 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm">Under Review</button>
+          <button type="button" class="min-h-10 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm">Verify</button>
+        </div>
+      </section>
+
+      <!-- Other Reports -->
+      <div class="flex flex-col gap-2.5">
+        <article class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-mono text-mono-sm text-dark-primary">RPT-881 · 18 DEC</span>
+            <span class="font-body text-body-sm text-dark-on-surface block">Incorrect availability · Koramangala</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-primary">UNDER REVIEW</span>
+        </article>
+        <article class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-mono text-mono-sm text-dark-primary">RPT-875 · 17 DEC</span>
+            <span class="font-body text-body-sm text-dark-on-surface block">Damaged infrastructure · Church St</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-available">RESOLVED</span>
+        </article>
+      </div>
+
+    </main>
+
+    <nav aria-label="Mobile admin navigation" class="sticky bottom-0 z-20 border-t border-dark-outline-variant bg-dark-surface-container-lowest px-2 py-1.5 grid grid-cols-4 gap-1">
+      <a href="../admin-overview-mobile-dark/AdminOverviewMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="../admin-inventory-mobile-dark/AdminInventoryMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+        <span class="font-label text-label-sm">Inventory</span>
+      </a>
+      <a href="../admin-reports-mobile-dark/AdminReportsMobileDark.html" aria-current="page" class="min-h-11 rounded bg-dark-primary text-dark-on-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+        <span class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="../admin-analytics-mobile-dark/AdminAnalyticsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+        <span class="font-label text-label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

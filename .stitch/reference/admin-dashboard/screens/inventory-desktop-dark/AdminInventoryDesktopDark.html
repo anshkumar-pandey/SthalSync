@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Parking Inventory (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex bg-dark-surface">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside aria-label="Admin navigation" class="w-60 shrink-0 min-h-screen border-r border-dark-outline-variant bg-dark-surface-container-low flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="px-5 py-4 border-b border-dark-outline-variant flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE</span>
+          </div>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1">
+          <a href="../admin-overview-desktop-dark/AdminOverviewDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../admin-inventory-desktop-dark/AdminInventoryDesktopDark.html" aria-current="page" class="min-h-10 px-3 rounded bg-dark-primary text-dark-on-primary flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+            <span data-design-text-token="label-lg">Parking Inventory</span>
+          </a>
+          <a href="../admin-reports-desktop-dark/AdminReportsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg">Reports &amp; Issues</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface tabular-nums">14</span>
+          </a>
+          <a href="../admin-analytics-desktop-dark/AdminAnalyticsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="../permits-desktop-dark/PermitsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Permits</span>
+          </a>
+          <a href="#settings" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DEMO</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-dark-outline-variant flex flex-col gap-2 bg-dark-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">AR</div>
+          <div class="min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-tight">Ananya Rao</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">OPS LEAD · DEMO</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">12.9716° N · 77.5946° E</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Telemetry Header -->
+      <header class="px-6 py-3.5 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Parking Inventory</h1>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Manage registered parking zones, capacity, and verification metadata (Demo).</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">location_city</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Bengaluru Central (Demo)</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span class="w-2 h-2 rounded-full bg-dark-available"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">SYNC 2M AGO</span>
+          </div>
+          <button type="button" aria-label="Notification centre" class="relative w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute -top-1.5 -right-1.5 px-1 rounded-sm bg-dark-primary text-dark-on-primary tabular-nums">3</span>
+          </button>
+          <a href="../admin-inventory-desktop-light/AdminInventoryDesktopLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Inventory Workspace -->
+      <main class="flex-1 p-6 flex flex-col gap-5">
+
+        <!-- Search, Filters & Actions Bar -->
+        <section aria-label="Inventory filters and actions" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="relative w-64">
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="inv-search" type="search" placeholder="Search zone ID or name..." class="w-full min-h-10 pl-9 pr-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+
+            <select id="inv-status-filter" aria-label="Filter by availability status" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              <option value="ALL">Status: All</option>
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="OCCUPIED">OCCUPIED</option>
+              <option value="UNKNOWN">UNKNOWN</option>
+              <option value="NOT_ALLOWED">NOT_ALLOWED</option>
+              <option value="TEMPORARILY_CLAIMED">TEMPORARILY_CLAIMED</option>
+            </select>
+
+            <select id="inv-cat-filter" aria-label="Filter by parking category" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              <option value="ALL">Category: All</option>
+              <option value="Multi-Bay">Multi-Bay</option>
+              <option value="Curbside">Curbside</option>
+              <option value="Surface Lot">Surface Lot</option>
+              <option value="EV Hub">EV Hub</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="toggle-empty-btn" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Empty State</button>
+            <button type="button" class="min-h-10 px-3.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg">Export Inventory</span>
+            </button>
+            <button type="button" class="min-h-10 px-4 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add Parking Zone</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Inventory Table + Right Inspector -->
+        <section aria-label="Parking inventory table and inspector" class="grid grid-cols-12 gap-5 items-start">
+
+          <div class="col-span-8 rounded border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden">
+            <div class="px-4 py-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Registered Parking Zones (Demo)</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">5 DEMO RECORDS · PROTOTYPE ONLY</span>
+            </div>
+
+            <div id="inv-empty" hidden class="p-10 flex flex-col items-center justify-center text-center gap-2">
+              <span class="material-symbols-outlined text-[32px] text-dark-on-surface-variant" aria-hidden="true">local_parking</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">No Parking Zones Match</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Adjust your search or filter criteria, or add a demo parking zone.</p>
+            </div>
+
+            <div id="inv-table-wrap" class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                    <th class="px-3.5 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">ZONE ID</th>
+                    <th class="px-3.5 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Parking Zone</th>
+                    <th class="px-3.5 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Location</th>
+                    <th class="px-3.5 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">CAP</th>
+                    <th class="px-3.5 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">AVAIL</th>
+                    <th class="px-3.5 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Status</th>
+                    <th class="px-3.5 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">UPDATED</th>
+                    <th class="px-3.5 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant">
+                  <tr class="bg-dark-surface-container cursor-pointer">
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">ZN-104</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface">Church Street Multi-Bay</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface-variant">MG Road Sector 2</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">120</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-available tabular-nums">38</td>
+                    <td class="px-3.5 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-available">AVAILABLE</span></td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">2m ago</td>
+                    <td class="px-3.5 py-3"><button type="button" class="font-label text-label-sm text-dark-primary hover:underline">Edit</button></td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">ZN-211</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface">Brigade Plaza Curbside</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface-variant">Brigade Road</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">45</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-restricted tabular-nums">0</td>
+                    <td class="px-3.5 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-restricted">OCCUPIED</span></td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">1m ago</td>
+                    <td class="px-3.5 py-3"><button type="button" class="font-label text-label-sm text-dark-primary hover:underline">Edit</button></td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">ZN-309</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface">Cubbon Perimeter Lot</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface-variant">Kasturba Road</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">80</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">--</td>
+                    <td class="px-3.5 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant">UNKNOWN</span></td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">52m ago</td>
+                    <td class="px-3.5 py-3"><button type="button" class="font-label text-label-sm text-dark-primary hover:underline">Edit</button></td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">ZN-402</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface">Indiranagar 100ft Bay</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface-variant">Indiranagar</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">30</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">4</td>
+                    <td class="px-3.5 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary">TEMPORARILY_CLAIMED</span></td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">6m ago</td>
+                    <td class="px-3.5 py-3"><button type="button" class="font-label text-label-sm text-dark-primary hover:underline">Edit</button></td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">ZN-518</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface">Vidhana Transit Frontage</td>
+                    <td class="px-3.5 py-3 font-body text-body-sm text-dark-on-surface-variant">Ambedkar Veedhi</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">18</td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-restricted tabular-nums">0</td>
+                    <td class="px-3.5 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-restricted">NOT_ALLOWED</span></td>
+                    <td class="px-3.5 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">14m ago</td>
+                    <td class="px-3.5 py-3"><button type="button" class="font-label text-label-sm text-dark-primary hover:underline">Edit</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right-Side Zone Details Inspector -->
+          <aside aria-label="Zone details inspector" class="col-span-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-dark-outline-variant">
+              <div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">ZONE INSPECTOR · DEMO</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Church Street Multi-Bay</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-available">AVAILABLE</span>
+            </div>
+
+            <div class="flex flex-col gap-2 text-body-sm">
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Zone ID</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface">ZN-104 (DEMO)</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Coordinates</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums">12.9752° N, 77.6045° E</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Category</span>
+                <span class="text-dark-on-surface">Multi-Bay</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Permitted Vehicles</span>
+                <span class="text-dark-on-surface">2W, 4W, EV</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Schedule</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface">06:00–23:00</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Verification</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface">DEMO / UNVERIFIED</span>
+              </div>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-3">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">PROTOTYPE NOTICE</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Edits are simulated locally in this UI prototype and are not persisted to a municipal database.</p>
+            </div>
+
+            <button type="button" class="w-full min-h-10 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+              <span data-design-text-token="label-lg">Edit Zone Metadata</span>
+            </button>
+          </aside>
+
+        </section>
+
+        <!-- Add / Edit Zone Panel -->
+        <section aria-label="Add or edit parking zone" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-dark-outline-variant flex-wrap">
+            <div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">ZONE EDITOR · PROTOTYPE ONLY</span>
+              <h2 id="zone-form-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Add / Edit Parking Zone</h2>
+            </div>
+            <div role="group" aria-label="Form state preview" class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-fstate="add" class="fstate-btn px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Add Zone</button>
+              <button type="button" data-fstate="edit" class="fstate-btn px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Edit Zone</button>
+              <button type="button" data-fstate="error" class="fstate-btn px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Validation Error</button>
+              <button type="button" data-fstate="saved" class="fstate-btn px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Save Confirmation</button>
+            </div>
+          </div>
+
+          <div id="zone-form-saved" hidden class="p-4 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[22px] text-dark-available" aria-hidden="true">check_circle</span>
+              <div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">Prototype Save Simulated</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Demo record updated in UI preview only. Not saved to any real municipal database.</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">DEMO ONLY</span>
+          </div>
+
+          <form class="grid grid-cols-4 gap-3.5">
+            <div class="flex flex-col gap-1">
+              <label for="zf-name" class="font-label text-label-sm text-dark-on-surface">Zone Name</label>
+              <input id="zf-name" type="text" value="Church Street Multi-Bay" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-addr" class="font-label text-label-sm text-dark-on-surface">Address / Location</label>
+              <input id="zf-addr" type="text" value="MG Road Sector 2, Bengaluru" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-coords" class="font-label text-label-sm text-dark-on-surface">Geographic Coordinates</label>
+              <input id="zf-coords" type="text" value="12.9752, 77.6045" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-cat" class="font-label text-label-sm text-dark-on-surface">Parking Category</label>
+              <select id="zf-cat" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                <option>Multi-Bay</option>
+                <option>Curbside</option>
+                <option>Surface Lot</option>
+                <option>EV Hub</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-cap" class="font-label text-label-sm text-dark-on-surface">Total Capacity</label>
+              <input id="zf-cap" type="number" value="120" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+              <span id="zf-cap-error" hidden class="font-body text-body-sm text-dark-restricted">Capacity must be greater than 0.</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-veh" class="font-label text-label-sm text-dark-on-surface">Permitted Vehicles</label>
+              <input id="zf-veh" type="text" value="2W, 4W, EV" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-sched" class="font-label text-label-sm text-dark-on-surface">Operating Schedule</label>
+              <input id="zf-sched" type="text" value="06:00 - 23:00 Daily" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="zf-ver" class="font-label text-label-sm text-dark-on-surface">Verification Status</label>
+              <select id="zf-ver" class="min-h-10 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                <option>DEMO / UNVERIFIED</option>
+                <option>DEMO / ADMIN REVIEWED</option>
+              </select>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const emptyBox = document.getElementById('inv-empty');
+      const tableWrap = document.getElementById('inv-table-wrap');
+      document.getElementById('toggle-empty-btn').addEventListener('click', function () {
+        const showEmpty = emptyBox.hidden;
+        emptyBox.hidden = !showEmpty;
+        tableWrap.hidden = showEmpty;
+      });
+
+      const savedBanner = document.getElementById('zone-form-saved');
+      const capError = document.getElementById('zf-cap-error');
+      const capInput = document.getElementById('zf-cap');
+      const formTitle = document.getElementById('zone-form-title');
+      document.querySelectorAll('.fstate-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const s = btn.dataset.fstate;
+          savedBanner.hidden = s !== 'saved';
+          capError.hidden = s !== 'error';
+          capInput.value = s === 'error' ? '0' : '120';
+          formTitle.textContent = s === 'add' ? 'Add New Parking Zone (Demo)' : 'Edit Parking Zone (Demo)';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

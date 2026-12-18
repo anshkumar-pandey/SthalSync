@@ -1,12 +1,6 @@
-import {
-  Bookmark,
-  Compass,
-  Route,
-  ShieldCheck,
-  SlidersHorizontal,
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import type { NavSectionId } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
@@ -21,11 +15,12 @@ const NAV_ITEMS: Array<{
   id: NavSectionId;
   label: string;
   to: string;
-  Icon: typeof Compass;
+  iconName: string;
 }> = [
-  { id: 'explore', label: 'Explore map', to: '/explore', Icon: Compass },
-  { id: 'saved', label: 'Saved bays', to: '/saved', Icon: Bookmark },
-  { id: 'routes', label: 'Active routes', to: '/routes', Icon: Route },
+  { id: 'explore', label: 'Explore map', to: '/explore', iconName: 'explore' },
+  { id: 'saved', label: 'Saved bays', to: '/saved', iconName: 'bookmark' },
+  { id: 'routes', label: 'Active routes', to: '/routes', iconName: 'alt_route' },
+  { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user' },
 ];
 
 export function LeftNavRail({
@@ -44,13 +39,13 @@ export function LeftNavRail({
           to="/explore"
           onClick={() => onSelectSection('explore')}
           aria-label="SthalSync Home"
-          className="w-10 h-10 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="w-10 h-10 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <SthalSyncBrandMark size={22} variant="desktop" />
         </Link>
 
         <nav className="flex flex-col items-center gap-gutter-sm">
-          {NAV_ITEMS.map(({ id, label, to, Icon }) => {
+          {NAV_ITEMS.map(({ id, label, to, iconName }) => {
             const active = activeSection === id;
             return (
               <Link
@@ -66,25 +61,10 @@ export function LeftNavRail({
                     : 'border-transparent text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface'
                 )}
               >
-                <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                <MaterialIcon name={iconName} size={20} filled={active} />
               </Link>
             );
           })}
-
-          <button
-            type="button"
-            onClick={onOpenPermits}
-            aria-label="Permit wallet"
-            aria-current={activeSection === 'permits' ? 'page' : undefined}
-            className={cn(
-              'w-11 h-11 rounded border flex items-center justify-center transition-colors duration-state-change ease-state-change',
-              activeSection === 'permits'
-                ? 'border-transparent bg-primary text-on-primary'
-                : 'border-transparent text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface'
-            )}
-          >
-            <ShieldCheck size={20} strokeWidth={2} aria-hidden="true" />
-          </button>
         </nav>
       </div>
 
@@ -95,7 +75,7 @@ export function LeftNavRail({
           aria-label="Settings"
           className="w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change"
         >
-          <SlidersHorizontal size={20} strokeWidth={2} aria-hidden="true" />
+          <MaterialIcon name="tune" size={20} />
         </button>
         <button
           type="button"

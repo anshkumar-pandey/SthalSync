@@ -5,50 +5,110 @@ import {
   ImageOverlay,
   MapContainer,
   Marker,
+  Pane,
   Polygon,
   Polyline,
   useMap,
 } from 'react-leaflet';
-import satDarkUrl from '@/assets/map_satellite_dark.jpg';
-import satLightUrl from '@/assets/map_satellite_light.jpg';
+import satDarkJadeUrl from '@/assets/map_satellite_dark_jade.jpg';
+import satLightTealUrl from '@/assets/map_satellite_teal.jpg';
 import { useTheme } from '@/context/ThemeContext';
 import {
-  ARTERIAL_ROAD_LINES,
-  BUILDING_FOOTPRINTS,
-  COORDINATE_GRID_LINES,
-  CUBBON_PARK_POLYGON,
   DESKTOP_MAP_CENTER,
   EAST_CLUSTER_POS,
   MAP_BOUNDS,
   MG_ROAD_RESTRICTED_POS,
   MOBILE_MAP_CENTER,
   SATELLITE_IMAGE_BOUNDS,
-  SECONDARY_KEYLINES,
-  SECONDARY_STREET_LINES,
   STREET_LABELS,
   USER_GPS_POSITION,
 } from '@/data/bengaluruCartography';
-import type { ParkingZone } from '@/types/parking';
+import type { DemoRouteOption, LatLngTuple, ParkingZone } from '@/types/parking';
 
 interface BengaluruMapProps {
   zones: ParkingZone[];
-  selectedZone: ParkingZone;
+  selectedZone: ParkingZone | null;
   onSelectZone: (zoneId: string) => void;
   showRestrictedZone: boolean;
   showClusterBadge: boolean;
   onClusterClick: () => void;
   isMobile: boolean;
   onMapReady: (map: L.Map) => void;
+  variantMode?: 'explore' | 'saved' | 'routes';
+  showStreetLabels?: boolean;
+  routeOptions?: DemoRouteOption[];
+  selectedRoute?: DemoRouteOption | null;
+  showRoutesOnMap?: boolean;
+  routesReversed?: boolean;
 }
 
-function readCssRgb(varName: string, fallback: string): string {
-  if (typeof window === 'undefined') return fallback;
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue(varName)
-    .trim();
-  if (!raw) return fallback;
-  return `rgb(${raw})`;
-}
+const WASH_POLYGON: LatLngTuple[] = [
+  [SATELLITE_IMAGE_BOUNDS[0][0], SATELLITE_IMAGE_BOUNDS[0][1]],
+  [SATELLITE_IMAGE_BOUNDS[1][0], SATELLITE_IMAGE_BOUNDS[0][1]],
+  [SATELLITE_IMAGE_BOUNDS[1][0], SATELLITE_IMAGE_BOUNDS[1][1]],
+  [SATELLITE_IMAGE_BOUNDS[0][0], SATELLITE_IMAGE_BOUNDS[1][1]],
+];
+
+const SATELLITE_PALETTE = {
+  light: {
+    monoFont: "'Spline Sans Mono', monospace",
+    washFill: '#EDF6F2',
+    washOpacity: 0.45,
+    primary: '#00433C',
+    onPrimary: '#FFFFFF',
+    pulseDot: '#99F6E4',
+    pulseTint: 'rgba(0, 67, 60, 0.2)',
+    available: '#0F5C53',
+    onAvailable: '#FFFFFF',
+    occupied: '#475569',
+    onOccupied: '#FFFFFF',
+    unknown: '#B45309',
+    onUnknown: '#FFFFFF',
+    restricted: '#B91C1C',
+    restrictedContainer: '#FEE2E2',
+    onRestrictedContainer: '#7F1D1D',
+    surfaceLowest: '#FFFFFF',
+    clusterBg: '#2A3230',
+    clusterFg: '#EAF3EF',
+    clusterBorder: '#FFFFFF',
+    youPillBg: '#2A3230',
+    youPillFg: '#EAF3EF',
+    youPillBorder: 'transparent',
+    labelStreet: '#151D1B',
+    labelPark: '#134E4A',
+    labelHalo: '#EDF6F2',
+  },
+  dark: {
+    monoFont: "'Spline Sans Mono', monospace",
+    washFill: '#040C0B',
+    washOpacity: 0.45,
+    primary: '#5EEAD4',
+    onPrimary: '#042F2E',
+    pulseDot: '#064E3B',
+    pulseTint: 'rgba(94, 234, 212, 0.25)',
+    available: '#4ADE80',
+    onAvailable: '#052E16',
+    occupied: '#94A3B8',
+    onOccupied: '#0F172A',
+    unknown: '#FBBF24',
+    onUnknown: '#451A03',
+    restricted: '#F87171',
+    restrictedContainer: '#450A0A',
+    onRestrictedContainer: '#FECACA',
+    surfaceLowest: '#040C0B',
+    clusterBg: '#213933',
+    clusterFg: '#E2F4EF',
+    clusterBorder: '#5EEAD4',
+    youPillBg: '#213933',
+    youPillFg: '#E2F4EF',
+    youPillBorder: '#2D4640',
+    labelStreet: '#E2F4EF',
+    labelPark: '#6EE7B7',
+    labelHalo: '#071210',
+  },
+} as const;
+
+type MapPalette = (typeof SATELLITE_PALETTE)['light'] | (typeof SATELLITE_PALETTE)['dark'];
 
 function MapInstanceBridge({
   onMapReady,
@@ -72,7 +132,20 @@ function MapInstanceBridge({
         { animate: false }
       );
     }, 60);
-    return () => window.clearTimeout(timer);
+
+    const container = map.getContainer();
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ animate: false });
+          })
+        : null;
+    observer?.observe(container);
+
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, [map, isMobile]);
 
   return null;
@@ -82,47 +155,49 @@ function createZoneBeaconIcon(
   zone: ParkingZone,
   selected: boolean,
   isMobile: boolean,
-  colors: {
-    primary: string;
-    onPrimary: string;
-    available: string;
-    onAvailable: string;
-    availableContainer: string;
-    occupied: string;
-    onOccupied: string;
-    unknown: string;
-    onUnknown: string;
-    surfaceLowest: string;
-    monoFont: string;
-  }
+  palette: MapPalette,
+  variantMode: 'explore' | 'saved' | 'routes'
 ): L.DivIcon {
-  const label = isMobile ? zone.mobileMarkerLabel : zone.desktopMarkerLabel;
-  let bg = colors.available;
-  let fg = colors.onAvailable;
+  const isSavedMode = variantMode === 'saved';
+  const isRoutesMode = variantMode === 'routes';
+  const label = isRoutesMode
+    ? zone.savedStatusLabel
+    : isSavedMode
+      ? zone.status === 'unknown'
+        ? '?'
+        : zone.savedStatusLabel
+      : isMobile
+        ? zone.mobileMarkerLabel
+        : zone.desktopMarkerLabel;
+  let bg: string = palette.available;
+  let fg: string = palette.onAvailable;
 
   if (selected) {
-    bg = colors.primary;
-    fg = colors.onPrimary;
+    bg = palette.primary;
+    fg = palette.onPrimary;
   } else if (zone.status === 'occupied') {
-    bg = colors.occupied;
-    fg = colors.onOccupied;
+    bg = palette.occupied;
+    fg = palette.onOccupied;
   } else if (zone.status === 'unknown') {
-    bg = colors.unknown;
-    fg = colors.onUnknown;
+    bg = palette.unknown;
+    fg = palette.onUnknown;
   }
 
-  const showDot = selected && zone.status === 'available';
-  const showHelpIcon = !selected && zone.status === 'unknown' && !isMobile;
+  const showDot = selected && (isSavedMode || (!isRoutesMode && zone.status === 'available'));
+  const showParkingIcon = isRoutesMode && selected && !isMobile;
+  const showHelpIcon = !isSavedMode && !isRoutesMode && !selected && zone.status === 'unknown' && !isMobile;
   const borderWidth = selected ? '2px' : '1px';
-  const scale = selected ? 'scale(1.1)' : 'scale(1)';
-  const displayLabel = selected && zone.status === 'available'
-    ? `${zone.availableBays} OPEN`
-    : label;
+  const scale = selected ? 'scale(1.06)' : 'scale(1)';
+  const displayLabel =
+    selected && zone.status === 'available'
+      ? `${zone.availableBays} OPEN`
+      : label;
 
   const html = `
-    <div style="transform: translate(-50%, -50%) ${scale}; display: inline-flex; align-items: center; gap: 4px; padding: ${isMobile ? '2px 8px' : '4px 8px'}; border-radius: 4px; background: ${bg}; color: ${fg}; border: ${borderWidth} solid ${colors.surfaceLowest}; font-family: ${colors.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px; letter-spacing: 0.2px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);">
-      ${showDot ? `<span style="width: 7px; height: 7px; border-radius: 9999px; background: ${colors.availableContainer}; display: inline-block;"></span>` : ''}
-      ${showHelpIcon ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>` : ''}
+    <div style="transform: translate(-50%, -50%) ${scale}; display: inline-flex; align-items: center; gap: 4px; padding: ${isMobile ? '2px 8px' : '4px 8px'}; border-radius: 4px; background: ${bg}; color: ${fg}; border: ${borderWidth} solid ${palette.surfaceLowest}; font-family: ${palette.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px; letter-spacing: 0.2px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);">
+      ${showParkingIcon ? `<span class="material-symbols-outlined" style="font-size: 14px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500;" aria-hidden="true">local_parking</span>` : ''}
+      ${showDot ? `<span style="width: 8px; height: 8px; border-radius: 9999px; background: ${palette.pulseDot}; display: inline-block; flex-shrink: 0;"></span>` : ''}
+      ${showHelpIcon ? `<span class="material-symbols-outlined" style="font-size: 13px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500;" aria-hidden="true">help</span>` : ''}
       <span>${displayLabel}</span>
     </div>
   `;
@@ -138,17 +213,15 @@ function createZoneBeaconIcon(
 function createStreetLabelIcon(
   text: string,
   fill: string,
-  stroke: string | null,
+  halo: string,
   monoFont: string,
   rotateDeg = 0,
   isPark = false,
   isMobile = false
 ): L.DivIcon {
-  const strokeCss = stroke
-    ? `-webkit-text-stroke: 3px ${stroke}; paint-order: stroke fill;`
-    : '';
   const size = isMobile ? '10px' : '11px';
   const spacing = isPark ? '1.5px' : '0.2px';
+  const strokeCss = `-webkit-text-stroke: 3px ${halo}; paint-order: stroke fill;`;
 
   return L.divIcon({
     className: 'ss-map-street-label',
@@ -167,176 +240,101 @@ export function BengaluruMap({
   onClusterClick,
   isMobile,
   onMapReady,
+  variantMode = 'explore',
+  showStreetLabels = true,
+  routeOptions,
+  selectedRoute,
+  showRoutesOnMap = true,
+  routesReversed = false,
 }: BengaluruMapProps) {
-  const { isDark, isSatellite } = useTheme();
-
-  const colors = useMemo(() => {
-    const monoFont = isSatellite
-      ? "'Spline Sans Mono', monospace"
-      : "'IBM Plex Mono', monospace";
-
-    return {
-      monoFont,
-      primary: readCssRgb('--ss-primary', isDark ? '#B7C4FF' : '#0037B0'),
-      onPrimary: readCssRgb('--ss-on-primary', isDark ? '#002682' : '#FFFFFF'),
-      available: readCssRgb('--ss-available', isDark ? '#34D399' : '#047857'),
-      onAvailable: readCssRgb('--ss-on-available', isDark ? '#022C22' : '#FFFFFF'),
-      availableContainer: readCssRgb(
-        '--ss-available-container',
-        isDark ? '#064E3B' : '#D1FAE5'
-      ),
-      onAvailableContainer: readCssRgb(
-        '--ss-on-available-container',
-        isDark ? '#A7F3D0' : '#064E3B'
-      ),
-      occupied: readCssRgb('--ss-occupied', isDark ? '#94A3B8' : '#475569'),
-      onOccupied: readCssRgb('--ss-on-occupied', isDark ? '#0F172A' : '#FFFFFF'),
-      unknown: readCssRgb('--ss-unknown', isDark ? '#FBBF24' : '#B45309'),
-      onUnknown: readCssRgb('--ss-on-unknown', isDark ? '#451A03' : '#FFFFFF'),
-      restricted: readCssRgb('--ss-restricted', isDark ? '#F87171' : '#B91C1C'),
-      restrictedContainer: readCssRgb(
-        '--ss-restricted-container',
-        isDark ? '#450A0A' : '#FEE2E2'
-      ),
-      onRestrictedContainer: readCssRgb(
-        '--ss-on-restricted-container',
-        isDark ? '#FECACA' : '#7F1D1D'
-      ),
-      surfaceLowest: readCssRgb(
-        '--ss-surface-container-lowest',
-        isDark ? '#000F21' : '#FFFFFF'
-      ),
-      inverseSurface: readCssRgb(
-        '--ss-inverse-surface',
-        isDark ? '#D3E4FE' : '#213145'
-      ),
-      inverseOnSurface: readCssRgb(
-        '--ss-inverse-on-surface',
-        isDark ? '#213145' : '#EAF1FF'
-      ),
-      surfaceHighest: readCssRgb(
-        '--ss-surface-container-highest',
-        isDark ? '#26364A' : '#D3E4FE'
-      ),
-      onSurface: readCssRgb('--ss-on-surface', isDark ? '#D3E4FE' : '#0B1C30'),
-      outlineVariant: readCssRgb(
-        '--ss-outline-variant',
-        isDark ? '#434655' : '#C4C5D7'
-      ),
-    };
-  }, [isDark, isSatellite]);
-
-  const vectorMapColors = isDark
-    ? {
-        grid: '#0B1C30',
-        parkFill: '#064E3B',
-        parkFillOpacity: 0.35,
-        parkStroke: '#0D9488',
-        parkStrokeOpacity: 0.4,
-        blockFill: '#0B1C30',
-        blockStroke: '#1B2B3F',
-        street: '#1B2B3F',
-        keyline: '#26364A',
-        arterial: '#26364A',
-        arterialDash: '#434655',
-        labelText: '#8E90A0',
-        parkText: '#6BD8CB',
-      }
-    : {
-        grid: '#DCE9FF',
-        parkFill: '#D1FAE5',
-        parkFillOpacity: 0.55,
-        parkStroke: '#A7F3D0',
-        parkStrokeOpacity: 1,
-        blockFill: '#E5EEFF',
-        blockStroke: '#C4C5D7',
-        street: '#FFFFFF',
-        keyline: '#C4C5D7',
-        arterial: '#FFFFFF',
-        arterialDash: '#94A3B8',
-        labelText: '#434655',
-        parkText: '#064E3B',
-      };
+  const { isDark } = useTheme();
+  const palette = isDark ? SATELLITE_PALETTE.dark : SATELLITE_PALETTE.light;
 
   const streetLabelIcons = useMemo(
     () =>
-      STREET_LABELS.filter((lbl) => !(isMobile && lbl.hideOnMobile)).map(
-        (lbl) => {
-          const pos =
-            isMobile && lbl.mobilePosition ? lbl.mobilePosition : lbl.position;
-          const isPark = lbl.variant === 'park';
-          const fill = isSatellite
-            ? isDark
-              ? isPark
-                ? '#6EE7B7'
-                : '#E2F4EF'
-              : isPark
-                ? '#134E4A'
-                : '#151D1B'
-            : isPark
-              ? vectorMapColors.parkText
-              : vectorMapColors.labelText;
-          const halo = isSatellite
-            ? isDark
-              ? '#071210'
-              : '#EDF6F2'
-            : null;
-
-          return {
-            ...lbl,
-            pos,
-            icon: createStreetLabelIcon(
-              lbl.text,
-              fill,
-              halo,
-              colors.monoFont,
-              lbl.rotateDeg ?? 0,
-              isPark,
-              isMobile
-            ),
-          };
-        }
-      ),
-    [colors.monoFont, isDark, isMobile, isSatellite, vectorMapColors.labelText, vectorMapColors.parkText]
-  );
-
-  const userYouIcon = useMemo(
-    () =>
-      L.divIcon({
-        className: 'ss-user-beacon',
-        html: `
-          <div style="transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;">
-            <div style="position: relative; width: ${isMobile ? 24 : 28}px; height: ${isMobile ? 24 : 28}px; border-radius: 9999px; background: ${isDark ? 'rgba(183,196,255,0.22)' : 'rgba(0,55,176,0.18)'}; display: flex; align-items: center; justify-content: center;">
-              <span class="beacon-ring" style="position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid ${colors.primary};"></span>
-              <div style="width: ${isMobile ? 12 : 14}px; height: ${isMobile ? 12 : 14}px; border-radius: 9999px; background: ${colors.primary}; border: 2px solid ${colors.surfaceLowest};"></div>
-            </div>
-            ${
-              !isMobile
-                ? `<span style="margin-top: 4px; padding: 2px 6px; border-radius: 2px; background: ${isDark ? colors.surfaceHighest : colors.inverseSurface}; color: ${isDark ? colors.onSurface : colors.inverseOnSurface}; border: ${isDark ? `1px solid ${colors.outlineVariant}` : 'none'}; font-family: ${colors.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px;">YOU</span>`
-                : ''
-            }
-          </div>
-        `,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
+      STREET_LABELS.filter((lbl) => !(isMobile && lbl.hideOnMobile)).map((lbl) => {
+        const pos =
+          isMobile && lbl.mobilePosition ? lbl.mobilePosition : lbl.position;
+        const isPark = lbl.variant === 'park';
+        return {
+          ...lbl,
+          pos,
+          icon: createStreetLabelIcon(
+            lbl.text,
+            isPark ? palette.labelPark : palette.labelStreet,
+            palette.labelHalo,
+            palette.monoFont,
+            lbl.rotateDeg ?? 0,
+            isPark,
+            isMobile
+          ),
+        };
       }),
-    [colors.inverseOnSurface, colors.inverseSurface, colors.monoFont, colors.onSurface, colors.outlineVariant, colors.primary, colors.surfaceHighest, colors.surfaceLowest, isDark, isMobile]
+    [isMobile, palette]
   );
+
+  const userYouIcon = useMemo(() => {
+    const isRoutesDesktop = variantMode === 'routes' && !isMobile;
+    const originBg = isDark ? '#0D1B18' : '#FFFFFF';
+    const originBorder = isDark ? '#2D4640' : '#BEC9C6';
+    const originFg = isDark ? '#E2F4EF' : '#151D1B';
+
+    return L.divIcon({
+      className: 'ss-user-beacon',
+      html: `
+        <div style="transform: translate(-50%, ${isRoutesDesktop ? '-68%' : '-50%'}); display: flex; flex-direction: column; align-items: center; pointer-events: none;">
+          ${
+            isRoutesDesktop
+              ? `<span style="margin-bottom: 4px; padding: 2px 6px; border-radius: 2px; background: ${originBg}; color: ${originFg}; border: 1px solid ${originBorder}; font-family: ${palette.monoFont}; font-size: 11px; font-weight: 500; line-height: 14px;">ORIGIN</span>`
+              : ''
+          }
+          <div style="position: relative; width: ${isMobile ? 24 : 28}px; height: ${isMobile ? 24 : 28}px; border-radius: 9999px; background: ${palette.pulseTint}; display: flex; align-items: center; justify-content: center;">
+            <span class="beacon-ring" style="position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid ${palette.primary};"></span>
+            <div style="width: ${isMobile ? 12 : 14}px; height: ${isMobile ? 12 : 14}px; border-radius: 9999px; background: ${palette.primary}; border: 2px solid ${palette.surfaceLowest};"></div>
+          </div>
+          ${
+            !isMobile && variantMode === 'explore'
+              ? `<span style="margin-top: 4px; padding: 2px 6px; border-radius: 2px; background: ${palette.youPillBg}; color: ${palette.youPillFg}; border: 1px solid ${palette.youPillBorder}; font-family: ${palette.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px;">YOU</span>`
+              : ''
+          }
+        </div>
+      `,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+    });
+  }, [isDark, isMobile, palette, variantMode]);
+
+  const routeDistancePillIcon = useMemo(() => {
+    if (!selectedRoute) return null;
+    const pillBg = isDark ? '#0D1B18' : '#FFFFFF';
+    const text = `${selectedRoute.eta.toUpperCase()} · ${selectedRoute.distance.toUpperCase()}`;
+    return L.divIcon({
+      className: 'ss-route-pill',
+      html: `
+        <div style="transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; border: 1px solid ${palette.primary}; background: ${pillBg}; color: ${palette.primary}; font-family: ${palette.monoFont}; font-size: 11px; font-weight: 500; line-height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;">
+          <span class="material-symbols-outlined" style="font-size: 14px; line-height: 1;" aria-hidden="true">schedule</span>
+          <span>${text}</span>
+        </div>
+      `,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+    });
+  }, [isDark, palette.monoFont, palette.primary, selectedRoute]);
 
   const restrictedIcon = useMemo(
     () =>
       L.divIcon({
         className: 'ss-restricted-badge',
         html: `
-          <div style="transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px; background: ${colors.restrictedContainer}; color: ${colors.onRestrictedContainer}; border: 1px solid ${colors.restricted}; font-family: ${colors.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px; white-space: nowrap; pointer-events: none;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+          <div style="transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px; background: ${palette.restrictedContainer}; color: ${palette.onRestrictedContainer}; border: 1px solid ${palette.restricted}; font-family: ${palette.monoFont}; font-size: 12px; font-weight: 500; line-height: 14px; white-space: nowrap; pointer-events: none;">
+            <span class="material-symbols-outlined" style="font-size: 13px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500;" aria-hidden="true">block</span>
             <span>NO PUB</span>
           </div>
         `,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       }),
-    [colors.monoFont, colors.onRestrictedContainer, colors.restricted, colors.restrictedContainer]
+    [palette]
   );
 
   const clusterIcon = useMemo(
@@ -344,14 +342,14 @@ export function BengaluruMap({
       L.divIcon({
         className: 'ss-cluster-badge',
         html: `
-          <div style="transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 9999px; background: ${isDark ? colors.surfaceHighest : colors.inverseSurface}; color: ${isDark ? colors.onSurface : colors.inverseOnSurface}; border: 2px solid ${isDark ? colors.primary : colors.surfaceLowest}; font-family: ${colors.monoFont}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <div style="transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 9999px; background: ${palette.clusterBg}; color: ${palette.clusterFg}; border: 2px solid ${palette.clusterBorder}; font-family: ${palette.monoFont}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer;">
             <span>+12</span>
           </div>
         `,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       }),
-    [colors.inverseOnSurface, colors.inverseSurface, colors.monoFont, colors.onSurface, colors.primary, colors.surfaceHighest, colors.surfaceLowest, isDark]
+    [palette]
   );
 
   return (
@@ -369,137 +367,137 @@ export function BengaluruMap({
     >
       <MapInstanceBridge onMapReady={onMapReady} isMobile={isMobile} />
 
-      {isSatellite ? (
+      <Pane name="sat-base" style={{ zIndex: 210 }}>
         <ImageOverlay
-          url={isDark ? satDarkUrl : satLightUrl}
+          url={isDark ? satDarkJadeUrl : satLightTealUrl}
           bounds={SATELLITE_IMAGE_BOUNDS}
-          opacity={isDark ? 0.85 : 0.72}
+          opacity={1}
         />
-      ) : (
-        <>
-          {/* Coordinate Grid */}
-          {COORDINATE_GRID_LINES.map((positions, i) => (
+      </Pane>
+
+      <Pane name="sat-wash" style={{ zIndex: 220 }}>
+        <Polygon
+          positions={WASH_POLYGON}
+          pathOptions={{
+            stroke: false,
+            fillColor: palette.washFill,
+            fillOpacity: palette.washOpacity,
+            interactive: false,
+          }}
+        />
+      </Pane>
+
+      {/* Unselected Alternative Route Polylines (Routes mode) */}
+      {variantMode === 'routes' && showRoutesOnMap && routeOptions
+        ? routeOptions
+            .filter((opt) => !selectedRoute || opt.id !== selectedRoute.id)
+            .map((opt) => (
+              <Polyline
+                key={`alt-${selectedZone?.id ?? 'none'}-${opt.id}-${isDark}-${routesReversed}`}
+                positions={routesReversed ? [...opt.path].reverse() : opt.path}
+                pathOptions={{
+                  color: isDark ? '#9DBAB2' : '#3F4947',
+                  weight: isMobile ? 2.5 : 3,
+                  dashArray: isMobile ? '4 5' : '4 6',
+                  lineCap: 'round',
+                  opacity: 0.45,
+                  interactive: false,
+                }}
+              />
+            ))
+        : null}
+
+      {/* Animated Active Route Polyline (+ routeDraw halo & congestion segment in Routes mode) */}
+      {variantMode === 'routes' ? (
+        showRoutesOnMap && selectedZone && selectedRoute ? (
+          <>
             <Polyline
-              key={`grid-${i}`}
-              positions={positions}
+              key={`route-halo-${selectedZone.id}-${selectedRoute.id}-${isDark}-${routesReversed}`}
+              positions={
+                routesReversed
+                  ? [...selectedRoute.path].reverse()
+                  : selectedRoute.path
+              }
               pathOptions={{
-                color: vectorMapColors.grid,
-                weight: 1,
+                color: isDark ? '#040C0B' : '#FFFFFF',
+                weight: isMobile ? 6 : 7,
+                lineCap: 'round',
+                lineJoin: 'round',
+                opacity: isDark ? 0.8 : 0.7,
+                className: 'route-draw',
                 interactive: false,
               }}
             />
-          ))}
-
-          {/* Cubbon Park */}
-          <Polygon
-            positions={CUBBON_PARK_POLYGON}
-            pathOptions={{
-              color: vectorMapColors.parkStroke,
-              opacity: vectorMapColors.parkStrokeOpacity,
-              weight: 1.5,
-              fillColor: vectorMapColors.parkFill,
-              fillOpacity: vectorMapColors.parkFillOpacity,
-              interactive: false,
-            }}
-          />
-
-          {/* Urban Building Footprints */}
-          {BUILDING_FOOTPRINTS.map((fp) => (
-            <Polygon
-              key={fp.id}
-              positions={fp.positions}
-              pathOptions={{
-                color: vectorMapColors.blockStroke,
-                weight: 1,
-                fillColor: vectorMapColors.blockFill,
-                fillOpacity: 1,
-                interactive: false,
-              }}
-            />
-          ))}
-
-          {/* Secondary Streets */}
-          {SECONDARY_STREET_LINES.map((positions, i) => (
             <Polyline
-              key={`street-${i}`}
-              positions={positions}
+              key={`route-flow-${selectedZone.id}-${selectedRoute.id}-${isDark}-${routesReversed}`}
+              positions={
+                routesReversed
+                  ? [...selectedRoute.path].reverse()
+                  : selectedRoute.path
+              }
               pathOptions={{
-                color: vectorMapColors.street,
-                weight: isMobile ? 9 : 10,
-                lineCap: 'square',
+                color: palette.primary,
+                weight: isMobile ? 3.5 : 4,
+                lineCap: 'round',
+                lineJoin: 'round',
+                className: 'route-flow',
                 interactive: false,
               }}
             />
-          ))}
+            {selectedRoute.congestionPath ? (
+              <Polyline
+                key={`congestion-${selectedZone.id}-${selectedRoute.id}-${isDark}`}
+                positions={selectedRoute.congestionPath}
+                pathOptions={{
+                  color: isDark ? '#FBBF24' : '#B45309',
+                  weight: isMobile ? 4 : 4.5,
+                  lineCap: 'round',
+                  interactive: false,
+                }}
+              />
+            ) : null}
+          </>
+        ) : null
+      ) : selectedZone ? (
+        <Polyline
+          key={`route-${selectedZone.id}-${isDark}-${variantMode}`}
+          positions={selectedZone.routeFromUser}
+          pathOptions={{
+            color: palette.primary,
+            weight: isMobile ? 3.5 : 4,
+            lineCap: 'round',
+            lineJoin: 'round',
+            className: 'route-flow',
+            interactive: false,
+          }}
+        />
+      ) : null}
 
-          {!isDark && !isMobile
-            ? SECONDARY_KEYLINES.map((positions, i) => (
-                <Polyline
-                  key={`keyline-${i}`}
-                  positions={positions}
-                  pathOptions={{
-                    color: vectorMapColors.keyline,
-                    weight: 1,
-                    interactive: false,
-                  }}
-                />
-              ))
-            : null}
-
-          {/* Arterial Roads */}
-          {!isMobile
-            ? ARTERIAL_ROAD_LINES.map((positions, i) => (
-                <Polyline
-                  key={`arterial-${i}`}
-                  positions={positions}
-                  pathOptions={{
-                    color: vectorMapColors.arterial,
-                    weight: 16,
-                    interactive: false,
-                  }}
-                />
-              ))
-            : null}
-          {!isMobile
-            ? ARTERIAL_ROAD_LINES.map((positions, i) => (
-                <Polyline
-                  key={`arterial-dash-${i}`}
-                  positions={positions}
-                  pathOptions={{
-                    color: vectorMapColors.arterialDash,
-                    weight: 1.2,
-                    dashArray: '6 6',
-                    interactive: false,
-                  }}
-                />
-              ))
-            : null}
-        </>
-      )}
-
-      {/* Animated Active Route Polyline */}
-      <Polyline
-        key={`route-${selectedZone.id}-${isDark}-${isSatellite}`}
-        positions={selectedZone.routeFromUser}
-        pathOptions={{
-          color: colors.primary,
-          weight: isMobile ? 3.5 : 4,
-          lineCap: 'round',
-          lineJoin: 'round',
-          className: 'route-flow',
-          interactive: false,
-        }}
-      />
+      {/* Floating Route Distance Pill on Desktop Routes */}
+      {variantMode === 'routes' &&
+      !isMobile &&
+      showRoutesOnMap &&
+      selectedZone &&
+      routeDistancePillIcon ? (
+        <Marker
+          position={selectedZone.routePillPosition}
+          icon={routeDistancePillIcon}
+          interactive={false}
+          zIndexOffset={450}
+        />
+      ) : null}
 
       {/* Street & Park Labels */}
-      {streetLabelIcons.map((lbl) => (
-        <Marker
-          key={`${lbl.id}-${isDark}-${isSatellite}`}
-          position={lbl.pos}
-          icon={lbl.icon}
-          interactive={false}
-        />
-      ))}
+      {showStreetLabels
+        ? streetLabelIcons.map((lbl) => (
+            <Marker
+              key={`${lbl.id}-${isDark}`}
+              position={lbl.pos}
+              icon={lbl.icon}
+              interactive={false}
+            />
+          ))
+        : null}
 
       {/* User Current GPS Beacon */}
       <Marker position={USER_GPS_POSITION} icon={userYouIcon} interactive={false} />
@@ -526,12 +524,12 @@ export function BengaluruMap({
 
       {/* Interactive Parking Zone Markers */}
       {zones.map((zone) => {
-        const selected = zone.id === selectedZone.id;
+        const selected = selectedZone ? zone.id === selectedZone.id : false;
         return (
           <Marker
-            key={`${zone.id}-${selected ? 'sel' : 'std'}-${isDark}-${isSatellite}`}
+            key={`${zone.id}-${selected ? 'sel' : 'std'}-${isDark}-${variantMode}`}
             position={zone.coordinates}
-            icon={createZoneBeaconIcon(zone, selected, isMobile, colors)}
+            icon={createZoneBeaconIcon(zone, selected, isMobile, palette, variantMode)}
             zIndexOffset={selected ? 500 : 100}
             eventHandlers={{
               click: () => onSelectZone(zone.id),
@@ -540,7 +538,7 @@ export function BengaluruMap({
         );
       })}
 
-      {/* Fallback GPS subtle anchor circle for touch zoom feedback */}
+      {/* Fallback subtle GPS anchor circle for touch zoom feedback */}
       <CircleMarker
         center={USER_GPS_POSITION}
         radius={1}

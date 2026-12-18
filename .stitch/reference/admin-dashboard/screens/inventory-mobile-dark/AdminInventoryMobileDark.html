@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Parking Inventory (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex flex-col bg-dark-surface">
+
+    <!-- Compact Mobile Admin Header -->
+    <header class="px-4 pt-4 pb-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-none">SthalSync Admin</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+        </div>
+        <a href="../admin-inventory-mobile-light/AdminInventoryMobileLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Parking Inventory</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">5 Demo Zones · Prototype Only</p>
+        </div>
+        <button type="button" class="min-h-10 px-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Add Zone</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Mobile Content -->
+    <main class="flex-1 px-4 py-4 flex flex-col gap-3.5">
+
+      <!-- Search & Filter -->
+      <div class="flex flex-col gap-2">
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search zone ID or name..." class="w-full min-h-11 pl-9 pr-3 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select aria-label="Filter status" class="min-h-10 px-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+            <option>Status: All</option>
+            <option>AVAILABLE</option>
+            <option>OCCUPIED</option>
+            <option>UNKNOWN</option>
+          </select>
+          <select aria-label="Filter category" class="min-h-10 px-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+            <option>Category: All</option>
+            <option>Multi-Bay</option>
+            <option>Curbside</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Zone Cards -->
+      <div class="flex flex-col gap-2.5">
+        <article class="rounded border border-dark-primary bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-mono-sm text-dark-primary">ZN-104 · DEMO</span>
+              <h2 class="font-label text-label-lg text-dark-on-surface">Church Street Multi-Bay</h2>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">MG Road Sector 2</span>
+            </div>
+            <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-available">AVAILABLE</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-dark-outline-variant font-mono text-mono-sm">
+            <span class="text-dark-on-surface tabular-nums">38 / 120 FREE</span>
+            <span class="text-dark-on-surface-variant">2m ago</span>
+          </div>
+        </article>
+
+        <article class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-mono-sm text-dark-primary">ZN-211 · DEMO</span>
+              <h2 class="font-label text-label-lg text-dark-on-surface">Brigade Plaza Curbside</h2>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Brigade Road</span>
+            </div>
+            <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-restricted">OCCUPIED</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-dark-outline-variant font-mono text-mono-sm">
+            <span class="text-dark-on-surface tabular-nums">0 / 45 FREE</span>
+            <span class="text-dark-on-surface-variant">1m ago</span>
+          </div>
+        </article>
+
+        <article class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-mono-sm text-dark-primary">ZN-309 · DEMO</span>
+              <h2 class="font-label text-label-lg text-dark-on-surface">Cubbon Perimeter Lot</h2>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Kasturba Road</span>
+            </div>
+            <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface-variant">UNKNOWN</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-dark-outline-variant font-mono text-mono-sm">
+            <span class="text-dark-on-surface-variant">STALE &gt;45M</span>
+            <span class="text-dark-on-surface-variant">52m ago</span>
+          </div>
+        </article>
+      </div>
+
+    </main>
+
+    <!-- Bottom Mobile Admin Navigation -->
+    <nav aria-label="Mobile admin navigation" class="sticky bottom-0 z-20 border-t border-dark-outline-variant bg-dark-surface-container-lowest px-2 py-1.5 grid grid-cols-4 gap-1">
+      <a href="../admin-overview-mobile-dark/AdminOverviewMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="../admin-inventory-mobile-dark/AdminInventoryMobileDark.html" aria-current="page" class="min-h-11 rounded bg-dark-primary text-dark-on-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
+      </a>
+      <a href="../admin-reports-mobile-dark/AdminReportsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="../admin-analytics-mobile-dark/AdminAnalyticsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+</body>
+</html>

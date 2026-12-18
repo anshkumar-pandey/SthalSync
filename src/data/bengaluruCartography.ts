@@ -32,8 +32,8 @@ export const MAP_BOUNDS: [LatLngTuple, LatLngTuple] = [
 ];
 
 export const SATELLITE_IMAGE_BOUNDS: [LatLngTuple, LatLngTuple] = [
-  gridToLatLng(0, GRID_HEIGHT),
-  gridToLatLng(GRID_WIDTH, 0),
+  gridToLatLng(-110, GRID_HEIGHT + 70),
+  gridToLatLng(GRID_WIDTH + 110, -70),
 ];
 
 export const DESKTOP_MAP_CENTER: LatLngTuple = gridToLatLng(490, 410);
@@ -127,8 +127,8 @@ export const STREET_LABELS: StreetLabelSpec[] = [
   {
     id: 'lbl-church',
     text: 'CHURCH STREET',
-    position: gridToLatLng(335, 196),
-    mobilePosition: gridToLatLng(325, 196),
+    position: gridToLatLng(335, 186),
+    mobilePosition: gridToLatLng(355, 180),
     variant: 'street',
   },
   {

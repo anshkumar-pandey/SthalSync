@@ -1,13 +1,5 @@
-import {
-  Bell,
-  Bike,
-  Car,
-  Moon,
-  Navigation2,
-  Sun,
-  Zap,
-} from 'lucide-react';
 import { CommandSearch } from '@/components/CommandSearch';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
 import type { ParkingZone, VehicleMode } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -24,10 +16,10 @@ interface TopTelemetryHeaderProps {
   onToggleNotifications: () => void;
 }
 
-const VEHICLES: Array<{ id: VehicleMode; label: string; Icon: typeof Car }> = [
-  { id: 'car', label: '4W', Icon: Car },
-  { id: 'bike', label: '2W', Icon: Bike },
-  { id: 'ev', label: 'EV', Icon: Zap },
+const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
+  { id: 'car', label: '4W', iconName: 'directions_car' },
+  { id: 'bike', label: '2W', iconName: 'two_wheeler' },
+  { id: 'ev', label: 'EV', iconName: 'electric_car' },
 ];
 
 export function TopTelemetryHeader({
@@ -57,12 +49,7 @@ export function TopTelemetryHeader({
         </div>
         <div className="h-5 w-px bg-outline-variant hidden xl:block" />
         <div className="hidden xl:flex items-center gap-gutter-xs">
-          <Navigation2
-            size={15}
-            strokeWidth={2}
-            className="text-primary"
-            aria-hidden="true"
-          />
+          <MaterialIcon name="near_me" size={16} className="text-primary" />
           <span className="font-label text-label-lg text-on-surface">
             Bengaluru Central
           </span>
@@ -89,7 +76,7 @@ export function TopTelemetryHeader({
           aria-label="Vehicle type"
           className="inline-flex rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-0.5"
         >
-          {VEHICLES.map(({ id, label, Icon }) => {
+          {VEHICLES.map(({ id, label, iconName }) => {
             const active = vehicleMode === id;
             return (
               <button
@@ -104,7 +91,7 @@ export function TopTelemetryHeader({
                     : 'text-on-surface-variant hover:text-on-surface border border-transparent'
                 )}
               >
-                <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                <MaterialIcon name={iconName} size={16} />
                 <span>{label}</span>
               </button>
             );
@@ -118,11 +105,7 @@ export function TopTelemetryHeader({
           aria-pressed={isDark}
           className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
         >
-          {isDark ? (
-            <Sun size={18} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <Moon size={18} strokeWidth={2} aria-hidden="true" />
-          )}
+          <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
         </button>
 
         <button
@@ -131,7 +114,7 @@ export function TopTelemetryHeader({
           aria-label="Notifications"
           className="relative w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
         >
-          <Bell size={18} strokeWidth={2} aria-hidden="true" />
+          <MaterialIcon name="notifications" size={18} />
           {unreadAlerts ? (
             <span
               role="status"

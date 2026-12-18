@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Parking Permits (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen flex bg-dark-surface text-dark-on-surface">
+
+    <!-- Left Vertical Navigation Rail (64px) -->
+    <aside aria-label="Primary navigation" class="w-16 shrink-0 min-h-screen border-r border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col items-center justify-between py-gutter-lg z-30">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <a href="#permits" aria-label="SthalSync Home" class="w-10 h-10 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+            <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </a>
+
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <button type="button" aria-label="Explore map" class="w-11 h-11 rounded border border-transparent text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+          </button>
+          <button type="button" aria-label="Saved locations" class="w-11 h-11 rounded border border-transparent text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+          </button>
+          <button type="button" aria-label="Active routes" class="w-11 h-11 rounded border border-transparent text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+          </button>
+          <button type="button" aria-label="Permit wallet" aria-current="page" class="w-11 h-11 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified_user</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <button type="button" aria-label="Settings" class="w-11 h-11 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+        <button type="button" aria-label="Driver profile" class="w-9 h-9 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">AK</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+      <!-- Top Contextual Telemetry & Header -->
+      <header class="h-16 shrink-0 border-b border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg z-20">
+        <div class="flex items-center gap-gutter-lg shrink-0">
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tracking-tight">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">URBAN INTEL</span>
+          </div>
+          <div class="h-5 w-px bg-dark-outline-variant"></div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">near_me</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Bengaluru Central</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">12.9716° N</span>
+          </div>
+        </div>
+
+        <!-- Header Global Search -->
+        <div class="relative flex-1 max-w-md">
+          <form role="search" onsubmit="return false;" class="relative w-full">
+            <div class="flex items-center rounded border border-dark-outline-variant bg-dark-surface-container px-gutter-md py-gutter-xs focus-within:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+              <input
+                id="permit-search"
+                type="search"
+                aria-label="Search permit categories, IDs, or zones"
+                placeholder="Search permit categories, IDs, or zones..."
+                class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0"
+              />
+              <button type="button" id="clear-search-btn" hidden aria-label="Clear search" class="inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface ml-gutter-sm p-1 rounded">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Vehicle Type Selector + Notifications -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div role="group" aria-label="Vehicle type" class="inline-flex rounded border border-dark-outline-variant bg-dark-surface-container p-0.5">
+            <button type="button" data-vehicle="car" aria-pressed="true" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-sm">4W</span>
+            </button>
+            <button type="button" data-vehicle="bike" aria-pressed="false" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">two_wheeler</span>
+              <span data-design-text-token="label-sm">2W</span>
+            </button>
+            <button type="button" data-vehicle="ev" aria-pressed="false" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">electric_bolt</span>
+              <span data-design-text-token="label-sm">EV</span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded border border-dark-outline-variant bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-dark-available"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body: Two-Column Permits Workspace -->
+      <main id="permits" class="flex-1 flex min-h-0 overflow-hidden">
+
+        <!-- Left / Main Permits Column -->
+        <section aria-label="Permits overview, discovery, and history" class="flex-1 min-w-0 overflow-y-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+          <!-- A. Page Header -->
+          <div class="flex items-start justify-between gap-gutter-lg pb-gutter-md border-b border-dark-outline-variant">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Parking Permits</h1>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">PERMIT CENTRE</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-unknown-container border border-dark-outline-variant text-dark-on-unknown-container">DEMO / UNVERIFIED</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Manage active passes, review compliance documents, and explore urban permit categories. All figures and rules below are simulated for demonstration.</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button type="button" id="explore-permits-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container hover:text-dark-on-primary-container font-label text-label-lg transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">policy</span>
+                <span data-design-text-token="label-lg">Explore Permits</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Demo State Bar -->
+          <div class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low flex-wrap">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">science</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DEMO STATE:</span>
+            </div>
+            <div role="group" aria-label="Demo permit states" class="flex items-center gap-gutter-xs flex-wrap">
+              <button type="button" data-state="active" aria-pressed="true" class="state-btn px-gutter-sm py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Active Permit</button>
+              <button type="button" data-state="expiring" aria-pressed="false" class="state-btn px-gutter-sm py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">Expiring Soon</button>
+              <button type="button" data-state="pending" aria-pressed="false" class="state-btn px-gutter-sm py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">Application Pending</button>
+              <button type="button" data-state="none" aria-pressed="false" class="state-btn px-gutter-sm py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">No Active Permits</button>
+              <button type="button" data-state="empty-history" aria-pressed="false" class="state-btn px-gutter-sm py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">Empty History</button>
+            </div>
+          </div>
+
+          <!-- B. Permit Overview Cards (4 Summary Cards) -->
+          <div aria-label="Permit summary metrics" class="grid grid-cols-4 gap-gutter-md">
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Active Permits</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface-variant">DEMO</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="metric-active" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">02</span>
+                <span class="material-symbols-outlined text-[18px] text-dark-available" aria-hidden="true">check_circle</span>
+              </div>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Pending Applications</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface-variant">DEMO</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="metric-pending" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">01</span>
+                <span class="material-symbols-outlined text-[18px] text-dark-unknown" aria-hidden="true">hourglass_top</span>
+              </div>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Expiring Soon</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface-variant">DEMO</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="metric-expiring" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">01</span>
+                <span class="material-symbols-outlined text-[18px] text-dark-unknown" aria-hidden="true">event_upcoming</span>
+              </div>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Permit History</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface-variant">DEMO</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="metric-history" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">04</span>
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">history</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Permit Discovery Panel -->
+          <section id="discovery-section" aria-label="Permit discovery categories" class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Permit Discovery</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant">5 CATEGORIES · DEMO / UNVERIFIED</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Indicative eligibility &amp; document checklists</span>
+            </div>
+
+            <div id="discovery-grid" class="grid grid-cols-2 gap-gutter-md">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- E. Application Status & History -->
+          <section aria-label="Application status and history" class="flex flex-col gap-gutter-sm pb-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Application Status &amp; History</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant">DEMO LEDGER</span>
+              </div>
+              <span id="history-count-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">4 RECORDS</span>
+            </div>
+
+            <div id="history-table-wrap" class="rounded border border-dark-outline-variant bg-dark-surface-container-low overflow-hidden">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dark-outline-variant bg-dark-surface-container">
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-on-surface-variant">Application Ref</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-on-surface-variant">Permit Category</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-on-surface-variant">Submitted</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-on-surface-variant">Status</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-on-surface-variant">Last Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody" class="divide-y divide-dark-outline-variant">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty History State -->
+            <div id="empty-history-state" hidden class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[24px] text-dark-on-surface-variant" aria-hidden="true">folder_off</span>
+              <p data-design-text-token="title-md" class="font-label text-title-md text-dark-on-surface">No permit application history</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Submitted demo applications and past renewals will appear in this compliance ledger.</p>
+            </div>
+          </section>
+
+        </section>
+
+        <!-- D. Right Column: Active Permit Inspector -->
+        <aside aria-label="Active permit inspector" class="w-[410px] shrink-0 border-l border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col min-h-0 overflow-y-auto">
+          <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">badge</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Active Permit Inspector</h2>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant">DEMO</span>
+          </div>
+
+          <div id="inspector-body" class="p-gutter-lg flex flex-col gap-gutter-md flex-1">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const PERMIT_CATEGORIES = [
+      {
+        id: 'residential',
+        name: 'Residential Parking Permit',
+        short: 'Street & kerbside bay access within a designated home ward.',
+        eligibility: 'Proof of residence & vehicle RC within ward perimeter',
+        validity: '12 Months (DEMO)',
+        fee: 'INR 1,200 / yr (DEMO)',
+        docs: 'Address Proof, Vehicle RC, ID Card',
+        icon: 'home'
+      },
+      {
+        id: 'visitor',
+        name: 'Visitor Parking Permit',
+        short: 'Short-stay guest pass linked to a host residential zone.',
+        eligibility: 'Hosted by verified ward resident account',
+        validity: '24–72 Hours (DEMO)',
+        fee: 'INR 120 / day (DEMO)',
+        docs: 'Host Code, Guest Vehicle Plate',
+        icon: 'person_pin_circle'
+      },
+      {
+        id: 'commercial',
+        name: 'Commercial Parking Permit',
+        short: 'Loading bay & business-hour fleet allocation in central zones.',
+        eligibility: 'Registered commercial vehicle & trade licence',
+        validity: '6 Months (DEMO)',
+        fee: 'INR 4,500 / 6m (DEMO)',
+        docs: 'Trade Licence, Commercial RC, Fleet ID',
+        icon: 'local_shipping'
+      },
+      {
+        id: 'temporary',
+        name: 'Temporary Parking Permit',
+        short: 'Fixed-window access for contractors, events, or moving vans.',
+        eligibility: 'Time-boxed work order or event schedule',
+        validity: '7–14 Days (DEMO)',
+        fee: 'INR 350 / wk (DEMO)',
+        docs: 'Work Order, Vehicle RC, Contact ID',
+        icon: 'schedule'
+      },
+      {
+        id: 'accessible',
+        name: 'Accessible Parking Permit',
+        short: 'Priority proximity bay access with zero-step kerbside routing.',
+        eligibility: 'Valid accessibility credential & nominated vehicle',
+        validity: '24 Months (DEMO)',
+        fee: 'Fee Exempt (DEMO)',
+        docs: 'Accessibility Certificate, Vehicle RC',
+        icon: 'accessible'
+      }
+    ];
+
+    const HISTORY_RECORDS = [
+      { ref: 'APP-DEMO-9041', category: 'Residential Parking Permit', submitted: '2026-11-04', status: 'Approved', updated: '2026-11-06' },
+      { ref: 'APP-DEMO-8812', category: 'Visitor Parking Permit', submitted: '2026-12-10', status: 'Pending', updated: '2026-12-17' },
+      { ref: 'APP-DEMO-7403', category: 'Temporary Parking Permit', submitted: '2026-08-19', status: 'Expired', updated: '2026-09-02' },
+      { ref: 'APP-DEMO-6920', category: 'Commercial Parking Permit', submitted: '2026-07-02', status: 'Rejected', updated: '2026-07-05' }
+    ];
+
+    const DEMO_PERMITS = {
+      active: {
+        id: 'STH-DEMO-2026-0842',
+        type: 'Residential Parking Permit',
+        vehicle: 'KA-01-DEMO-4821 (4W)',
+        zone: 'Shanthala Nagar · Zone B2',
+        validFrom: '2026-01-01',
+        validUntil: '2026-12-31',
+        status: 'Active',
+        note: 'Simulated active permit record for interface preview only. Not valid for municipal enforcement.'
+      },
+      expiring: {
+        id: 'STH-DEMO-2026-0319',
+        type: 'Residential Parking Permit',
+        vehicle: 'KA-01-DEMO-4821 (4W)',
+        zone: 'Shanthala Nagar · Zone B2',
+        validFrom: '2026-01-01',
+        validUntil: '2026-12-24',
+        status: 'Expiring Soon (6 days)',
+        note: 'Simulated expiring-soon state. Renewal action below previews the confirmation workflow.'
+      },
+      pending: {
+        id: 'APP-DEMO-8812-PND',
+        type: 'Visitor Parking Permit',
+        vehicle: 'KA-05-DEMO-1190 (4W)',
+        zone: 'Lavelle Road · Zone A1',
+        validFrom: 'Pending Review',
+        validUntil: 'Pending Review',
+        status: 'Application Pending',
+        note: 'Simulated pending verification state. QR credential remains inactive until demo approval.'
+      }
+    };
+
+    let currentState = 'active';
+    let expandedCategoryId = null;
+    let permitDetailsExpanded = false;
+    let renewalConfirmOpen = false;
+    let renewalConfirmed = false;
+    let searchQuery = '';
+
+    function statusBadgeClass(status) {
+      if (status === 'Approved' || status === 'Active') return 'bg-dark-available-container text-dark-on-available-container';
+      if (status === 'Pending' || status.includes('Expiring')) return 'bg-dark-unknown-container text-dark-on-unknown-container';
+      if (status === 'Rejected') return 'bg-dark-surface-container-high text-dark-restricted';
+      return 'bg-dark-occupied-container text-dark-on-occupied-container';
+    }
+
+    function renderMetrics() {
+      const mActive = document.getElementById('metric-active');
+      const mPending = document.getElementById('metric-pending');
+      const mExpiring = document.getElementById('metric-expiring');
+      const mHistory = document.getElementById('metric-history');
+      if (currentState === 'none') {
+        mActive.textContent = '00'; mPending.textContent = '00'; mExpiring.textContent = '00'; mHistory.textContent = '04';
+      } else if (currentState === 'empty-history') {
+        mActive.textContent = '02'; mPending.textContent = '00'; mExpiring.textContent = '00'; mHistory.textContent = '00';
+      } else if (currentState === 'expiring') {
+        mActive.textContent = '01'; mPending.textContent = '01'; mExpiring.textContent = '01'; mHistory.textContent = '04';
+      } else if (currentState === 'pending') {
+        mActive.textContent = '01'; mPending.textContent = '02'; mExpiring.textContent = '00'; mHistory.textContent = '04';
+      } else {
+        mActive.textContent = '02'; mPending.textContent = '01'; mExpiring.textContent = '01'; mHistory.textContent = '04';
+      }
+    }
+
+    function renderDiscovery() {
+      const grid = document.getElementById('discovery-grid');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = PERMIT_CATEGORIES.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.short.toLowerCase().includes(q) || c.docs.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-2 rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-lg text-center"><p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No demo permit categories match "${q}".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(cat => {
+        const isOpen = expandedCategoryId === cat.id;
+        return `
+          <article class="rounded border ${isOpen ? 'border-dark-primary bg-dark-surface-container-low' : 'border-dark-outline-variant bg-dark-surface-container-low'} p-gutter-md flex flex-col gap-gutter-sm transition-colors">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-9 h-9 rounded bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-primary shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${cat.icon}</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-label text-title-md text-dark-on-surface">${cat.name}</h3>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DEMO / UNVERIFIED</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface shrink-0 tabular-nums">${cat.fee}</span>
+            </div>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">${cat.short}</p>
+
+            <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs border-t border-dark-outline-variant">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant block">Validity</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">${cat.validity}</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant block">Required Docs</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">${cat.docs}</span>
+              </div>
+            </div>
+
+            ${isOpen ? `
+              <div class="rounded border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Eligibility Summary (DEMO)</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">${cat.eligibility}. Rules shown are unverified placeholders.</p>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between pt-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate pr-2">${cat.eligibility}</span>
+              <button type="button" data-cat-id="${cat.id}" class="view-cat-btn shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container hover:border-dark-primary text-dark-primary font-label text-label-sm">
+                <span data-design-text-token="label-sm">${isOpen ? 'Hide Details' : 'View Details'}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.view-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cat-id');
+          expandedCategoryId = expandedCategoryId === id ? null : id;
+          renderDiscovery();
+        });
+      });
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById('history-table-wrap');
+      const empty = document.getElementById('empty-history-state');
+      const tbody = document.getElementById('history-tbody');
+      const countLabel = document.getElementById('history-count-label');
+
+      if (currentState === 'empty-history') {
+        wrap.hidden = true;
+        empty.hidden = false;
+        countLabel.textContent = '0 RECORDS';
+        return;
+      }
+
+      wrap.hidden = false;
+      empty.hidden = true;
+      countLabel.textContent = `${HISTORY_RECORDS.length} RECORDS`;
+      tbody.innerHTML = HISTORY_RECORDS.map(row => `
+        <tr class="hover:bg-dark-surface-container transition-colors">
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface tabular-nums">${row.ref}</td>
+          <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface">${row.category}</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">${row.submitted}</td>
+          <td class="px-gutter-md py-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${statusBadgeClass(row.status)}">${row.status.toUpperCase()}</span>
+          </td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">${row.updated}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('inspector-body');
+      if (currentState === 'none') {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-gutter-xl gap-gutter-md">
+            <div class="w-12 h-12 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface mb-1">No active permits</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Select a permit category from Permit Discovery to review demo eligibility and required documents.</p>
+            </div>
+            <button type="button" id="inspector-restore-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg">Load Demo Permit</span>
+            </button>
+          </div>
+        `;
+        document.getElementById('inspector-restore-btn').addEventListener('click', () => setState('active'));
+        return;
+      }
+
+      const permitKey = (currentState === 'expiring' || currentState === 'pending') ? currentState : 'active';
+      const p = DEMO_PERMITS[permitKey];
+
+      container.innerHTML = `
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">${p.id}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm ${statusBadgeClass(p.status)}">${p.status.toUpperCase()}</span>
+          </div>
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">${p.type}</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">${p.note}</p>
+        </div>
+
+        <!-- Metadata Grid -->
+        <dl class="grid grid-cols-1 gap-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md">
+          <div class="flex items-center justify-between gap-2 pb-gutter-xs border-b border-dark-outline-variant">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Vehicle Registration</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">${p.vehicle}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2 pb-gutter-xs border-b border-dark-outline-variant">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Associated Zone</dt>
+            <dd data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">${p.zone}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2 pb-gutter-xs border-b border-dark-outline-variant">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Valid From</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">${p.validFrom}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Valid Until</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">${p.validUntil}</dd>
+          </div>
+        </dl>
+
+        <!-- Non-Functional Demo QR Placeholder -->
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex items-center gap-gutter-md">
+          <div class="w-20 h-20 shrink-0 rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-1.5 flex items-center justify-center">
+            <svg viewBox="0 0 36 36" class="w-full h-full text-dark-on-surface" aria-label="Non-functional demo QR code placeholder">
+              <rect x="2" y="2" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="5" y="5" width="4" height="4" fill="currentColor"/>
+              <rect x="24" y="2" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="27" y="5" width="4" height="4" fill="currentColor"/>
+              <rect x="2" y="24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="5" y="27" width="4" height="4" fill="currentColor"/>
+              <rect x="15" y="4" width="3" height="3" fill="currentColor"/>
+              <rect x="15" y="10" width="3" height="3" fill="currentColor"/>
+              <rect x="4" y="15" width="3" height="3" fill="currentColor"/>
+              <rect x="10" y="15" width="6" height="3" fill="currentColor"/>
+              <rect x="19" y="15" width="4" height="4" fill="currentColor"/>
+              <rect x="27" y="16" width="5" height="3" fill="currentColor"/>
+              <rect x="15" y="22" width="4" height="4" fill="currentColor"/>
+              <rect x="22" y="24" width="4" height="4" fill="currentColor"/>
+              <rect x="29" y="26" width="5" height="5" fill="currentColor"/>
+              <rect x="15" y="30" width="5" height="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">DEMO QR PLACEHOLDER</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Non-functional inspection token. Does not confer legal parking rights.</p>
+          </div>
+        </div>
+
+        <!-- Expanded Permit Details -->
+        ${permitDetailsExpanded ? `
+          <div class="rounded border border-dark-primary bg-dark-surface-container p-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Compliance &amp; Zone Conditions (DEMO)</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Applies only to marked kerbside bays in Zone B2. Peak-hour clearway restrictions override permit access. Demo data only.</p>
+          </div>
+        ` : ''}
+
+        <!-- Renewal Confirmation State -->
+        ${renewalConfirmOpen ? `
+          <div class="rounded border border-dark-primary bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Confirm Demo Renewal?</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Preview extending ${p.id} for 12 months (DEMO / UNVERIFIED).</p>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" id="confirm-renew-btn" class="flex-1 py-1.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm">Confirm Renewal</button>
+              <button type="button" id="cancel-renew-btn" class="flex-1 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm">Cancel</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${renewalConfirmed ? `
+          <div class="rounded border border-dark-available bg-dark-available-container p-gutter-sm flex items-center gap-gutter-xs text-dark-on-available-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Demo renewal request logged for ${p.id}.</span>
+          </div>
+        ` : ''}
+
+        <!-- Primary Actions -->
+        <div class="mt-auto pt-gutter-sm border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+          <button type="button" id="view-permit-btn" class="flex-1 py-gutter-sm px-gutter-md rounded border border-dark-outline-variant bg-dark-surface-container hover:border-dark-primary text-dark-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">${permitDetailsExpanded ? 'Hide Details' : 'View Permit'}</span>
+          </button>
+          <button type="button" id="renew-permit-btn" class="flex-1 py-gutter-sm px-gutter-md rounded bg-dark-primary hover:bg-dark-primary-container hover:text-dark-on-primary-container text-dark-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Renew Permit</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('view-permit-btn').addEventListener('click', () => {
+        permitDetailsExpanded = !permitDetailsExpanded;
+        renderInspector();
+      });
+      document.getElementById('renew-permit-btn').addEventListener('click', () => {
+        renewalConfirmOpen = true;
+        renewalConfirmed = false;
+        renderInspector();
+      });
+      const cBtn = document.getElementById('confirm-renew-btn');
+      if (cBtn) {
+        cBtn.addEventListener('click', () => {
+          renewalConfirmOpen = false;
+          renewalConfirmed = true;
+          renderInspector();
+        });
+      }
+      const xBtn = document.getElementById('cancel-renew-btn');
+      if (xBtn) {
+        xBtn.addEventListener('click', () => {
+          renewalConfirmOpen = false;
+          renderInspector();
+        });
+      }
+    }
+
+    function setState(nextState) {
+      currentState = nextState;
+      renewalConfirmOpen = false;
+      renewalConfirmed = false;
+      document.querySelectorAll('.state-btn').forEach(btn => {
+        const active = btn.getAttribute('data-state') === currentState;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'state-btn px-gutter-sm py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'state-btn px-gutter-sm py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm';
+      });
+      renderMetrics();
+      renderHistory();
+      renderInspector();
+    }
+
+    document.querySelectorAll('.state-btn').forEach(btn => {
+      btn.addEventListener('click', () => setState(btn.getAttribute('data-state')));
+    });
+
+    document.getElementById('explore-permits-btn').addEventListener('click', () => {
+      document.getElementById('discovery-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const searchInput = document.getElementById('permit-search');
+    const clearBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      clearBtn.hidden = !searchQuery;
+      renderDiscovery();
+    });
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearBtn.hidden = true;
+      renderDiscovery();
+    });
+
+    renderMetrics();
+    renderDiscovery();
+    renderHistory();
+    renderInspector();
+  </script>
+</body>
+</html>

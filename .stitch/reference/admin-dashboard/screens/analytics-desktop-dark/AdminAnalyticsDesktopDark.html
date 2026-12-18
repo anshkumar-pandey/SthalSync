@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Parking Analytics (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex bg-dark-surface">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside aria-label="Admin navigation" class="w-60 shrink-0 min-h-screen border-r border-dark-outline-variant bg-dark-surface-container-low flex flex-col justify-between">
+      <div class="flex flex-col">
+        <!-- Brand Lockup -->
+        <div class="px-5 py-4 border-b border-dark-outline-variant flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE</span>
+          </div>
+        </div>
+
+        <!-- Primary Admin Links -->
+        <nav class="p-3 flex flex-col gap-1">
+          <a href="../admin-overview-desktop-dark/AdminOverviewDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../admin-inventory-desktop-dark/AdminInventoryDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+            <span data-design-text-token="label-lg">Parking Inventory</span>
+          </a>
+          <a href="../admin-reports-desktop-dark/AdminReportsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg">Reports &amp; Issues</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface tabular-nums">14</span>
+          </a>
+          <a href="../admin-analytics-desktop-dark/AdminAnalyticsDesktopDark.html" aria-current="page" class="min-h-10 px-3 rounded bg-dark-primary text-dark-on-primary flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="../permits-desktop-dark/PermitsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Permits</span>
+          </a>
+          <a href="#settings" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DEMO</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Operator Block -->
+      <div class="p-4 border-t border-dark-outline-variant flex flex-col gap-2 bg-dark-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">AR</div>
+          <div class="min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-tight">Ananya Rao</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">OPS LEAD · DEMO</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">12.9716° N · 77.5946° E</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Telemetry Header -->
+      <header class="px-6 py-3.5 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Parking Analytics</h1>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Understand parking utilisation, demand peaks, and telemetry freshness across zones.</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">location_city</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Bengaluru Central (Demo)</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span class="w-2 h-2 rounded-full bg-dark-available"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">SYNC 2M AGO</span>
+          </div>
+
+          <button type="button" aria-label="Notification centre" class="relative w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute -top-1.5 -right-1.5 px-1 rounded-sm bg-dark-primary text-dark-on-primary tabular-nums">3</span>
+          </button>
+
+          <a href="../admin-analytics-desktop-light/AdminAnalyticsDesktopLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Analytics Content -->
+      <main class="flex-1 p-6 flex flex-col gap-5">
+
+        <!-- Interactive Analytics Filter Bar -->
+        <section aria-label="Analytics filters" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+          <div class="flex items-center gap-4 flex-wrap">
+            <!-- Time Range -->
+            <div class="flex items-center gap-1.5">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant mr-1">WINDOW</span>
+              <button type="button" data-range="24H" class="range-btn px-2.5 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">24H</button>
+              <button type="button" data-range="7D" class="range-btn px-2.5 min-h-8 rounded-sm border border-dark-primary bg-dark-primary text-dark-on-primary font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">7D</button>
+              <button type="button" data-range="30D" class="range-btn px-2.5 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">30D</button>
+              <button type="button" data-range="90D" class="range-btn px-2.5 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">90D</button>
+            </div>
+
+            <!-- Category Select -->
+            <div class="flex items-center gap-2">
+              <label for="categoryFilter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">CATEGORY</label>
+              <select id="categoryFilter" class="min-h-8 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">
+                <option value="all">All Categories (148)</option>
+                <option value="street">Street Zones (77)</option>
+                <option value="garage">Multi-Level Garages (36)</option>
+                <option value="lot">Surface Lots (23)</option>
+                <option value="permit">Permit Zones (12)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- View State Switcher (Live Demo / Loading / No Data) -->
+          <div class="flex items-center gap-1.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant mr-1">STATE</span>
+            <button type="button" data-state="live" class="state-btn px-2.5 min-h-8 rounded-sm border border-dark-primary bg-dark-primary text-dark-on-primary font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">LIVE DEMO</button>
+            <button type="button" data-state="loading" class="state-btn px-2.5 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">LOADING</button>
+            <button type="button" data-state="empty" class="state-btn px-2.5 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm hover:bg-dark-surface-container focus:outline-none focus:ring-1 focus:ring-dark-primary">NO DATA</button>
+          </div>
+        </section>
+
+        <!-- Loading Skeleton State (Hidden by default) -->
+        <section id="loadingState" hidden aria-label="Loading analytics" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-8 flex flex-col items-center justify-center gap-3 text-center">
+          <span class="material-symbols-outlined text-[28px] text-dark-primary animate-spin" aria-hidden="true">progress_activity</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Aggregating Demo Telemetry…</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">SIMULATED LOADING STATE · STALE SENSORS EXCLUDED FROM AVAILABLE</span>
+        </section>
+
+        <!-- Empty / No-Data State (Hidden by default) -->
+        <section id="emptyState" hidden aria-label="No analytics data" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-8 flex flex-col items-center justify-center gap-2.5 text-center">
+          <span class="material-symbols-outlined text-[28px] text-dark-on-surface-variant" aria-hidden="true">query_stats</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">No Verified Telemetry in Selected Window</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant max-w-md">Zones without recent verified updates remain marked UNKNOWN and are excluded from occupancy averages. Reset filters to view Bengaluru Central demo telemetry.</p>
+          <button type="button" id="resetStateBtn" class="mt-1 px-4 min-h-9 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">Restore Live Demo</button>
+        </section>
+
+        <!-- Live Demo Analytics Body -->
+        <div id="liveState" class="flex flex-col gap-5">
+
+          <!-- 4 Small KPI Cards -->
+          <section aria-label="Analytics KPIs" class="grid grid-cols-4 gap-4">
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Avg City Occupancy</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">DEMO</span>
+              </div>
+              <span id="kpiOccupancy" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface tabular-nums">71.8%</span>
+              <span id="kpiOccSub" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available">+3.4% VS PREV 7D</span>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Peak Demand Window</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">DEMO</span>
+              </div>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface tabular-nums">18:00–20:00</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">89.2% PEAK LOAD</span>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Fresh Telemetry Share</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available">DEMO</span>
+              </div>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-available tabular-nums">90.5%</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">14 STALE → UNKNOWN</span>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Citizen Reports</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-restricted">DEMO</span>
+              </div>
+              <span id="kpiReports" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface tabular-nums">94</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">81% ADMIN VERIFIED</span>
+            </div>
+          </section>
+
+          <!-- Primary Charts Row: Line Chart (8 cols) + Donut Chart (4 cols) -->
+          <section aria-label="Occupancy trends and status distribution" class="grid grid-cols-12 gap-5">
+
+            <!-- Line Chart: Parking Occupancy Trends -->
+            <div class="col-span-8 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Parking Occupancy Trends</h2>
+                  <p id="trendSubtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Hourly occupancy % across verified zones — Weekday vs Weekend (Demo)</p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-dark-on-surface">
+                    <span class="w-3 h-0.5 bg-dark-primary inline-block"></span>WEEKDAY
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-dark-on-surface-variant">
+                    <span class="w-3 h-0.5 bg-dark-available inline-block"></span>WEEKEND
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">DEMO</span>
+                </div>
+              </div>
+
+              <!-- SVG Line Chart -->
+              <div class="w-full">
+                <svg viewBox="0 0 680 210" class="w-full h-52 overflow-visible" role="img" aria-label="Simulated parking occupancy trend line chart">
+                  <!-- Horizontal Gridlines -->
+                  <g class="text-dark-outline-variant" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3">
+                    <line x1="40" y1="20" x2="660" y2="20" />
+                    <line x1="40" y1="60" x2="660" y2="60" />
+                    <line x1="40" y1="100" x2="660" y2="100" />
+                    <line x1="40" y1="140" x2="660" y2="140" />
+                    <line x1="40" y1="180" x2="660" y2="180" />
+                  </g>
+                  <!-- Y Axis Labels -->
+                  <g class="fill-current text-dark-on-surface-variant font-mono text-[10px]">
+                    <text x="6" y="24">100%</text>
+                    <text x="12" y="64">75%</text>
+                    <text x="12" y="104">50%</text>
+                    <text x="12" y="144">25%</text>
+                    <text x="18" y="184">0%</text>
+                  </g>
+                  <!-- Weekend Series -->
+                  <polyline fill="none" stroke="currentColor" class="text-dark-available" stroke-width="2" stroke-dasharray="5 3"
+                    points="40,148 128,136 216,112 304,88 392,76 480,54 568,68 660,118" />
+                  <!-- Weekday Series -->
+                  <polyline fill="none" stroke="currentColor" class="text-dark-primary" stroke-width="2.5"
+                    points="40,152 128,118 216,74 304,64 392,70 480,38 568,48 660,110" />
+                  <!-- Data Points (Weekday) -->
+                  <g class="fill-current text-dark-primary">
+                    <circle cx="40" cy="152" r="3.5" />
+                    <circle cx="128" cy="118" r="3.5" />
+                    <circle cx="216" cy="74" r="3.5" />
+                    <circle cx="304" cy="64" r="3.5" />
+                    <circle cx="392" cy="70" r="3.5" />
+                    <circle cx="480" cy="38" r="4.5" />
+                    <circle cx="568" cy="48" r="3.5" />
+                    <circle cx="660" cy="110" r="3.5" />
+                  </g>
+                  <!-- X Axis Labels -->
+                  <g class="fill-current text-dark-on-surface-variant font-mono text-[10px]">
+                    <text x="30" y="200">06:00</text>
+                    <text x="115" y="200">09:00</text>
+                    <text x="203" y="200">12:00</text>
+                    <text x="291" y="200">15:00</text>
+                    <text x="379" y="200">18:00</text>
+                    <text x="467" y="200">19:00</text>
+                    <text x="555" y="200">21:00</text>
+                    <text x="640" y="200">23:59</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Donut Chart: Availability Distribution -->
+            <div class="col-span-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Availability Mix</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">148 zones by status (Demo)</p>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">DEMO</span>
+              </div>
+
+              <div class="flex items-center justify-center py-1">
+                <div class="relative w-40 h-40 flex items-center justify-center">
+                  <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Availability status distribution donut chart">
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-surface-container" stroke-width="14" />
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-available" stroke-width="14" stroke-dasharray="133 289" stroke-dashoffset="0" />
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-restricted" stroke-width="14" stroke-dasharray="90 289" stroke-dashoffset="-133" />
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-on-surface-variant" stroke-width="14" stroke-dasharray="29 289" stroke-dashoffset="-223" />
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-primary" stroke-width="14" stroke-dasharray="37 289" stroke-dashoffset="-252" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">148</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">ZONES</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-2 border-t border-dark-outline-variant">
+                <div class="flex items-center justify-between font-mono text-mono-sm">
+                  <span class="inline-flex items-center gap-1.5 text-dark-on-surface"><span class="w-2 h-2 rounded-full bg-dark-available"></span>AVAILABLE</span>
+                  <span class="tabular-nums text-dark-on-surface">46%</span>
+                </div>
+                <div class="flex items-center justify-between font-mono text-mono-sm">
+                  <span class="inline-flex items-center gap-1.5 text-dark-on-surface"><span class="w-2 h-2 rounded-full bg-dark-restricted"></span>OCCUPIED</span>
+                  <span class="tabular-nums text-dark-on-surface">31%</span>
+                </div>
+                <div class="flex items-center justify-between font-mono text-mono-sm">
+                  <span class="inline-flex items-center gap-1.5 text-dark-on-surface"><span class="w-2 h-2 rounded-full bg-dark-on-surface-variant"></span>UNKNOWN</span>
+                  <span class="tabular-nums text-dark-on-surface">10%</span>
+                </div>
+                <div class="flex items-center justify-between font-mono text-mono-sm">
+                  <span class="inline-flex items-center gap-1.5 text-dark-on-surface"><span class="w-2 h-2 rounded-sm bg-dark-primary"></span>CLAIMED/RES</span>
+                  <span class="tabular-nums text-dark-on-surface">13%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Secondary Row: Bar Chart (6 cols) + Report Volume & Category Breakdown (6 cols) -->
+          <section aria-label="Zone utilisation and report trends" class="grid grid-cols-12 gap-5">
+
+            <!-- Bar Chart: Zone Utilisation Comparison -->
+            <div class="col-span-6 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Zone Utilisation Comparison</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Peak corridor load across Bengaluru Central (Demo)</p>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">DEMO</span>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">MG Road Metro Plaza</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-restricted tabular-nums">92%</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-sm bg-dark-surface-container overflow-hidden">
+                    <div class="h-full bg-dark-restricted rounded-sm" style="width: 92%"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Brigade Road North</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">84%</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-sm bg-dark-surface-container overflow-hidden">
+                    <div class="h-full bg-dark-primary rounded-sm" style="width: 84%"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Church Street Multi-Bay</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">76%</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-sm bg-dark-surface-container overflow-hidden">
+                    <div class="h-full bg-dark-primary rounded-sm" style="width: 76%"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Indiranagar 100ft Road</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available tabular-nums">63%</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-sm bg-dark-surface-container overflow-hidden">
+                    <div class="h-full bg-dark-available rounded-sm" style="width: 63%"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Cubbon Park Perimeter</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available tabular-nums">49%</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-sm bg-dark-surface-container overflow-hidden">
+                    <div class="h-full bg-dark-available rounded-sm" style="width: 49%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Report Volume Trends & Category Distribution -->
+            <div class="col-span-6 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Reports &amp; Category Mix</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">7-day citizen submission volume &amp; zone types (Demo)</p>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">DEMO</span>
+              </div>
+
+              <!-- Mini Bar Chart for 7-Day Report Volume -->
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Daily Citizen Reports (Mon–Sun)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">94 TOTAL · ADMIN REVIEWED</span>
+                </div>
+                <div class="h-24 px-3 pt-3 pb-2 rounded border border-dark-outline-variant bg-dark-surface-container-low grid grid-cols-7 gap-2 items-end">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-primary rounded-sm" style="height: 36px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">M</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-primary rounded-sm" style="height: 44px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">T</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-primary rounded-sm" style="height: 32px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">W</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-primary rounded-sm" style="height: 52px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">T</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-restricted rounded-sm" style="height: 60px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">F</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-primary rounded-sm" style="height: 48px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">S</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-full bg-dark-available rounded-sm" style="height: 28px"></div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Parking Category Distribution -->
+              <div class="grid grid-cols-4 gap-2.5 pt-2 border-t border-dark-outline-variant">
+                <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">STREET</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">52%</span>
+                </div>
+                <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">GARAGE</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">24%</span>
+                </div>
+                <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">LOT</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">16%</span>
+                </div>
+                <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">PERMIT</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">8%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Bottom Row: Data Freshness & Confidence (4 cols) + Ranked Zone Performance (8 cols) -->
+          <section aria-label="Freshness and ranked zone performance" class="grid grid-cols-12 gap-5">
+
+            <!-- Data Freshness & Confidence Overview -->
+            <div class="col-span-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Freshness &amp; Confidence</h2>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">DEMO</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Confidence is tracked separately from status; stale zones default to UNKNOWN.</p>
+              </div>
+
+              <div class="flex flex-col gap-2.5">
+                <div class="p-3 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">Fresh (&lt; 15 min)</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">134 OF 148 ZONES</span>
+                  </div>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-available tabular-nums">90.5%</span>
+                </div>
+                <div class="p-3 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">Stale → Forced UNKNOWN</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">14 ZONES HELD FROM AVAILABLE</span>
+                  </div>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">9.5%</span>
+                </div>
+                <div class="p-3 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">Mean Verification Confidence</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">SENSOR + PATROL AUDIT</span>
+                  </div>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-primary tabular-nums">91%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ranked Zone Performance List -->
+            <div class="col-span-8 rounded border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden flex flex-col">
+              <div class="px-5 py-3.5 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Ranked Zone Performance (Demo)</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">SORTED BY UTILISATION</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                      <th class="px-4 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">ZONE</th>
+                      <th class="px-4 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">CATEGORY</th>
+                      <th class="px-4 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">UTILISATION</th>
+                      <th class="px-4 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">CONFIDENCE</th>
+                      <th class="px-4 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-dark-outline-variant">
+                    <tr>
+                      <td class="px-4 py-3">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">MG Road Metro Plaza</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">ZN-211 · 180 BAYS</span>
+                      </td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface">GARAGE</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-restricted tabular-nums">92.4%</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">96%</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-restricted text-dark-restricted font-mono text-mono-sm">OCCUPIED</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">Church Street Multi-Bay</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">ZN-104 · 120 BAYS</span>
+                      </td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface">STREET</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">76.1%</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">94%</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-available text-dark-available font-mono text-mono-sm">AVAILABLE</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">Indiranagar 100ft Strip</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">ZN-142 · 84 BAYS</span>
+                      </td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface">STREET</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">63.0%</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface tabular-nums">89%</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-available text-dark-available font-mono text-mono-sm">AVAILABLE</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">Koramangala 4th Block Lot</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">ZN-309 · 60 BAYS</span>
+                      </td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface">LOT</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">STALE (38M)</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">48%</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-mono text-mono-sm">UNKNOWN</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const rangeBtns = document.querySelectorAll('.range-btn');
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const liveState = document.getElementById('liveState');
+      const loadingState = document.getElementById('loadingState');
+      const emptyState = document.getElementById('emptyState');
+      const resetStateBtn = document.getElementById('resetStateBtn');
+      const kpiOccupancy = document.getElementById('kpiOccupancy');
+      const kpiOccSub = document.getElementById('kpiOccSub');
+      const kpiReports = document.getElementById('kpiReports');
+
+      const rangeData = {
+        '24H': { occ: '68.4%', sub: '+4.2% VS 08:00', rep: '14' },
+        '7D': { occ: '71.8%', sub: '+3.4% VS PREV 7D', rep: '94' },
+        '30D': { occ: '74.1%', sub: '+1.9% VS PREV 30D', rep: '382' },
+        '90D': { occ: '72.6%', sub: '+5.1% VS PREV QTR', rep: '1,104' }
+      };
+
+      rangeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rangeBtns.forEach((b) => {
+            b.classList.remove('border-dark-primary', 'bg-dark-primary', 'text-dark-on-primary');
+            b.classList.add('border-dark-outline-variant', 'bg-dark-surface-container-low', 'text-dark-on-surface');
+          });
+          btn.classList.add('border-dark-primary', 'bg-dark-primary', 'text-dark-on-primary');
+          btn.classList.remove('border-dark-outline-variant', 'bg-dark-surface-container-low', 'text-dark-on-surface');
+          const d = rangeData[btn.dataset.range];
+          if (d) {
+            kpiOccupancy.textContent = d.occ;
+            kpiOccSub.textContent = d.sub;
+            kpiReports.textContent = d.rep;
+          }
+        });
+      });
+
+      function setViewState(mode) {
+        stateBtns.forEach((b) => {
+          const active = b.dataset.state === mode;
+          b.classList.toggle('border-dark-primary', active);
+          b.classList.toggle('bg-dark-primary', active);
+          b.classList.toggle('text-dark-on-primary', active);
+          b.classList.toggle('border-dark-outline-variant', !active);
+          b.classList.toggle('bg-dark-surface-container-low', !active);
+          b.classList.toggle('text-dark-on-surface', !active);
+        });
+        liveState.hidden = mode !== 'live';
+        loadingState.hidden = mode !== 'loading';
+        emptyState.hidden = mode !== 'empty';
+      }
+
+      stateBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setViewState(btn.dataset.state));
+      });
+      resetStateBtn.addEventListener('click', () => setViewState('live'));
+    })();
+  </script>
+</body>
+</html>

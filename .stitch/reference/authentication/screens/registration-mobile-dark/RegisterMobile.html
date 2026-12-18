@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Create Account (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin-icon { animation: spin 0.9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .spin-icon { animation: none !important; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <!-- Full-Viewport Mobile Container -->
+  <div class="relative h-screen w-full flex flex-col overflow-hidden bg-dark-surface">
+
+    <!-- Full-Screen Aerial City Backdrop -->
+    <img
+      src="../../images/city_aerial_night_portrait.jpg"
+      alt="Vertical aerial night view of illuminated city avenues, traffic trails, and urban parking bays"
+      class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+    />
+
+    <!-- Strong Dark Emerald & Graphite Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-dark-surface-container-lowest/80 via-dark-surface/85 to-dark-surface-container-lowest/95 pointer-events-none"></div>
+
+    <!-- Foreground Content -->
+    <div class="relative z-10 flex-1 flex flex-col min-h-0">
+
+      <!-- Compact Mobile Header + Headline -->
+      <header class="px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-dark-primary-container border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+                <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">URBAN MOBILITY</span>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-lowest/85 border border-dark-primary/25 text-dark-primary">DEMO</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Start Your Journey.</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface/85">Create your urban mobility account to discover smarter parking.</p>
+        </div>
+
+        <!-- Compact Form State Preview Row -->
+        <div role="group" aria-label="Preview mobile form states" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" data-preview="default" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Default</button>
+          <button type="button" data-preview="invalid-email" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm">Invalid Email</button>
+          <button type="button" data-preview="mismatch" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm">Mismatch</button>
+          <button type="button" data-preview="terms-error" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm">Terms</button>
+          <button type="button" data-preview="loading" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm">Loading</button>
+          <button type="button" data-preview="confirmed" class="m-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm">Confirmed</button>
+        </div>
+      </header>
+
+      <!-- Scrollable Registration Surface -->
+      <main class="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
+        <div class="rounded bg-dark-surface/90 backdrop-blur-md border border-dark-primary/25 p-5 flex flex-col gap-4">
+
+          <!-- Demo Confirmation State -->
+          <div id="m-confirmation" hidden class="flex flex-col gap-4 py-2">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-dark-primary-container border border-dark-primary/40 flex items-center justify-center text-dark-primary shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+              </div>
+              <div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">DEMO REGISTRATION CONFIRMED</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Account Simulated</h2>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">
+              Registration is simulated for demonstration only. No real account has been created.
+            </p>
+            <button type="button" id="m-reset-btn" class="w-full min-h-11 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Return to Form</span>
+            </button>
+          </div>
+
+          <!-- Registration Form -->
+          <form id="m-register-form" novalidate class="flex flex-col gap-3.5">
+
+            <div class="flex flex-col gap-1">
+              <label for="m-name" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Full Name</label>
+              <div class="flex items-center min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/85 px-3 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-2.5" aria-hidden="true">person</span>
+                <input id="m-name" type="text" value="Aarav Kulkarni" placeholder="Full Name" class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:ring-0" />
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="m-email" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Email Address</label>
+              <div id="m-email-wrap" class="flex items-center min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/85 px-3 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-2.5" aria-hidden="true">mail</span>
+                <input id="m-email" type="email" value="aarav.k@sthalsync.demo" placeholder="name@domain.com" class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:ring-0" />
+              </div>
+              <span id="m-email-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-restricted">Enter a valid email address.</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="m-mobile" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Mobile Number</label>
+              <div class="flex items-center min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/85 px-3 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-2.5" aria-hidden="true">call</span>
+                <input id="m-mobile" type="tel" value="+91 98450 12345" placeholder="+91 98450 00000" class="w-full bg-transparent border-none p-0 font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:ring-0" />
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="m-password" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Password</label>
+                <span id="m-str-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">STRONG</span>
+              </div>
+              <div class="flex items-center min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/85 px-3 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-2.5" aria-hidden="true">lock</span>
+                <input id="m-password" type="password" value="SthalSync#2026" placeholder="Create password" class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:ring-0" />
+                <button type="button" id="m-toggle-pw" aria-label="Toggle password visibility" class="text-dark-on-surface-variant hover:text-dark-on-surface ml-2 p-1">
+                  <span id="m-toggle-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 pt-1" aria-hidden="true">
+                <div id="m-str-1" class="h-1 rounded-sm bg-dark-primary"></div>
+                <div id="m-str-2" class="h-1 rounded-sm bg-dark-primary"></div>
+                <div id="m-str-3" class="h-1 rounded-sm bg-dark-primary"></div>
+                <div id="m-str-4" class="h-1 rounded-sm bg-dark-primary"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="m-confirm" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Confirm Password</label>
+              <div id="m-confirm-wrap" class="flex items-center min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/85 px-3 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-2.5" aria-hidden="true">verified_user</span>
+                <input id="m-confirm" type="password" value="SthalSync#2026" placeholder="Re-enter password" class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:ring-0" />
+                <button type="button" id="m-toggle-cpw" aria-label="Toggle confirm password visibility" class="text-dark-on-surface-variant hover:text-dark-on-surface ml-2 p-1">
+                  <span id="m-toggle-cpw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="m-mismatch-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-restricted">Passwords do not match.</span>
+            </div>
+
+            <div class="flex flex-col gap-1 pt-0.5">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="m-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded-sm border-dark-outline-variant bg-dark-surface-container-lowest text-dark-primary focus:ring-dark-primary" />
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                  I agree to the <a href="#terms" class="text-dark-primary underline">Terms</a> and <a href="#privacy" class="text-dark-primary underline">Privacy Policy</a> (Demo).
+                </span>
+              </label>
+              <span id="m-terms-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-restricted">Please accept the Terms to continue.</span>
+            </div>
+
+            <button type="submit" id="m-submit-btn" class="w-full min-h-12 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2">
+              <span id="m-spinner" hidden class="material-symbols-outlined text-[18px] spin-icon" aria-hidden="true">progress_activity</span>
+              <span id="m-submit-label" data-design-text-token="label-lg">Create Account</span>
+            </button>
+
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-px bg-dark-outline-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">OR</span>
+              <div class="flex-1 h-px bg-dark-outline-variant"></div>
+            </div>
+
+            <button type="button" class="w-full min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-lowest/90 text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span data-design-text-token="label-lg">Continue with Google</span>
+            </button>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-center pt-1">
+              Already have an account? <a href="#signin" class="text-dark-primary underline">Sign In</a>
+            </p>
+          </form>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const mForm = document.getElementById('m-register-form');
+    const mConfirm = document.getElementById('m-confirmation');
+    const mEmail = document.getElementById('m-email');
+    const mEmailWrap = document.getElementById('m-email-wrap');
+    const mEmailErr = document.getElementById('m-email-error');
+    const mPw = document.getElementById('m-password');
+    const mCpw = document.getElementById('m-confirm');
+    const mConfirmWrap = document.getElementById('m-confirm-wrap');
+    const mMismatchErr = document.getElementById('m-mismatch-error');
+    const mTerms = document.getElementById('m-terms');
+    const mTermsErr = document.getElementById('m-terms-error');
+    const mSubmit = document.getElementById('m-submit-btn');
+    const mSpinner = document.getElementById('m-spinner');
+    const mSubmitLabel = document.getElementById('m-submit-label');
+
+    function updateMobileStrength(val) {
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const labels = ['WEAK', 'FAIR', 'GOOD', 'STRONG'];
+      const colors = ['bg-dark-restricted', 'bg-dark-unknown', 'bg-dark-available', 'bg-dark-primary'];
+      const idx = Math.max(0, score - 1);
+      document.getElementById('m-str-label').textContent = val.length === 0 ? 'EMPTY' : labels[idx];
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`m-str-${i}`).className = `h-1 rounded-sm ${i <= score ? colors[idx] : 'bg-dark-outline-variant'}`;
+      }
+    }
+
+    document.getElementById('m-toggle-pw').addEventListener('click', () => {
+      const isPw = mPw.type === 'password';
+      mPw.type = isPw ? 'text' : 'password';
+      document.getElementById('m-toggle-pw-icon').textContent = isPw ? 'visibility_off' : 'visibility';
+    });
+    document.getElementById('m-toggle-cpw').addEventListener('click', () => {
+      const isPw = mCpw.type === 'password';
+      mCpw.type = isPw ? 'text' : 'password';
+      document.getElementById('m-toggle-cpw-icon').textContent = isPw ? 'visibility_off' : 'visibility';
+    });
+    mPw.addEventListener('input', () => updateMobileStrength(mPw.value));
+
+    function setMobilePreview(mode) {
+      document.querySelectorAll('.m-preview-btn').forEach(b => {
+        const on = b.getAttribute('data-preview') === mode;
+        b.className = on
+          ? 'm-preview-btn shrink-0 px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'm-preview-btn shrink-0 px-2.5 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest/85 text-dark-on-surface-variant font-label text-label-sm';
+      });
+      mForm.hidden = false;
+      mConfirm.hidden = true;
+      mEmailErr.hidden = true;
+      mMismatchErr.hidden = true;
+      mTermsErr.hidden = true;
+      mEmailWrap.classList.remove('border-dark-restricted');
+      mConfirmWrap.classList.remove('border-dark-restricted');
+      mSubmit.disabled = false;
+      mSpinner.hidden = true;
+      mSubmitLabel.textContent = 'Create Account';
+
+      if (mode === 'default') {
+        mEmail.value = 'aarav.k@sthalsync.demo';
+        mPw.value = 'SthalSync#2026';
+        mCpw.value = 'SthalSync#2026';
+        mTerms.checked = true;
+        updateMobileStrength(mPw.value);
+      } else if (mode === 'invalid-email') {
+        mEmail.value = 'aarav.k@invalid';
+        mEmailErr.hidden = false;
+        mEmailWrap.classList.add('border-dark-restricted');
+      } else if (mode === 'mismatch') {
+        mPw.value = 'SthalSync#2026';
+        mCpw.value = 'Different#123';
+        mMismatchErr.hidden = false;
+        mConfirmWrap.classList.add('border-dark-restricted');
+        updateMobileStrength(mPw.value);
+      } else if (mode === 'terms-error') {
+        mTerms.checked = false;
+        mTermsErr.hidden = false;
+      } else if (mode === 'loading') {
+        mSubmit.disabled = true;
+        mSpinner.hidden = false;
+        mSubmitLabel.textContent = 'Creating Demo Account...';
+      } else if (mode === 'confirmed') {
+        mForm.hidden = true;
+        mConfirm.hidden = false;
+      }
+    }
+
+    document.querySelectorAll('.m-preview-btn').forEach(b => {
+      b.addEventListener('click', () => setMobilePreview(b.getAttribute('data-preview')));
+    });
+    document.getElementById('m-reset-btn').addEventListener('click', () => setMobilePreview('default'));
+
+    mForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let ok = true;
+      mEmailErr.hidden = true; mMismatchErr.hidden = true; mTermsErr.hidden = true;
+      if (!mEmail.value.includes('@') || !mEmail.value.includes('.')) { mEmailErr.hidden = false; ok = false; }
+      if (mPw.value !== mCpw.value) { mMismatchErr.hidden = false; ok = false; }
+      if (!mTerms.checked) { mTermsErr.hidden = false; ok = false; }
+      if (!ok) return;
+      setMobilePreview('loading');
+      setTimeout(() => setMobilePreview('confirmed'), 650);
+    });
+  </script>
+</body>
+</html>

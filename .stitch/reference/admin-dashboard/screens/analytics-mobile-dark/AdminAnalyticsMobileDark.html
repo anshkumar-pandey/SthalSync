@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Parking Analytics (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex flex-col bg-dark-surface">
+
+    <!-- Compact Mobile Admin Header -->
+    <header class="px-4 pt-4 pb-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-none">SthalSync Admin</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" aria-label="Notifications" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          </button>
+          <a href="../admin-analytics-mobile-light/AdminAnalyticsMobileLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Parking Analytics</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Utilisation &amp; demand insights · Bengaluru Central (Demo)</p>
+      </div>
+    </header>
+
+    <!-- Scrollable Mobile Content -->
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+
+      <!-- Time Window & State Controls -->
+      <section aria-label="Analytics filters" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1">
+            <button type="button" data-range="24H" class="range-btn px-2 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">24H</button>
+            <button type="button" data-range="7D" class="range-btn px-2 min-h-8 rounded-sm border border-dark-primary bg-dark-primary text-dark-on-primary font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">7D</button>
+            <button type="button" data-range="30D" class="range-btn px-2 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">30D</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-state="live" class="state-btn px-2 min-h-8 rounded-sm border border-dark-primary bg-dark-primary text-dark-on-primary font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">LIVE</button>
+            <button type="button" data-state="empty" class="state-btn px-2 min-h-8 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">EMPTY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State (Hidden by default) -->
+      <section id="emptyState" hidden aria-label="No analytics data" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-6 flex flex-col items-center text-center gap-2">
+        <span class="material-symbols-outlined text-[24px] text-dark-on-surface-variant" aria-hidden="true">query_stats</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">No Verified Telemetry</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Stale zones remain UNKNOWN until verified.</p>
+        <button type="button" id="resetStateBtn" class="mt-1 px-3 min-h-8 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-dark-primary">Restore Live Demo</button>
+      </section>
+
+      <div id="liveState" class="flex flex-col gap-4">
+
+        <!-- 2x2 KPI Grid -->
+        <section aria-label="Analytics KPIs" class="grid grid-cols-2 gap-2.5">
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Avg Occupancy (Demo)</span>
+            <span id="kpiOccupancy" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">71.8%</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available">+3.4% VS PREV</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Peak Window (Demo)</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">18–20h</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">89.2% LOAD</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Fresh Data (Demo)</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-available tabular-nums">90.5%</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">14 UNKNOWN</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Reports (Demo)</span>
+            <span id="kpiReports" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">94</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">81% VERIFIED</span>
+          </div>
+        </section>
+
+        <!-- Occupancy Trend Line Chart -->
+        <section aria-label="Occupancy trend chart" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Occupancy Trend (Demo)</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">WEEKDAY</span>
+          </div>
+          <svg viewBox="0 0 320 120" class="w-full h-28" role="img" aria-label="Mobile occupancy trend chart">
+            <g class="text-dark-outline-variant" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2">
+              <line x1="16" y1="15" x2="304" y2="15" />
+              <line x1="16" y1="55" x2="304" y2="55" />
+              <line x1="16" y1="95" x2="304" y2="95" />
+            </g>
+            <polyline fill="none" stroke="currentColor" class="text-dark-primary" stroke-width="2.5"
+              points="16,86 64,68 112,42 160,36 208,40 256,22 304,60" />
+            <circle cx="256" cy="22" r="4" class="fill-current text-dark-primary" />
+            <g class="fill-current text-dark-on-surface-variant font-mono text-[9px]">
+              <text x="12" y="112">06h</text>
+              <text x="104" y="112">12h</text>
+              <text x="200" y="112">18h</text>
+              <text x="284" y="112">24h</text>
+            </g>
+          </svg>
+        </section>
+
+        <!-- Availability Mix Donut -->
+        <section aria-label="Availability distribution" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex items-center gap-4">
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Availability distribution">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-surface-container" stroke-width="16" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-available" stroke-width="16" stroke-dasharray="133 289" stroke-dashoffset="0" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-restricted" stroke-width="16" stroke-dasharray="90 289" stroke-dashoffset="-133" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-on-surface-variant" stroke-width="16" stroke-dasharray="29 289" stroke-dashoffset="-223" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="text-dark-primary" stroke-width="16" stroke-dasharray="37 289" stroke-dashoffset="-252" />
+            </svg>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface absolute tabular-nums">148</span>
+          </div>
+          <div class="flex-1 flex flex-col gap-1">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface mb-0.5">Availability Mix (Demo)</h2>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-dark-available">AVAILABLE</span><span class="tabular-nums">46%</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-dark-restricted">OCCUPIED</span><span class="tabular-nums">31%</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-dark-on-surface-variant">UNKNOWN</span><span class="tabular-nums">10%</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-dark-primary">CLAIMED/RES</span><span class="tabular-nums">13%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ranked Corridor Utilisation -->
+        <section aria-label="Top utilised zones" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Top Corridors (Demo)</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">UTILISATION</span>
+          </div>
+          <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">MG Road Metro Plaza</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">OCCUPIED · CONF 96%</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-restricted tabular-nums">92.4%</span>
+          </div>
+          <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">Church Street Multi-Bay</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">AVAILABLE · CONF 94%</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available tabular-nums">76.1%</span>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Mobile Admin Navigation -->
+    <nav aria-label="Mobile admin navigation" class="sticky bottom-0 z-20 border-t border-dark-outline-variant bg-dark-surface-container-lowest px-2 py-1.5 grid grid-cols-4 gap-1">
+      <a href="../admin-overview-mobile-dark/AdminOverviewMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="../admin-inventory-mobile-dark/AdminInventoryMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
+      </a>
+      <a href="../admin-reports-mobile-dark/AdminReportsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="../admin-analytics-mobile-dark/AdminAnalyticsMobileDark.html" aria-current="page" class="min-h-11 rounded bg-dark-primary text-dark-on-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const rangeBtns = document.querySelectorAll('.range-btn');
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const liveState = document.getElementById('liveState');
+      const emptyState = document.getElementById('emptyState');
+      const resetStateBtn = document.getElementById('resetStateBtn');
+      const kpiOccupancy = document.getElementById('kpiOccupancy');
+      const kpiReports = document.getElementById('kpiReports');
+
+      const rangeData = {
+        '24H': { occ: '68.4%', rep: '14' },
+        '7D': { occ: '71.8%', rep: '94' },
+        '30D': { occ: '74.1%', rep: '382' }
+      };
+
+      rangeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rangeBtns.forEach((b) => {
+            b.classList.remove('border-dark-primary', 'bg-dark-primary', 'text-dark-on-primary');
+            b.classList.add('border-dark-outline-variant', 'bg-dark-surface-container-low', 'text-dark-on-surface');
+          });
+          btn.classList.add('border-dark-primary', 'bg-dark-primary', 'text-dark-on-primary');
+          btn.classList.remove('border-dark-outline-variant', 'bg-dark-surface-container-low', 'text-dark-on-surface');
+          const d = rangeData[btn.dataset.range];
+          if (d) {
+            kpiOccupancy.textContent = d.occ;
+            kpiReports.textContent = d.rep;
+          }
+        });
+      });
+
+      function setViewState(mode) {
+        stateBtns.forEach((b) => {
+          const active = b.dataset.state === mode;
+          b.classList.toggle('border-dark-primary', active);
+          b.classList.toggle('bg-dark-primary', active);
+          b.classList.toggle('text-dark-on-primary', active);
+          b.classList.toggle('border-dark-outline-variant', !active);
+          b.classList.toggle('bg-dark-surface-container-low', !active);
+          b.classList.toggle('text-dark-on-surface', !active);
+        });
+        liveState.hidden = mode !== 'live';
+        emptyState.hidden = mode !== 'empty';
+      }
+
+      stateBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setViewState(btn.dataset.state));
+      });
+      resetStateBtn.addEventListener('click', () => setViewState('live'));
+    })();
+  </script>
+</body>
+</html>

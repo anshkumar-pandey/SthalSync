@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Routes &amp; Navigation (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes beaconPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes routeDash { to { stroke-dashoffset: -24; } }
+    .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPulse 2.4s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .route-flow { stroke-dasharray: 6 6; animation: routeDash 1.3s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .beacon-ring, .route-flow { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="h-screen flex flex-col bg-dark-surface text-dark-on-surface overflow-hidden">
+
+    <!-- Compact Top Header & Origin/Destination Search -->
+    <header class="px-gutter-lg pt-gutter-md pb-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant z-30 shrink-0 flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">BENGALURU CENTRAL</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" id="mobile-vehicle-btn" aria-label="Vehicle type: 4-Wheeler" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-sm" id="mobile-vehicle-label">4W</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-available"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Origin & Destination Bar -->
+      <div class="flex flex-col gap-1 relative">
+        <div class="flex items-center justify-between rounded border border-dark-outline-variant bg-dark-surface-container px-gutter-sm py-1">
+          <div class="flex items-center gap-gutter-xs min-w-0">
+            <span class="w-2 h-2 rounded-full bg-dark-primary shrink-0"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">FROM</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Current GPS · MG Road Metro</span>
+          </div>
+          <button type="button" aria-label="Refresh GPS" class="text-dark-primary p-0.5 shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
+          </button>
+        </div>
+
+        <div class="relative">
+          <form role="search" onsubmit="return false;" class="flex items-center rounded border border-dark-outline-variant bg-dark-surface-container px-gutter-sm py-1 focus-within:border-dark-primary">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary mr-gutter-xs shrink-0" aria-hidden="true">local_parking</span>
+            <input id="mobile-dest-input" type="search" value="Church St. Bay 04" aria-label="Destination parking zone" autocomplete="off" class="w-full bg-transparent border-none p-0 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0" />
+          </form>
+          <ul id="mobile-dest-suggestions" hidden role="listbox" aria-label="Parking destinations" class="absolute left-0 right-0 top-full mt-1 border border-dark-outline-variant bg-dark-surface-container-high rounded divide-y divide-dark-outline-variant z-40"></ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Large Interactive Satellite Map -->
+    <main class="flex-1 relative bg-dark-surface-container-lowest min-h-[260px] overflow-hidden">
+      <img src="../../images/map_satellite_dark_jade.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
+
+      <svg viewBox="0 0 390 360" class="relative w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <text x="85" y="255" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="10" font-weight="600">MG ROAD</text>
+        <text x="135" y="96" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="10" font-weight="600">CHURCH STREET</text>
+        <g id="mobile-alt-routes"></g>
+        <g id="mobile-active-route"></g>
+      </svg>
+
+      <!-- Origin Beacon -->
+      <div class="absolute left-[24%] top-[72%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+        <div class="w-6 h-6 rounded-full bg-dark-primary/25 flex items-center justify-center relative">
+          <div class="w-6 h-6 rounded-full border border-dark-primary beacon-ring absolute"></div>
+          <div class="w-3 h-3 rounded-full bg-dark-primary border-2 border-dark-surface-container-lowest"></div>
+        </div>
+      </div>
+
+      <!-- Map Markers -->
+      <div id="mobile-map-markers" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+      <!-- Floating Route ETA Pill -->
+      <div id="mobile-route-pill" class="absolute left-gutter-md top-gutter-md z-20 rounded border border-dark-primary bg-dark-surface-container-low px-gutter-sm py-1 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[14px] text-dark-primary" aria-hidden="true">alt_route</span>
+        <span data-design-text-token="mono-sm" id="mobile-pill-text" class="font-mono text-mono-sm text-dark-primary tabular-nums">6 MIN · 1.4 KM · DEMO</span>
+      </div>
+
+      <!-- Thumb-Friendly Right-Edge Floating Map Controls -->
+      <div role="toolbar" aria-label="Map controls" class="absolute right-gutter-md bottom-gutter-md z-20 flex flex-col gap-gutter-xs">
+        <button type="button" aria-label="Zoom in" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        </button>
+        <button type="button" aria-label="Recenter map" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+        </button>
+        <button type="button" aria-label="Map layers" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Expandable Route Selection Bottom Sheet -->
+    <section aria-label="Route options and selected destination" class="bg-dark-surface-container-low border-t border-dark-outline-variant z-30 shrink-0 flex flex-col">
+      <button type="button" id="sheet-toggle-btn" aria-expanded="false" class="w-full flex items-center justify-between px-gutter-lg pt-gutter-sm pb-gutter-xs">
+        <span class="w-8"></span>
+        <span class="w-10 h-1 rounded-full bg-dark-outline-variant"></span>
+        <span class="inline-flex items-center gap-0.5 text-dark-primary font-mono text-mono-sm">
+          <span id="sheet-toggle-label">MORE</span>
+          <span class="material-symbols-outlined text-[16px]" id="sheet-toggle-icon" aria-hidden="true">expand_less</span>
+        </span>
+      </button>
+
+      <div class="px-gutter-lg pb-gutter-sm flex items-center gap-gutter-xs overflow-x-auto" id="mobile-route-pills"></div>
+
+      <div id="mobile-expanded-routes" hidden class="px-gutter-lg pb-gutter-sm flex flex-col gap-gutter-xs border-b border-dark-outline-variant max-h-44 overflow-y-auto"></div>
+
+      <div id="mobile-dest-summary" class="px-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm"></div>
+    </section>
+
+    <!-- Anchored Mobile Bottom Navigation -->
+    <nav aria-label="Primary mobile navigation" class="h-16 shrink-0 border-t border-dark-outline-variant bg-dark-surface-container-lowest grid grid-cols-4 z-40">
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved</span>
+      </button>
+      <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-dark-primary">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">alt_route</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Routes</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Permits</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const ZONES = {
+      'church-st': {
+        id: 'church-st',
+        name: 'Church St. Bay 04',
+        locality: 'Shanthala Nagar · 1.4 km',
+        status: 'available',
+        statusLabel: '6 OPEN',
+        legalStatus: 'BBMP PAID BAY · LEGAL',
+        confidence: '96% CONF',
+        lastVerified: 'Verified 2m ago',
+        coords: { left: '56%', top: '30%' },
+        routes: [
+          { id: 'fastest', label: 'Fastest', eta: '6 min', dist: '1.4 km', via: 'MG Rd & Church St', note: 'DEMO · Light congestion', path: 'M 94 260 L 94 108 L 218 108' },
+          { id: 'shortest', label: 'Shortest', eta: '8 min', dist: '1.1 km', via: 'Rest House Cres', note: 'DEMO · Narrow 1-way', path: 'M 94 260 L 180 260 L 218 180 L 218 108' },
+          { id: 'alternative', label: 'Alt', eta: '9 min', dist: '1.8 km', via: "St. Mark's Rd", note: 'DEMO · Low turn friction', path: 'M 94 260 L 94 76 L 218 76 L 218 108' }
+        ]
+      },
+      'ub-city': {
+        id: 'ub-city',
+        name: 'UB City Annex Lot',
+        locality: 'Ashok Nagar · 1.9 km',
+        status: 'available',
+        statusLabel: '14 OPEN',
+        legalStatus: 'PRIVATE LOT · CONFIRMED',
+        confidence: '92% CONF',
+        lastVerified: 'Verified 5m ago',
+        coords: { left: '36%', top: '80%' },
+        routes: [
+          { id: 'fastest', label: 'Fastest', eta: '7 min', dist: '1.9 km', via: 'Vittal Mallya Rd', note: 'DEMO · Covered ramp', path: 'M 94 260 L 140 288' },
+          { id: 'shortest', label: 'Shortest', eta: '9 min', dist: '1.5 km', via: 'Lavelle Rd', note: 'DEMO · CBD signal', path: 'M 94 260 L 94 288 L 140 288' }
+        ]
+      },
+      'rest-house': {
+        id: 'rest-house',
+        name: 'Rest House Crescent',
+        locality: 'Brigade Rd · 1.2 km',
+        status: 'unknown',
+        statusLabel: 'UNVERIFIED',
+        legalStatus: 'UNVERIFIED · CHECK SIGNAGE',
+        confidence: 'UNVERIFIED',
+        lastVerified: 'Last check 48m ago',
+        coords: { left: '74%', top: '56%' },
+        routes: [
+          { id: 'fastest', label: 'Fastest', eta: '5 min', dist: '1.2 km', via: 'Brigade Rd', note: 'DEMO · Check signage', path: 'M 94 260 L 220 260 L 288 202' }
+        ]
+      }
+    };
+
+    let selectedZoneId = 'church-st';
+    let selectedRouteId = 'fastest';
+    let sheetExpanded = false;
+    let navActive = false;
+
+    const destInput = document.getElementById('mobile-dest-input');
+    const destSuggestions = document.getElementById('mobile-dest-suggestions');
+    const routePills = document.getElementById('mobile-route-pills');
+    const expandedRoutes = document.getElementById('mobile-expanded-routes');
+    const destSummary = document.getElementById('mobile-dest-summary');
+    const altRoutesSvg = document.getElementById('mobile-alt-routes');
+    const activeRouteSvg = document.getElementById('mobile-active-route');
+    const mapMarkers = document.getElementById('mobile-map-markers');
+    const pillText = document.getElementById('mobile-pill-text');
+
+    function getStatusBadge(status) {
+      if (status === 'available') return 'bg-dark-available-container text-dark-on-available-container';
+      if (status === 'occupied') return 'bg-dark-occupied-container text-dark-on-occupied-container';
+      return 'bg-dark-unknown-container text-dark-on-unknown-container';
+    }
+
+    function getPinClass(status) {
+      if (status === 'available') return 'bg-dark-available text-dark-on-available';
+      if (status === 'occupied') return 'bg-dark-occupied text-dark-on-occupied';
+      return 'bg-dark-unknown text-dark-on-unknown';
+    }
+
+    function render() {
+      const zone = ZONES[selectedZoneId];
+      if (!zone.routes.some(r => r.id === selectedRouteId)) {
+        selectedRouteId = zone.routes[0].id;
+      }
+      const activeRoute = zone.routes.find(r => r.id === selectedRouteId) || zone.routes[0];
+
+      pillText.textContent = `${activeRoute.eta.toUpperCase()} · ${activeRoute.dist.toUpperCase()} · DEMO`;
+
+      routePills.innerHTML = zone.routes.map(r => {
+        const isSel = r.id === selectedRouteId;
+        return `
+          <button type="button" data-route-id="${r.id}" class="mobile-route-pill shrink-0 px-gutter-md py-1 rounded-sm ${isSel ? 'bg-dark-primary text-dark-on-primary' : 'border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface'} font-mono text-mono-sm tabular-nums">
+            ${r.label} · ${r.eta}
+          </button>
+        `;
+      }).join('');
+
+      routePills.querySelectorAll('.mobile-route-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRouteId = btn.dataset.routeId;
+          render();
+        });
+      });
+
+      expandedRoutes.innerHTML = zone.routes.map(r => {
+        const isSel = r.id === selectedRouteId;
+        return `
+          <button type="button" data-route-id="${r.id}" class="expanded-route-btn text-left rounded border ${isSel ? 'border-dark-primary bg-dark-surface-container-high' : 'border-dark-outline-variant bg-dark-surface-container'} p-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">${r.label} · Via ${r.via}</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">${r.eta} (${r.dist})</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">${r.note}</span>
+          </button>
+        `;
+      }).join('');
+
+      expandedRoutes.querySelectorAll('.expanded-route-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRouteId = btn.dataset.routeId;
+          render();
+        });
+      });
+
+      altRoutesSvg.innerHTML = zone.routes
+        .filter(r => r.id !== selectedRouteId)
+        .map(r => `<path d="${r.path}" fill="none" stroke="#9DBAB2" stroke-width="2.5" stroke-dasharray="4 5" opacity="0.45" />`)
+        .join('');
+
+      activeRouteSvg.innerHTML = `
+        <path d="${activeRoute.path}" fill="none" stroke="#040C0B" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+        <path d="${activeRoute.path}" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" class="route-flow" />
+      `;
+
+      mapMarkers.innerHTML = Object.values(ZONES).map(z => {
+        const isSel = z.id === selectedZoneId;
+        return `
+          <button type="button" data-zone-id="${z.id}" style="left: ${z.coords.left}; top: ${z.coords.top};" class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 ${isSel ? 'z-30' : 'z-10'}">
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded ${isSel ? 'bg-dark-primary text-dark-on-primary border-2 border-dark-surface-container-lowest' : getPinClass(z.status) + ' border border-dark-surface-container-lowest'} font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">${z.statusLabel}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      mapMarkers.querySelectorAll('button[data-zone-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedZoneId = btn.dataset.zoneId;
+          destInput.value = ZONES[selectedZoneId].name;
+          render();
+        });
+      });
+
+      destSummary.innerHTML = `
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-xs mb-0.5">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${getStatusBadge(zone.status)} tabular-nums">${zone.statusLabel}</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${zone.status === 'unknown' ? 'text-dark-unknown' : 'text-dark-primary'}">${zone.legalStatus}</span>
+            </div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">${zone.name}</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">${zone.locality.split(' · ')[0]} · ${zone.lastVerified} · ${zone.confidence}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-primary tabular-nums block">${activeRoute.eta}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">${activeRoute.dist}</span>
+          </div>
+        </div>
+
+        <button type="button" id="mobile-start-nav-btn" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">navigation</span>
+          <span data-design-text-token="label-lg">${navActive ? 'Navigation Active (Demo)' : 'Start Navigation'}</span>
+        </button>
+      `;
+
+      document.getElementById('mobile-start-nav-btn').addEventListener('click', () => {
+        navActive = !navActive;
+        render();
+      });
+    }
+
+    document.getElementById('sheet-toggle-btn').addEventListener('click', (e) => {
+      sheetExpanded = !sheetExpanded;
+      expandedRoutes.hidden = !sheetExpanded;
+      e.currentTarget.setAttribute('aria-expanded', sheetExpanded ? 'true' : 'false');
+      document.getElementById('sheet-toggle-label').textContent = sheetExpanded ? 'LESS' : 'MORE';
+      document.getElementById('sheet-toggle-icon').textContent = sheetExpanded ? 'expand_more' : 'expand_less';
+    });
+
+    const vehicles = ['4W', '2W', 'EV'];
+    let vIdx = 0;
+    document.getElementById('mobile-vehicle-btn').addEventListener('click', () => {
+      vIdx = (vIdx + 1) % vehicles.length;
+      document.getElementById('mobile-vehicle-label').textContent = vehicles[vIdx];
+    });
+
+    destInput.addEventListener('focus', () => {
+      destSuggestions.innerHTML = Object.values(ZONES).map(z => `
+        <li role="option" data-pick="${z.id}" class="flex items-center justify-between px-gutter-md py-gutter-xs hover:bg-dark-surface-container cursor-pointer">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">${z.name}</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${z.status === 'unknown' ? 'text-dark-unknown' : 'text-dark-available'}">${z.statusLabel}</span>
+        </li>
+      `).join('');
+      destSuggestions.hidden = false;
+      destSuggestions.querySelectorAll('li[data-pick]').forEach(li => {
+        li.addEventListener('click', () => {
+          selectedZoneId = li.dataset.pick;
+          destInput.value = ZONES[selectedZoneId].name;
+          destSuggestions.hidden = true;
+          render();
+        });
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#mobile-dest-input') && !e.target.closest('#mobile-dest-suggestions')) {
+        destSuggestions.hidden = true;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

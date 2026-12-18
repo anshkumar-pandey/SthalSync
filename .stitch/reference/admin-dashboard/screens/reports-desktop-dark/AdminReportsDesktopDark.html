@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Reports &amp; Issues (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex bg-dark-surface">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside aria-label="Admin navigation" class="w-60 shrink-0 min-h-screen border-r border-dark-outline-variant bg-dark-surface-container-low flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="px-5 py-4 border-b border-dark-outline-variant flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE</span>
+          </div>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1">
+          <a href="../admin-overview-desktop-dark/AdminOverviewDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../admin-inventory-desktop-dark/AdminInventoryDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+            <span data-design-text-token="label-lg">Parking Inventory</span>
+          </a>
+          <a href="../admin-reports-desktop-dark/AdminReportsDesktopDark.html" aria-current="page" class="min-h-10 px-3 rounded bg-dark-primary text-dark-on-primary flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg">Reports &amp; Issues</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest text-dark-primary tabular-nums">14</span>
+          </a>
+          <a href="../admin-analytics-desktop-dark/AdminAnalyticsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="../permits-desktop-dark/PermitsDesktopDark.html" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Permits</span>
+          </a>
+          <a href="#settings" class="min-h-10 px-3 rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DEMO</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-dark-outline-variant flex flex-col gap-2 bg-dark-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">AR</div>
+          <div class="min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-tight">Ananya Rao</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">OPS LEAD · DEMO</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">12.9716° N · 77.5946° E</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Telemetry Header -->
+      <header class="px-6 py-3.5 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Reports &amp; Issues</h1>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Review citizen-submitted parking reports. Verification requires administrator review.</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">location_city</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Bengaluru Central (Demo)</span>
+          </div>
+          <button type="button" id="toggle-empty-rpt" class="min-h-9 px-3 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant font-label text-label-sm">Empty State</button>
+          <a href="../admin-reports-desktop-light/AdminReportsDesktopLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Reports Content -->
+      <main class="flex-1 p-6 flex flex-col gap-5">
+
+        <!-- 4 Summary KPIs -->
+        <section aria-label="Reports summary KPIs" class="grid grid-cols-4 gap-4">
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Total Reports (Demo)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface tabular-nums">42</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Pending Review (Demo)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-restricted tabular-nums">9</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Verified Reports (Demo)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-primary tabular-nums">18</span>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-4 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Resolved Issues (Demo)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-available tabular-nums">15</span>
+          </div>
+        </section>
+
+        <!-- Governance Guardrail Banner -->
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low px-4 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">policy</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">
+              Citizen reports are not independent proof of parking availability and never auto-update a zone's status without administrator verification.
+            </span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">DEMO DATA · UNVERIFIED</span>
+        </div>
+
+        <!-- Reports Table + Inspector -->
+        <section aria-label="Reports queue and inspector" class="grid grid-cols-12 gap-5 items-start">
+
+          <div class="col-span-7 rounded border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden">
+            <div class="px-4 py-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Citizen Issue Queue (Demo)</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">6 SAMPLE CATEGORIES</span>
+            </div>
+
+            <div id="rpt-empty" hidden class="p-10 flex flex-col items-center justify-center text-center gap-2">
+              <span class="material-symbols-outlined text-[32px] text-dark-on-surface-variant" aria-hidden="true">flag</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">No Citizen Reports</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">The demo report queue is currently empty.</p>
+            </div>
+
+            <div id="rpt-table-wrap" class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                    <th class="px-3 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">ID</th>
+                    <th class="px-3 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Zone &amp; Category</th>
+                    <th class="px-3 py-2.5 font-mono text-mono-sm text-dark-on-surface-variant">DATE</th>
+                    <th class="px-3 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Evid.</th>
+                    <th class="px-3 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Status</th>
+                    <th class="px-3 py-2.5 font-label text-label-sm text-dark-on-surface-variant">Admin</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant">
+                  <tr class="bg-dark-surface-container cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-882</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Indiranagar 100ft Bay</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Obstructed parking</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">18 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span id="row-status-882" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-restricted">PENDING</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">A. Rao</td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-881</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Koramangala 4th Lot</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Incorrect availability</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">18 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary">UNDER REVIEW</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">K. Menon</td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-879</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Brigade Plaza Curbside</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Illegal parking</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">17 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary">VERIFIED</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">A. Rao</td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-875</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Church Street Multi-Bay</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Damaged infrastructure</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">17 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-available">RESOLVED</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">R. Iyer</td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-871</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Cubbon Perimeter Lot</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Accessibility obstruction</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">16 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary">UNDER REVIEW</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">A. Rao</td>
+                  </tr>
+                  <tr class="hover:bg-dark-surface-container-low cursor-pointer">
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-primary tabular-nums">RPT-868</td>
+                    <td class="px-3 py-3">
+                      <span class="font-body text-body-sm text-dark-on-surface block">Residency Road Bay</span>
+                      <span class="font-mono text-mono-sm text-dark-on-surface-variant">Incorrect location info</span>
+                    </td>
+                    <td class="px-3 py-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">15 Dec</td>
+                    <td class="px-3 py-3"><span class="inline-flex w-7 h-7 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low items-center justify-center"><span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">photo_camera</span></span></td>
+                    <td class="px-3 py-3"><span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-available">RESOLVED</span></td>
+                    <td class="px-3 py-3 font-body text-body-sm text-dark-on-surface">K. Menon</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Report Inspector -->
+          <aside aria-label="Report inspector" class="col-span-5 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-dark-outline-variant">
+              <div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">REPORT RPT-882 · DEMO</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Obstructed Parking</h2>
+              </div>
+              <span id="insp-rpt-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-restricted">PENDING REVIEW</span>
+            </div>
+
+            <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px] text-dark-primary" aria-hidden="true">image_search</span>
+                </div>
+                <div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface block">Evidence Placeholder (Demo)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">IMG_4092 · UNVERIFIED</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">CONF 64%</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm">
+              <div class="flex justify-between py-1 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Associated Zone</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface">ZN-402 · Indiranagar 100ft</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Submitted Info</span>
+                <span class="text-dark-on-surface">Construction barrier blocking 2 bays</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-dark-outline-variant">
+                <span class="text-dark-on-surface-variant">Review Timeline</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface">Queued 18 Dec · 09:12 IST</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="admin-notes" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Administrator Notes (Demo)</label>
+              <textarea id="admin-notes" rows="2" placeholder="Record verification notes before changing zone status..." class="w-full p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-body text-body-sm focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">Awaiting field verification photo check.</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-rstatus="UNDER REVIEW" class="rpt-action-btn min-h-10 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm">Mark Under Review</button>
+              <button type="button" data-rstatus="VERIFIED" class="rpt-action-btn min-h-10 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm">Verify Report</button>
+              <button type="button" data-rstatus="REJECTED" class="rpt-action-btn min-h-10 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-restricted font-label text-label-sm">Reject</button>
+              <button type="button" data-rstatus="RESOLVED" class="rpt-action-btn min-h-10 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-available font-label text-label-sm">Resolve</button>
+            </div>
+          </aside>
+
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const emptyBox = document.getElementById('rpt-empty');
+      const tableWrap = document.getElementById('rpt-table-wrap');
+      document.getElementById('toggle-empty-rpt').addEventListener('click', function () {
+        const showEmpty = emptyBox.hidden;
+        emptyBox.hidden = !showEmpty;
+        tableWrap.hidden = showEmpty;
+      });
+
+      const inspStatus = document.getElementById('insp-rpt-status');
+      const rowStatus = document.getElementById('row-status-882');
+      document.querySelectorAll('.rpt-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const st = btn.dataset.rstatus;
+          inspStatus.textContent = st;
+          rowStatus.textContent = st;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

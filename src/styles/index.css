@@ -13,6 +13,18 @@
   }
 }
 
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -23,7 +35,7 @@
 
 .leaflet-container {
   background-color: rgb(var(--ss-surface-container-low));
-  font-family: var(--ss-font-body);
+  font-family: 'Raleway', sans-serif;
   outline: none;
 }
 
@@ -56,6 +68,15 @@ html.dark .leaflet-container {
   }
 }
 
+@keyframes routeDraw {
+  from {
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes toastEnter {
   from {
     opacity: 0;
@@ -85,8 +106,13 @@ html.dark .leaflet-container {
 }
 
 .route-flow {
-  stroke-dasharray: 6 6;
-  animation: routeDash 1.4s linear infinite;
+  stroke-dasharray: 7 7;
+  animation: routeDash 1.3s linear infinite;
+}
+
+.route-draw {
+  stroke-dasharray: 600;
+  animation: routeDraw 0.65s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 .animate-toast-enter {
@@ -97,11 +123,23 @@ html.dark .leaflet-container {
   animation: surfaceEnter 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes spinIcon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-icon {
+  animation: spinIcon 0.9s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beacon-ring,
   .route-flow,
+  .route-draw,
   .animate-toast-enter,
-  .animate-surface-enter {
+  .animate-surface-enter,
+  .spin-icon {
     animation: none !important;
   }
   * {

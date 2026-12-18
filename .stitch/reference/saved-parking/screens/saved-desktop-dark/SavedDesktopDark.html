@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Saved Locations (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes routeDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .route-flow {
+      stroke-dasharray: 6 6;
+      animation: routeDash 1.4s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .route-flow { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+
+    <!-- Left Vertical Navigation Rail (64px) -->
+    <aside aria-label="Primary navigation" class="w-16 shrink-0 min-h-screen border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col items-center justify-between py-gutter-lg z-30">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <a href="#saved" aria-label="SthalSync Home" class="w-10 h-10 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+            <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </a>
+
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <button type="button" aria-label="Explore map" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+          </button>
+          <button type="button" aria-label="Saved locations" aria-current="page" class="w-11 h-11 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </button>
+          <button type="button" aria-label="Active routes" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+          </button>
+          <button type="button" aria-label="Permit wallet" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <button type="button" aria-label="Settings" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+        <button type="button" aria-label="Driver profile" class="w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">AK</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+      <!-- Top Contextual Telemetry & Header -->
+      <header class="h-16 shrink-0 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg z-20">
+        <div class="flex items-center gap-gutter-lg shrink-0">
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">URBAN INTEL</span>
+          </div>
+          <div class="h-5 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">near_me</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Bengaluru Central</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">12.9716° N</span>
+          </div>
+        </div>
+
+        <!-- Header Global Search -->
+        <div class="relative flex-1 max-w-md">
+          <form role="search" onsubmit="return false;" class="relative w-full">
+            <div class="flex items-center rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-xs focus-within:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+              <input
+                id="global-search"
+                type="search"
+                aria-label="Search saved locations by zone, locality, or street"
+                placeholder="Search saved zones, roads, or localities..."
+                class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0"
+              />
+              <button type="button" id="clear-search-btn" hidden aria-label="Clear search" class="inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface ml-gutter-sm p-1 rounded">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Vehicle Type Selector + Notifications -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div role="group" aria-label="Vehicle type" class="inline-flex rounded border border-dark-outline-variant bg-dark-surface-container p-0.5">
+            <button type="button" data-vehicle="car" aria-pressed="true" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-sm">4W</span>
+            </button>
+            <button type="button" data-vehicle="bike" aria-pressed="false" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">two_wheeler</span>
+              <span data-design-text-token="label-sm">2W</span>
+            </button>
+            <button type="button" data-vehicle="ev" aria-pressed="false" class="vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">electric_bolt</span>
+              <span data-design-text-token="label-sm">EV</span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded border border-dark-outline-variant bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-dark-available"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body: Saved List + Map/Inspector Split -->
+      <main class="flex-1 flex min-h-0 overflow-hidden">
+
+        <!-- Left / Main Saved Locations Column -->
+        <section id="saved-list-column" aria-label="Saved parking locations" class="w-[520px] shrink-0 border-r border-dark-outline-variant bg-dark-surface flex flex-col min-h-0 transition-all">
+
+          <!-- Page Heading & Controls Header -->
+          <div class="px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center gap-gutter-sm mb-1">
+                  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Saved Locations</h1>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant">DEMO TELEMETRY</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Bookmarked urban bays with live verification status and legality confidence.</p>
+              </div>
+
+              <!-- Map / List View Switcher -->
+              <div role="group" aria-label="View mode" class="inline-flex shrink-0 rounded border border-dark-outline-variant bg-dark-surface-container p-0.5">
+                <button type="button" id="view-split-btn" aria-pressed="true" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+                  <span data-design-text-token="label-sm">Split</span>
+                </button>
+                <button type="button" id="view-list-btn" aria-pressed="false" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_list</span>
+                  <span data-design-text-token="label-sm">List</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Saved Search + Filter Chips -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center rounded border border-dark-outline-variant bg-dark-surface-container px-gutter-md py-1.5 focus-within:border-dark-primary">
+                <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">filter_list</span>
+                <input
+                  id="saved-search"
+                  type="search"
+                  aria-label="Filter saved locations"
+                  placeholder="Filter by zone name, street, or locality..."
+                  class="w-full bg-transparent border-none p-0 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0"
+                />
+              </div>
+
+              <div role="group" aria-label="Availability status filters" class="flex items-center gap-gutter-xs flex-wrap">
+                <button type="button" data-filter="all" aria-pressed="true" class="filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors">
+                  <span data-design-text-token="label-sm">All</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums opacity-85" id="count-all">5</span>
+                </button>
+                <button type="button" data-filter="available" aria-pressed="false" class="filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm transition-colors">
+                  <span class="w-1.5 h-1.5 rounded-full bg-dark-available"></span>
+                  <span data-design-text-token="label-sm">Available</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-available">2</span>
+                </button>
+                <button type="button" data-filter="occupied" aria-pressed="false" class="filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm transition-colors">
+                  <span class="w-1.5 h-1.5 rounded-full bg-dark-occupied"></span>
+                  <span data-design-text-token="label-sm">Occupied</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-occupied">1</span>
+                </button>
+                <button type="button" data-filter="unknown" aria-pressed="false" class="filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm transition-colors">
+                  <span class="w-1.5 h-1.5 rounded-full bg-dark-unknown"></span>
+                  <span data-design-text-token="label-sm">Unknown</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-unknown">2</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Locations List Container -->
+          <div id="saved-list-container" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Informative Empty State -->
+          <div id="empty-state" hidden class="flex-1 flex flex-col items-center justify-center p-gutter-xl text-center">
+            <div class="w-12 h-12 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center text-dark-on-surface-variant mb-gutter-md">
+              <span class="material-symbols-outlined text-[24px]" id="empty-icon" aria-hidden="true">bookmark_border</span>
+            </div>
+            <h2 id="empty-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface mb-1">No saved locations</h2>
+            <p id="empty-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant max-w-xs mb-gutter-lg">Bookmark verified bays or curbside zones from Explore to monitor their live availability and legality status here.</p>
+            <button type="button" id="empty-action-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span id="empty-action-label" data-design-text-token="label-lg">Restore Demo Bookmarks</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Cartography & Selected Inspector Column -->
+        <section id="map-inspector-column" aria-label="Map and selected parking details" class="flex-1 flex flex-col min-w-0 min-h-0 bg-dark-surface-container-lowest">
+
+          <!-- Satellite Map Viewport -->
+          <div class="relative flex-1 min-h-[300px] overflow-hidden border-b border-dark-outline-variant">
+            <img src="../../images/map_satellite_dark_jade.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
+
+            <!-- Vector Road Labels & Dynamic Route Polyline -->
+            <svg viewBox="0 0 800 440" class="relative w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <text x="220" y="130" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="11" font-weight="600">CHURCH STREET</text>
+              <text x="410" y="235" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="11" font-weight="600">REST HOUSE CRESCENT</text>
+              <text x="240" y="305" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="11" font-weight="600">VITTAL MALLYA RD</text>
+              <path id="map-route-path" d="M 190 310 L 190 140 L 420 140" fill="none" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round" class="route-flow" />
+            </svg>
+
+            <!-- GPS Beacon -->
+            <div class="absolute left-[24%] top-[70%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+              <div class="w-7 h-7 rounded-full bg-dark-primary/25 flex items-center justify-center">
+                <div class="w-3.5 h-3.5 rounded-full bg-dark-primary border-2 border-dark-surface-container-lowest"></div>
+              </div>
+            </div>
+
+            <!-- Map Markers Layer -->
+            <div id="map-markers-layer" class="absolute inset-0 z-20 pointer-events-none">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Map Legend -->
+            <div class="absolute left-gutter-lg bottom-gutter-md z-20 rounded border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-1.5 flex items-center gap-gutter-md">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-dark-available"></span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">AVAILABLE</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-dark-occupied"></span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">OCCUPIED</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-dark-unknown"></span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">UNVERIFIED</span>
+              </div>
+            </div>
+
+            <!-- Recenter & Map Controls -->
+            <div class="absolute right-gutter-lg bottom-gutter-md z-20 flex flex-col gap-gutter-xs">
+              <button type="button" aria-label="Recenter map on Bengaluru Central" class="w-10 h-10 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Saved Location Detail Inspector -->
+          <div id="inspector-panel" class="bg-dark-surface-container-low p-gutter-xl shrink-0">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_SAVED = [
+      {
+        id: 'church-st',
+        name: 'Church St. Bay 04',
+        locality: 'Shanthala Nagar',
+        address: 'Church St, near Matteo Coffea, Bengaluru 560001',
+        distance: '240 m · 2 min',
+        status: 'available',
+        statusLabel: '6 OPEN',
+        capacity: '6 / 18 BAYS',
+        lastVerified: 'Verified 2m ago',
+        confidence: 96,
+        verifiedLegal: true,
+        legalTag: 'BBMP PAID BAY · LEGAL',
+        rate: '₹40 / hr · Pay & Park',
+        coords: { left: '52%', top: '32%' },
+        route: 'M 190 310 L 190 140 L 420 140'
+      },
+      {
+        id: 'ub-city',
+        name: 'UB City Annex Lot',
+        locality: 'Ashok Nagar',
+        address: '24 Vittal Mallya Rd, Level B1 Entry, Bengaluru 560001',
+        distance: '510 m · 4 min',
+        status: 'available',
+        statusLabel: '14 OPEN',
+        capacity: '14 / 45 BAYS',
+        lastVerified: 'Verified 5m ago',
+        confidence: 92,
+        verifiedLegal: true,
+        legalTag: 'PRIVATE LOT · CONFIRMED',
+        rate: '₹80 / hr · Covered EV',
+        coords: { left: '34%', top: '78%' },
+        route: 'M 190 310 L 270 345'
+      },
+      {
+        id: 'st-marks',
+        name: "St. Mark's Curbside",
+        locality: 'Shanthala Nagar',
+        address: "St. Mark's Rd, opposite SBI Treasury, Bengaluru 560001",
+        distance: '380 m · 3 min',
+        status: 'occupied',
+        statusLabel: 'FULL',
+        capacity: '0 / 12 BAYS',
+        lastVerified: 'Verified 4m ago',
+        confidence: 89,
+        verifiedLegal: true,
+        legalTag: 'BBMP PAID BAY · LEGAL',
+        rate: '₹40 / hr · Metered',
+        coords: { left: '78%', top: '28%' },
+        route: 'M 190 310 L 190 125 L 620 125'
+      },
+      {
+        id: 'rest-house',
+        name: 'Rest House Crescent',
+        locality: 'Brigade Rd Sector',
+        address: 'Rest House Crescent Rd, off Brigade Rd, Bengaluru 560001',
+        distance: '420 m · 4 min',
+        status: 'unknown',
+        statusLabel: 'UNVERIFIED',
+        capacity: '-- / --',
+        lastVerified: 'Last check 48m ago',
+        confidence: null,
+        verifiedLegal: false,
+        legalTag: 'UNVERIFIED · CHECK SIGNAGE',
+        warning: 'No live sensor or recent patrol verification. Check physical no-parking signage before leaving vehicle.',
+        rate: 'Unconfirmed tariff',
+        coords: { left: '68%', top: '56%' },
+        route: 'M 190 310 L 540 245'
+      },
+      {
+        id: 'lavelle-lane',
+        name: 'Lavelle Rd. Lane 2',
+        locality: 'Shanthala Nagar',
+        address: '2nd Cross, Lavelle Rd, near Harley Showroom, Bengaluru 560001',
+        distance: '690 m · 6 min',
+        status: 'unknown',
+        statusLabel: 'STALE FEED',
+        capacity: '-- / --',
+        lastVerified: 'Last check 2h ago',
+        confidence: null,
+        verifiedLegal: false,
+        legalTag: 'STALE FEED · UNVERIFIED',
+        warning: 'Telemetry feed timed out 2h ago. Availability and enforcement status cannot be confirmed.',
+        rate: 'Unconfirmed tariff',
+        coords: { left: '44%', top: '62%' },
+        route: 'M 190 310 L 350 275'
+      }
+    ];
+
+    let savedLocations = [...INITIAL_SAVED];
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let selectedId = 'church-st';
+    let viewMode = 'split';
+
+    const listContainer = document.getElementById('saved-list-container');
+    const emptyState = document.getElementById('empty-state');
+    const emptyIcon = document.getElementById('empty-icon');
+    const emptyTitle = document.getElementById('empty-title');
+    const emptyDesc = document.getElementById('empty-desc');
+    const emptyActionBtn = document.getElementById('empty-action-btn');
+    const emptyActionLabel = document.getElementById('empty-action-label');
+    const mapMarkersLayer = document.getElementById('map-markers-layer');
+    const mapRoutePath = document.getElementById('map-route-path');
+    const inspectorPanel = document.getElementById('inspector-panel');
+    const globalSearch = document.getElementById('global-search');
+    const savedSearch = document.getElementById('saved-search');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+
+    function getStatusStyle(status) {
+      if (status === 'available') {
+        return {
+          badge: 'bg-dark-available-container text-dark-on-available-container',
+          pin: 'bg-dark-available text-dark-on-available'
+        };
+      }
+      if (status === 'occupied') {
+        return {
+          badge: 'bg-dark-occupied-container text-dark-on-occupied-container',
+          pin: 'bg-dark-occupied text-dark-on-occupied'
+        };
+      }
+      return {
+        badge: 'bg-dark-unknown-container text-dark-on-unknown-container',
+        pin: 'bg-dark-unknown text-dark-on-unknown'
+      };
+    }
+
+    function getFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return savedLocations.filter(item => {
+        const matchesFilter = activeFilter === 'all' || item.status === activeFilter;
+        const matchesQuery = !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.locality.toLowerCase().includes(q) ||
+          item.address.toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+    }
+
+    function updateCounts() {
+      document.getElementById('count-all').textContent = savedLocations.length;
+      document.getElementById('count-available').textContent = savedLocations.filter(x => x.status === 'available').length;
+      document.getElementById('count-occupied').textContent = savedLocations.filter(x => x.status === 'occupied').length;
+      document.getElementById('count-unknown').textContent = savedLocations.filter(x => x.status === 'unknown').length;
+    }
+
+    function removeBookmark(id) {
+      savedLocations = savedLocations.filter(item => item.id !== id);
+      const filtered = getFiltered();
+      if (selectedId === id) {
+        selectedId = filtered.length ? filtered[0].id : (savedLocations.length ? savedLocations[0].id : null);
+      }
+      render();
+    }
+
+    function render() {
+      updateCounts();
+      const filtered = getFiltered();
+
+      if (filtered.length > 0 && !filtered.some(x => x.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      if (filtered.length === 0) {
+        listContainer.hidden = true;
+        emptyState.hidden = false;
+        if (savedLocations.length === 0) {
+          emptyIcon.textContent = 'bookmark_border';
+          emptyTitle.textContent = 'No saved locations';
+          emptyDesc.textContent = 'Bookmark verified bays or curbside zones from Explore to monitor their live availability and legality status here.';
+          emptyActionLabel.textContent = 'Restore Demo Bookmarks';
+          emptyActionBtn.onclick = () => {
+            savedLocations = [...INITIAL_SAVED];
+            activeFilter = 'all';
+            searchQuery = '';
+            globalSearch.value = '';
+            savedSearch.value = '';
+            clearSearchBtn.hidden = true;
+            selectedId = savedLocations[0].id;
+            syncFilterChips();
+            render();
+          };
+        } else {
+          emptyIcon.textContent = 'search_off';
+          emptyTitle.textContent = 'No matching saved bays';
+          emptyDesc.textContent = 'No saved parking locations match your active search or availability filter.';
+          emptyActionLabel.textContent = 'Clear Filters';
+          emptyActionBtn.onclick = () => {
+            activeFilter = 'all';
+            searchQuery = '';
+            globalSearch.value = '';
+            savedSearch.value = '';
+            clearSearchBtn.hidden = true;
+            syncFilterChips();
+            render();
+          };
+        }
+      } else {
+        listContainer.hidden = false;
+        emptyState.hidden = true;
+        listContainer.innerHTML = filtered.map(item => {
+          const st = getStatusStyle(item.status);
+          const isSelected = item.id === selectedId;
+          return `
+            <article data-id="${item.id}" class="saved-card rounded border ${isSelected ? 'border-dark-primary bg-dark-surface-container-high' : 'border-dark-outline-variant bg-dark-surface-container hover:border-dark-on-surface-variant'} p-gutter-md transition-colors cursor-pointer">
+              <div class="flex items-start justify-between gap-gutter-sm mb-gutter-xs">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-gutter-xs mb-1 flex-wrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${st.badge} tabular-nums">${item.statusLabel}</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${item.verifiedLegal ? 'text-dark-primary' : 'text-dark-unknown'}">${item.legalTag}</span>
+                  </div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface font-bold truncate">${item.name}</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">${item.locality} · ${item.address}</p>
+                </div>
+
+                <button type="button" data-remove-id="${item.id}" aria-label="Remove ${item.name} from saved locations" title="Remove bookmark" class="remove-bookmark-btn shrink-0 w-8 h-8 rounded border border-dark-outline-variant bg-dark-surface-container-low hover:bg-dark-surface-container-highest text-dark-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant mt-gutter-xs text-dark-on-surface-variant">
+                <div class="flex items-center gap-gutter-md flex-wrap">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">${item.distance}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">${item.lastVerified}</span>
+                </div>
+                ${item.confidence !== null
+                  ? `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-primary">${item.confidence}% CONFIDENCE</span>`
+                  : `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-unknown">NO CONFIDENCE</span>`
+                }
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        listContainer.querySelectorAll('.saved-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.remove-bookmark-btn')) return;
+            selectedId = card.dataset.id;
+            render();
+          });
+        });
+
+        listContainer.querySelectorAll('.remove-bookmark-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeBookmark(btn.dataset.removeId);
+          });
+        });
+      }
+
+      // Render Map Markers
+      const markersSource = filtered.length ? filtered : [];
+      mapMarkersLayer.innerHTML = markersSource.map(item => {
+        const st = getStatusStyle(item.status);
+        const isSelected = item.id === selectedId;
+        return `
+          <button type="button" data-marker-id="${item.id}" aria-label="${item.name}, ${item.statusLabel}" style="left: ${item.coords.left}; top: ${item.coords.top};" class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 transition-transform ${isSelected ? 'z-30 scale-105' : 'z-10'}">
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded ${isSelected ? 'bg-dark-primary text-dark-on-primary border-2 border-dark-surface-container-lowest' : st.pin + ' border border-dark-surface-container-lowest'} font-mono text-mono-sm tabular-nums">
+              ${isSelected ? `<span class="w-1.5 h-1.5 rounded-full bg-dark-available-container"></span>` : ''}
+              <span data-design-text-token="mono-sm">${item.status === 'unknown' ? '?' : item.statusLabel}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      mapMarkersLayer.querySelectorAll('button[data-marker-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.markerId;
+          render();
+        });
+      });
+
+      // Render Inspector
+      const selected = savedLocations.find(x => x.id === selectedId);
+      if (!selected) {
+        mapRoutePath.setAttribute('d', '');
+        inspectorPanel.innerHTML = `
+          <div class="flex items-center justify-between py-gutter-sm text-dark-on-surface-variant">
+            <span data-design-text-token="body-md" class="font-body text-body-md">Select a saved parking location to inspect live verification details and route guidance.</span>
+          </div>
+        `;
+        return;
+      }
+
+      mapRoutePath.setAttribute('d', selected.route);
+      const st = getStatusStyle(selected.status);
+
+      inspectorPanel.innerHTML = `
+        <div class="flex items-start justify-between gap-gutter-lg mb-gutter-md">
+          <div>
+            <div class="flex items-center gap-gutter-xs mb-1">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${st.badge} tabular-nums">${selected.statusLabel}</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${selected.verifiedLegal ? 'text-dark-primary' : 'text-dark-unknown'}">${selected.legalTag}</span>
+            </div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">${selected.name}</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">${selected.address}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums block">${selected.capacity}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">${selected.rate}</span>
+          </div>
+        </div>
+
+        ${selected.warning ? `
+          <div class="mb-gutter-md rounded border border-dark-unknown bg-dark-unknown-container px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-dark-on-unknown-container shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-unknown-container">${selected.warning}</p>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-3 gap-gutter-md py-gutter-sm px-gutter-md rounded border border-dark-outline-variant bg-dark-surface-container mb-gutter-md">
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">DISTANCE</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">${selected.distance}</span>
+          </div>
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">LAST VERIFIED</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">${selected.lastVerified}</span>
+          </div>
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant block">CONFIDENCE</span>
+            ${selected.confidence !== null
+              ? `<div class="flex items-center gap-gutter-sm mt-0.5">
+                   <div class="flex-1 h-1.5 rounded-sm bg-dark-surface-container-highest overflow-hidden">
+                     <div class="h-full bg-dark-primary" style="width: ${selected.confidence}%"></div>
+                   </div>
+                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary tabular-nums">${selected.confidence}%</span>
+                 </div>`
+              : `<span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-unknown">UNVERIFIED</span>`
+            }
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container hover:text-dark-on-primary-container font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">navigation</span>
+            <span data-design-text-token="label-lg">Navigate to Bay</span>
+          </button>
+          <button type="button" id="inspector-remove-btn" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_remove</span>
+            <span data-design-text-token="label-lg">Remove Bookmark</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('inspector-remove-btn').addEventListener('click', () => {
+        removeBookmark(selected.id);
+      });
+    }
+
+    function syncFilterChips() {
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        const isActive = chip.dataset.filter === activeFilter;
+        chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) {
+          chip.className = 'filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors';
+        } else {
+          chip.className = 'filter-chip inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm transition-colors';
+        }
+      });
+    }
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        syncFilterChips();
+        render();
+      });
+    });
+
+    function handleSearchInput(val) {
+      searchQuery = val;
+      globalSearch.value = val;
+      savedSearch.value = val;
+      clearSearchBtn.hidden = !val;
+      render();
+    }
+
+    globalSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
+    savedSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
+    clearSearchBtn.addEventListener('click', () => handleSearchInput(''));
+
+    // View Switcher (Split Map vs List Only)
+    const viewSplitBtn = document.getElementById('view-split-btn');
+    const viewListBtn = document.getElementById('view-list-btn');
+    const savedListColumn = document.getElementById('saved-list-column');
+    const mapInspectorColumn = document.getElementById('map-inspector-column');
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const isSplit = mode === 'split';
+      viewSplitBtn.setAttribute('aria-pressed', isSplit ? 'true' : 'false');
+      viewListBtn.setAttribute('aria-pressed', !isSplit ? 'true' : 'false');
+      if (isSplit) {
+        viewSplitBtn.className = 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm';
+        viewListBtn.className = 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm';
+        savedListColumn.classList.remove('flex-1', 'border-r-0');
+        savedListColumn.classList.add('w-[520px]', 'shrink-0', 'border-r');
+        mapInspectorColumn.hidden = false;
+      } else {
+        viewListBtn.className = 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm';
+        viewSplitBtn.className = 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm';
+        savedListColumn.classList.remove('w-[520px]', 'shrink-0', 'border-r');
+        savedListColumn.classList.add('flex-1', 'border-r-0');
+        mapInspectorColumn.hidden = true;
+      }
+    }
+
+    viewSplitBtn.addEventListener('click', () => setViewMode('split'));
+    viewListBtn.addEventListener('click', () => setViewMode('list'));
+
+    // Vehicle type toggle
+    document.querySelectorAll('.vehicle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vehicle-btn').forEach(b => {
+          b.setAttribute('aria-pressed', 'false');
+          b.className = 'vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm';
+        });
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'vehicle-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm';
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

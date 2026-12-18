@@ -1,4 +1,4 @@
-import { Bookmark, ExternalLink, Flag, Navigation, Route } from 'lucide-react';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import type { NavSectionId, ParkingZone } from '@/types/parking';
 import { cn } from '@/utils/cn';
 import { buildGoogleMapsDirectionsUrl } from '@/utils/parkingFilters';
@@ -93,12 +93,7 @@ export function ZoneInspectorPanel({
                   : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface-variant hover:text-on-surface'
               )}
             >
-              <Bookmark
-                size={15}
-                strokeWidth={2}
-                fill={isSaved ? 'currentColor' : 'none'}
-                aria-hidden="true"
-              />
+              <MaterialIcon name="bookmark" size={17} filled={isSaved} />
             </button>
             <span
               className={cn(
@@ -112,30 +107,54 @@ export function ZoneInspectorPanel({
         </div>
 
         {/* Telemetry Metrics Row */}
-        <div className="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-outline-variant">
-          <div>
-            <span className="font-label text-label-sm text-on-surface-variant block">
-              Distance
-            </span>
-            <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              {selectedZone.distanceSummary}
-            </span>
+        <div className="flex flex-col gap-gutter-sm py-gutter-sm border-y border-outline-variant">
+          <div className="grid grid-cols-3 gap-gutter-sm">
+            <div>
+              <span className="font-label text-label-sm text-on-surface-variant block">
+                Distance
+              </span>
+              <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                {selectedZone.distanceSummary}
+              </span>
+            </div>
+            <div>
+              <span className="font-label text-label-sm text-on-surface-variant block">
+                Confidence
+              </span>
+              <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                {selectedZone.confidencePercent}%
+              </span>
+            </div>
+            <div>
+              <span className="font-label text-label-sm text-on-surface-variant block">
+                Verified
+              </span>
+              <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                {selectedZone.verifiedAgo}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="font-label text-label-sm text-on-surface-variant block">
-              Confidence
-            </span>
-            <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              {selectedZone.confidencePercent}%
-            </span>
+
+          <div
+            className="w-full h-1 rounded-none bg-surface-container-highest overflow-hidden"
+            role="progressbar"
+            aria-label="Zone telemetry confidence"
+            aria-valuenow={selectedZone.confidencePercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className={cn(
+                'h-full transition-all duration-200',
+                selectedZone.status === 'unknown' ? 'bg-unknown' : 'bg-available'
+              )}
+              style={{ width: `${selectedZone.confidencePercent}%` }}
+            />
           </div>
-          <div>
-            <span className="font-label text-label-sm text-on-surface-variant block">
-              Verified
-            </span>
-            <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              {selectedZone.verifiedAgo}
-            </span>
+
+          <div className="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-on-surface-variant">
+            <span>{selectedZone.rateLabel}</span>
+            <span>{selectedZone.scheduleLabel}</span>
           </div>
         </div>
 
@@ -143,7 +162,7 @@ export function ZoneInspectorPanel({
           <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs animate-surface-enter">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-primary">
-                <Route size={14} strokeWidth={2} aria-hidden="true" />
+                <MaterialIcon name="alt_route" size={14} />
                 ACTIVE APPROACH CORRIDOR
               </span>
               <a
@@ -153,7 +172,7 @@ export function ZoneInspectorPanel({
                 className="inline-flex items-center gap-1 font-mono text-mono-sm text-primary hover:underline"
               >
                 Google Maps
-                <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
+                <MaterialIcon name="open_in_new" size={13} />
               </a>
             </div>
             <ol className="flex flex-col gap-1 pl-4 list-decimal font-body text-body-sm text-on-surface-variant">
@@ -175,7 +194,7 @@ export function ZoneInspectorPanel({
             onClick={() => onNavigate(selectedZone)}
             className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98]"
           >
-            <Navigation size={18} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name="navigation" size={18} />
             <span>Navigate to Bay</span>
           </button>
           <button
@@ -183,7 +202,7 @@ export function ZoneInspectorPanel({
             onClick={() => onReport(selectedZone)}
             className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container dark:hover:bg-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <Flag size={18} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name="flag" size={18} />
             <span>Report</span>
           </button>
         </div>

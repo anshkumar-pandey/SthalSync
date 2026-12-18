@@ -1,6 +1,6 @@
-import { Bell, Bike, Car, Moon, Sun, Zap } from 'lucide-react';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { CommandSearch } from '@/components/CommandSearch';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
 import type { ParkingZone, VehicleMode, ZoneFilterId } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -20,7 +20,7 @@ interface MobileHeaderDockProps {
 }
 
 const MOBILE_FILTERS: Array<{ id: ZoneFilterId; label: string }> = [
-  { id: 'all', label: 'All Zones' },
+  { id: 'all', label: 'All' },
   { id: 'open', label: 'Open Now' },
   { id: 'legal', label: 'Verified Legal' },
   { id: 'near', label: '< 500 m' },
@@ -41,8 +41,12 @@ export function MobileHeaderDock({
   onToggleNotifications,
 }: MobileHeaderDockProps) {
   const { isDark, toggleTheme } = useTheme();
-  const VehicleIcon =
-    vehicleMode === 'bike' ? Bike : vehicleMode === 'ev' ? Zap : Car;
+  const vehicleIconName =
+    vehicleMode === 'bike'
+      ? 'two_wheeler'
+      : vehicleMode === 'ev'
+        ? 'electric_car'
+        : 'directions_car';
   const vehicleLabel =
     vehicleMode === 'bike' ? '2W' : vehicleMode === 'ev' ? 'EV' : '4W';
 
@@ -50,7 +54,7 @@ export function MobileHeaderDock({
     <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant z-30 flex flex-col gap-gutter-sm shrink-0">
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm min-w-0">
-          <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center shrink-0">
             <SthalSyncBrandMark size={18} variant="mobile" />
           </div>
           <div className="min-w-0">
@@ -70,7 +74,7 @@ export function MobileHeaderDock({
             aria-label={`Vehicle type: ${vehicleLabel}`}
             className="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-primary font-label text-label-sm"
           >
-            <VehicleIcon size={16} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name={vehicleIconName} size={16} />
             <span>{vehicleLabel}</span>
           </button>
 
@@ -81,11 +85,7 @@ export function MobileHeaderDock({
             aria-pressed={isDark}
             className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
           >
-            {isDark ? (
-              <Sun size={18} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Moon size={18} strokeWidth={2} aria-hidden="true" />
-            )}
+            <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
           </button>
 
           <button
@@ -94,7 +94,7 @@ export function MobileHeaderDock({
             aria-label="Notifications"
             className="relative w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
           >
-            <Bell size={18} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name="notifications" size={18} />
             {unreadAlerts ? (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-available" />
             ) : null}
@@ -125,7 +125,7 @@ export function MobileHeaderDock({
               aria-pressed={active}
               onClick={() => onFilterChange(id)}
               className={cn(
-                'shrink-0 px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'shrink-0 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
                 active
                   ? 'bg-primary text-on-primary border border-primary'
                   : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant'

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Saved Locations (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes routeDash { to { stroke-dashoffset: -24; } }
+    .route-flow { stroke-dasharray: 6 6; animation: routeDash 1.4s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .route-flow { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="h-screen flex flex-col bg-dark-surface text-dark-on-surface overflow-hidden">
+
+    <!-- Top Contextual App Header -->
+    <header class="px-gutter-lg pt-gutter-md pb-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant z-30 shrink-0 flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">BENGALURU CENTRAL</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" aria-label="Vehicle type: 4-Wheeler" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-sm">4W</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-available"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Locations Heading + View Switcher -->
+      <div class="flex flex-col gap-0.5 pt-1">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs min-w-0">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface leading-tight">Saved Locations</h1>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant">DEMO</span>
+          </div>
+
+          <div role="group" aria-label="View mode" class="inline-flex shrink-0 rounded border border-dark-outline-variant bg-dark-surface-container p-0.5">
+            <button type="button" id="mobile-view-list-btn" aria-pressed="true" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_list</span>
+              <span data-design-text-token="label-sm">List</span>
+            </button>
+            <button type="button" id="mobile-view-map-btn" aria-pressed="false" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>
+              <span data-design-text-token="label-sm">Map</span>
+            </button>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Bookmarked bays with live verification status.</p>
+      </div>
+
+      <!-- Search Saved Locations -->
+      <form role="search" onsubmit="return false;" class="flex items-center rounded border border-dark-outline-variant bg-dark-surface-container px-gutter-md py-gutter-xs focus-within:border-dark-primary">
+        <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+        <input id="mobile-saved-search" type="search" aria-label="Search saved locations" placeholder="Search saved zones, roads, localities..." class="w-full bg-transparent border-none p-0 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0" />
+      </form>
+
+      <!-- Status Filter Chips -->
+      <div role="group" aria-label="Availability status filters" class="flex items-center gap-gutter-xs overflow-x-auto pb-0.5">
+        <button type="button" data-filter="all" aria-pressed="true" class="filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">
+          <span data-design-text-token="label-sm">All</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums opacity-85" id="count-all">5</span>
+        </button>
+        <button type="button" data-filter="available" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-available"></span>
+          <span data-design-text-token="label-sm">Available</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-available">2</span>
+        </button>
+        <button type="button" data-filter="occupied" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-occupied"></span>
+          <span data-design-text-token="label-sm">Occupied</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-occupied">1</span>
+        </button>
+        <button type="button" data-filter="unknown" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-unknown"></span>
+          <span data-design-text-token="label-sm">Unknown</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums" id="count-unknown">2</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-h-0 flex flex-col overflow-hidden relative">
+
+      <!-- List View -->
+      <section id="mobile-list-view" aria-label="Saved parking list" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm">
+        <div id="mobile-saved-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <!-- Empty State -->
+        <div id="mobile-empty-state" hidden class="flex-1 flex flex-col items-center justify-center py-gutter-xl px-gutter-md text-center">
+          <div class="w-12 h-12 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center text-dark-on-surface-variant mb-gutter-md">
+            <span class="material-symbols-outlined text-[24px]" id="mobile-empty-icon" aria-hidden="true">bookmark_border</span>
+          </div>
+          <h2 id="mobile-empty-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface mb-1">No saved locations</h2>
+          <p id="mobile-empty-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant mb-gutter-lg">Bookmark verified bays or curbside zones from Explore to monitor them here.</p>
+          <button type="button" id="mobile-empty-action-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span id="mobile-empty-action-label" data-design-text-token="label-lg">Restore Demo Bookmarks</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Map View -->
+      <section id="mobile-map-view" hidden aria-label="Saved parking map" class="flex-1 flex flex-col min-h-0 relative bg-dark-surface-container-lowest">
+        <div class="flex-1 relative overflow-hidden">
+          <img src="../../images/map_satellite_dark_jade.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
+          <svg viewBox="0 0 390 360" class="relative w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <text x="125" y="106" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="10" font-weight="600">CHURCH STREET</text>
+            <text x="125" y="201" fill="#E2F4EF" stroke="#040C0B" stroke-width="3" paint-order="stroke" font-family="Spline Sans Mono" font-size="10" font-weight="600">LAVELLE ROAD</text>
+            <path id="mobile-route-path" d="M100 260 L100 110 L210 110" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" class="route-flow"/>
+          </svg>
+
+          <!-- GPS Beacon -->
+          <div class="absolute left-[25%] top-[72%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+            <div class="w-6 h-6 rounded-full bg-dark-primary/25 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-dark-primary border-2 border-dark-surface-container-lowest"></div>
+            </div>
+          </div>
+
+          <div id="mobile-map-markers" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+          <!-- Compact Legend -->
+          <div class="absolute left-gutter-md bottom-gutter-md z-20 rounded border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-1 flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-sm bg-dark-available"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">OPEN</span>
+            <span class="w-2 h-2 rounded-sm bg-dark-unknown"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">UNVERIFIED</span>
+          </div>
+        </div>
+
+        <!-- Docked Selected Bay Card -->
+        <div id="mobile-map-inspector" class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-lg py-gutter-md shrink-0"></div>
+      </section>
+
+    </main>
+
+    <!-- Anchored Mobile Bottom Navigation -->
+    <nav aria-label="Primary mobile navigation" class="h-16 shrink-0 border-t border-dark-outline-variant bg-dark-surface-container-lowest grid grid-cols-4 z-40">
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+      </button>
+      <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-dark-primary">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Routes</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Permits</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const INITIAL_SAVED = [
+      {
+        id: 'church-st',
+        name: 'Church St. Bay 04',
+        locality: 'Shanthala Nagar',
+        address: 'Church St, near Matteo Coffea',
+        distance: '240 m · 2 min',
+        status: 'available',
+        statusLabel: '6 OPEN',
+        lastVerified: 'Verified 2m ago',
+        confidence: 96,
+        verifiedLegal: true,
+        legalTag: 'BBMP PAID BAY · LEGAL',
+        coords: { left: '55%', top: '30%' },
+        route: 'M100 260 L100 110 L210 110'
+      },
+      {
+        id: 'ub-city',
+        name: 'UB City Annex Lot',
+        locality: 'Ashok Nagar',
+        address: '24 Vittal Mallya Rd, Level B1',
+        distance: '510 m · 4 min',
+        status: 'available',
+        statusLabel: '14 OPEN',
+        lastVerified: 'Verified 5m ago',
+        confidence: 92,
+        verifiedLegal: true,
+        legalTag: 'PRIVATE LOT · CONFIRMED',
+        coords: { left: '36%', top: '80%' },
+        route: 'M100 260 L140 288'
+      },
+      {
+        id: 'st-marks',
+        name: "St. Mark's Curbside",
+        locality: 'Shanthala Nagar',
+        address: "St. Mark's Rd, opp. SBI Treasury",
+        distance: '380 m · 3 min',
+        status: 'occupied',
+        statusLabel: 'FULL',
+        lastVerified: 'Verified 4m ago',
+        confidence: 89,
+        verifiedLegal: true,
+        legalTag: 'BBMP PAID BAY · LEGAL',
+        coords: { left: '80%', top: '30%' },
+        route: 'M100 260 L100 110 L312 110'
+      },
+      {
+        id: 'rest-house',
+        name: 'Rest House Crescent',
+        locality: 'Brigade Rd Sector',
+        address: 'Rest House Crescent Rd',
+        distance: '420 m · 4 min',
+        status: 'unknown',
+        statusLabel: 'UNVERIFIED',
+        lastVerified: 'Last check 48m ago',
+        confidence: null,
+        verifiedLegal: false,
+        legalTag: 'UNVERIFIED · CHECK SIGNAGE',
+        warning: 'No live sensor. Check physical signage before parking.',
+        coords: { left: '74%', top: '56%' },
+        route: 'M100 260 L288 202'
+      },
+      {
+        id: 'lavelle-lane',
+        name: 'Lavelle Rd. Lane 2',
+        locality: 'Shanthala Nagar',
+        address: '2nd Cross, Lavelle Rd',
+        distance: '690 m · 6 min',
+        status: 'unknown',
+        statusLabel: 'STALE FEED',
+        lastVerified: 'Last check 2h ago',
+        confidence: null,
+        verifiedLegal: false,
+        legalTag: 'STALE FEED · UNVERIFIED',
+        warning: 'Telemetry feed timed out 2h ago.',
+        coords: { left: '46%', top: '58%' },
+        route: 'M100 260 L180 210'
+      }
+    ];
+
+    let savedLocations = [...INITIAL_SAVED];
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let selectedId = 'church-st';
+    let viewMode = 'list';
+
+    const listEl = document.getElementById('mobile-saved-list');
+    const emptyEl = document.getElementById('mobile-empty-state');
+    const emptyIcon = document.getElementById('mobile-empty-icon');
+    const emptyTitle = document.getElementById('mobile-empty-title');
+    const emptyDesc = document.getElementById('mobile-empty-desc');
+    const emptyBtn = document.getElementById('mobile-empty-action-btn');
+    const emptyBtnLabel = document.getElementById('mobile-empty-action-label');
+    const listView = document.getElementById('mobile-list-view');
+    const mapView = document.getElementById('mobile-map-view');
+    const mapMarkers = document.getElementById('mobile-map-markers');
+    const routePath = document.getElementById('mobile-route-path');
+    const mapInspector = document.getElementById('mobile-map-inspector');
+    const searchInput = document.getElementById('mobile-saved-search');
+
+    function getStatusStyle(status) {
+      if (status === 'available') return { badge: 'bg-dark-available-container text-dark-on-available-container', pin: 'bg-dark-available text-dark-on-available' };
+      if (status === 'occupied') return { badge: 'bg-dark-occupied-container text-dark-on-occupied-container', pin: 'bg-dark-occupied text-dark-on-occupied' };
+      return { badge: 'bg-dark-unknown-container text-dark-on-unknown-container', pin: 'bg-dark-unknown text-dark-on-unknown' };
+    }
+
+    function getFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return savedLocations.filter(item => {
+        const matchesFilter = activeFilter === 'all' || item.status === activeFilter;
+        const matchesQuery = !q || item.name.toLowerCase().includes(q) || item.locality.toLowerCase().includes(q) || item.address.toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+    }
+
+    function updateCounts() {
+      document.getElementById('count-all').textContent = savedLocations.length;
+      document.getElementById('count-available').textContent = savedLocations.filter(x => x.status === 'available').length;
+      document.getElementById('count-occupied').textContent = savedLocations.filter(x => x.status === 'occupied').length;
+      document.getElementById('count-unknown').textContent = savedLocations.filter(x => x.status === 'unknown').length;
+    }
+
+    function removeBookmark(id) {
+      savedLocations = savedLocations.filter(x => x.id !== id);
+      const filtered = getFiltered();
+      if (selectedId === id) {
+        selectedId = filtered.length ? filtered[0].id : (savedLocations.length ? savedLocations[0].id : null);
+      }
+      render();
+    }
+
+    function syncFilterChips() {
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        const isActive = chip.dataset.filter === activeFilter;
+        chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        chip.className = isActive
+          ? 'filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'filter-chip shrink-0 inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm';
+      });
+    }
+
+    function render() {
+      updateCounts();
+      const filtered = getFiltered();
+      if (filtered.length && !filtered.some(x => x.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      if (filtered.length === 0) {
+        listEl.hidden = true;
+        emptyEl.hidden = false;
+        if (savedLocations.length === 0) {
+          emptyIcon.textContent = 'bookmark_border';
+          emptyTitle.textContent = 'No saved locations';
+          emptyDesc.textContent = 'Bookmark verified bays or curbside zones from Explore to monitor them here.';
+          emptyBtnLabel.textContent = 'Restore Demo Bookmarks';
+          emptyBtn.onclick = () => {
+            savedLocations = [...INITIAL_SAVED];
+            activeFilter = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            selectedId = savedLocations[0].id;
+            syncFilterChips();
+            render();
+          };
+        } else {
+          emptyIcon.textContent = 'search_off';
+          emptyTitle.textContent = 'No matching saved bays';
+          emptyDesc.textContent = 'No saved locations match your active search or status filter.';
+          emptyBtnLabel.textContent = 'Clear Filters';
+          emptyBtn.onclick = () => {
+            activeFilter = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            syncFilterChips();
+            render();
+          };
+        }
+      } else {
+        listEl.hidden = false;
+        emptyEl.hidden = true;
+        listEl.innerHTML = filtered.map(item => {
+          const st = getStatusStyle(item.status);
+          const isSelected = item.id === selectedId;
+          return `
+            <article data-id="${item.id}" class="mobile-card rounded border ${isSelected ? 'border-dark-primary bg-dark-surface-container-high' : 'border-dark-outline-variant bg-dark-surface-container'} p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-gutter-xs mb-1 flex-wrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${st.badge} tabular-nums">${item.statusLabel}</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${item.verifiedLegal ? 'text-dark-primary' : 'text-dark-unknown'}">${item.legalTag}</span>
+                  </div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface font-bold truncate">${item.name}</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">${item.locality} · ${item.address}</p>
+                </div>
+
+                <button type="button" data-remove-id="${item.id}" aria-label="Remove ${item.name}" class="remove-btn shrink-0 w-8 h-8 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+                </button>
+              </div>
+
+              ${item.warning ? `
+                <div class="rounded border border-dark-unknown bg-dark-unknown-container px-gutter-sm py-1 flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px] text-dark-on-unknown-container shrink-0" aria-hidden="true">warning</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-unknown-container">${item.warning}</span>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between text-dark-on-surface-variant pt-gutter-xs border-t border-dark-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">${item.distance}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">${item.lastVerified}</span>
+                ${item.confidence !== null
+                  ? `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-primary">${item.confidence}% CONF</span>`
+                  : `<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-unknown">UNVERIFIED</span>`
+                }
+              </div>
+
+              <div class="flex items-center gap-gutter-xs pt-1">
+                <button type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-gutter-md py-1.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">navigation</span>
+                  <span data-design-text-token="label-sm">Navigate</span>
+                </button>
+                <button type="button" data-map-focus="${item.id}" class="map-focus-btn inline-flex items-center justify-center gap-1 px-gutter-md py-1.5 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+                  <span data-design-text-token="label-sm">On Map</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.remove-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeBookmark(btn.dataset.removeId);
+          });
+        });
+
+        listEl.querySelectorAll('.map-focus-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedId = btn.dataset.mapFocus;
+            setViewMode('map');
+          });
+        });
+      }
+
+      // Render Map Pins & Docked Card
+      mapMarkers.innerHTML = filtered.map(item => {
+        const st = getStatusStyle(item.status);
+        const isSelected = item.id === selectedId;
+        return `
+          <button type="button" data-marker-id="${item.id}" style="left: ${item.coords.left}; top: ${item.coords.top};" class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 ${isSelected ? 'z-30' : 'z-10'}">
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded ${isSelected ? 'bg-dark-primary text-dark-on-primary border-2 border-dark-surface-container-lowest' : st.pin + ' border border-dark-surface-container-lowest'} font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">${item.status === 'unknown' ? '?' : item.statusLabel}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      mapMarkers.querySelectorAll('button[data-marker-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.markerId;
+          render();
+        });
+      });
+
+      const selected = savedLocations.find(x => x.id === selectedId);
+      if (selected) {
+        routePath.setAttribute('d', selected.route);
+        const st = getStatusStyle(selected.status);
+        mapInspector.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-sm mb-gutter-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-xs mb-0.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm ${st.badge} tabular-nums">${selected.statusLabel}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${selected.verifiedLegal ? 'text-dark-primary' : 'text-dark-unknown'}">${selected.legalTag}</span>
+              </div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">${selected.name}</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">${selected.distance} · ${selected.lastVerified}</p>
+            </div>
+            <button type="button" id="mobile-map-remove-btn" aria-label="Remove bookmark" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+            </button>
+          </div>
+          <button type="button" class="w-full inline-flex items-center justify-center gap-1 px-gutter-md py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">navigation</span>
+            <span data-design-text-token="label-lg">Navigate to Bay</span>
+          </button>
+        `;
+        document.getElementById('mobile-map-remove-btn').addEventListener('click', () => removeBookmark(selected.id));
+      } else {
+        routePath.setAttribute('d', '');
+        mapInspector.innerHTML = `<span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No saved locations to display on map.</span>`;
+      }
+    }
+
+    const listBtn = document.getElementById('mobile-view-list-btn');
+    const mapBtn = document.getElementById('mobile-view-map-btn');
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const isList = mode === 'list';
+      listBtn.setAttribute('aria-pressed', isList ? 'true' : 'false');
+      mapBtn.setAttribute('aria-pressed', !isList ? 'true' : 'false');
+      listBtn.className = isList
+        ? 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm'
+        : 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-label text-label-sm';
+      mapBtn.className = !isList
+        ? 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-sm'
+        : 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-label text-label-sm';
+      listView.hidden = !isList;
+      mapView.hidden = isList;
+      render();
+    }
+
+    listBtn.addEventListener('click', () => setViewMode('list'));
+    mapBtn.addEventListener('click', () => setViewMode('map'));
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        syncFilterChips();
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

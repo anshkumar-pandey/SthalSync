@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flag, Navigation } from 'lucide-react';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import type { NavSectionId, ParkingZone } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
@@ -126,7 +126,7 @@ export function MobileBottomSheet({
             onClick={() => onNavigate(selectedZone)}
             className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
-            <Navigation size={18} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name="navigation" size={18} />
             <span>Navigate to Bay</span>
           </button>
           <button
@@ -134,7 +134,7 @@ export function MobileBottomSheet({
             onClick={() => onReport(selectedZone)}
             className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
           >
-            <Flag size={18} strokeWidth={2} aria-hidden="true" />
+            <MaterialIcon name="flag" size={18} />
             <span>Report</span>
           </button>
         </div>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Urban Mobility Overview (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex flex-col bg-dark-surface">
+
+    <!-- Compact Mobile Admin Header -->
+    <header class="px-4 pt-4 pb-3 border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block leading-none">SthalSync Admin</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">ADMIN CONSOLE · DEMO</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" aria-label="Notifications" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          </button>
+          <a href="../admin-overview-mobile-light/AdminOverviewMobileLight.html" aria-label="Switch to Light theme" class="w-9 h-9 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Urban Mobility Overview</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Monitor parking infrastructure · Bengaluru Central (Demo)</p>
+      </div>
+    </header>
+
+    <!-- Scrollable Mobile Content -->
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+
+      <!-- KPI Grid -->
+      <section aria-label="Mobile KPIs" class="grid grid-cols-2 gap-2.5">
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Total Zones (Demo)</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">148</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Available (Demo)</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-available tabular-nums">1,240</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Occupancy (Demo)</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tabular-nums">68.4%</span>
+        </div>
+        <div class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Active Reports (Demo)</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-restricted tabular-nums">14</span>
+        </div>
+        <div class="col-span-2 rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3 flex items-center justify-between">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant block">Pending Verifications (Demo)</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">REQUIRES ADMIN REVIEW</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-primary tabular-nums">9</span>
+        </div>
+      </section>
+
+      <!-- Mobile Map Panel -->
+      <section aria-label="Operations map" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest overflow-hidden flex flex-col">
+        <div class="px-3 py-2 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Operations Map</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">SYNC 2M AGO</span>
+        </div>
+        <div class="relative h-48 w-full overflow-hidden">
+          <img src="../../images/map_satellite_dark_jade.jpg" alt="Night satellite operations map of Bengaluru Central" class="w-full h-full object-cover"/>
+          <span class="absolute left-[18%] top-[28%] px-2 py-0.5 rounded bg-dark-primary text-dark-on-primary font-mono text-mono-sm">ZN-104 · 38 FREE</span>
+          <span class="absolute left-[54%] top-[58%] px-2 py-0.5 rounded bg-dark-restricted text-dark-surface-container-lowest font-mono text-mono-sm">RPT-882</span>
+        </div>
+        <div class="p-3 border-t border-dark-outline-variant flex items-center justify-between">
+          <div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface block">Church Street Multi-Bay</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">AVAILABLE · CONF 94% · DEMO</span>
+          </div>
+          <a href="../admin-inventory-mobile-dark/AdminInventoryMobileDark.html" class="px-3 min-h-9 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm flex items-center">Inspect</a>
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section aria-label="Operational activity" class="rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Operational Activity (Demo)</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-available">90.5% LIVE</span>
+        </div>
+        <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">RPT-882 · Obstructed parking</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">PENDING</span>
+        </div>
+        <div class="p-2.5 rounded border border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">ZN-309 marked UNKNOWN (stale)</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">4m ago</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Admin Navigation -->
+    <nav aria-label="Mobile admin navigation" class="sticky bottom-0 z-20 border-t border-dark-outline-variant bg-dark-surface-container-lowest px-2 py-1.5 grid grid-cols-4 gap-1">
+      <a href="../admin-overview-mobile-dark/AdminOverviewMobileDark.html" aria-current="page" class="min-h-11 rounded bg-dark-primary text-dark-on-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="../admin-inventory-mobile-dark/AdminInventoryMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
+      </a>
+      <a href="../admin-reports-mobile-dark/AdminReportsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="../admin-analytics-mobile-dark/AdminAnalyticsMobileDark.html" class="min-h-11 rounded text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+</body>
+</html>

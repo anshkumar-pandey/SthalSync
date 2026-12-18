@@ -1,14 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Map,
-  Moon,
-  Satellite,
-  ShieldCheck,
-  Sun,
-  X,
-} from 'lucide-react';
+import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
 import type { ParkingZone, TelemetryAlert } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -29,12 +20,7 @@ export function ToastBanner({
       className="fixed bottom-20 lg:bottom-16 left-4 right-4 lg:right-auto lg:left-20 z-50 rounded border border-primary bg-inverse-surface dark:bg-surface-container-highest text-inverse-on-surface dark:text-on-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md animate-toast-enter"
     >
       <div className="flex items-center gap-gutter-md min-w-0">
-        <CheckCircle2
-          size={18}
-          strokeWidth={2}
-          className="text-available shrink-0"
-          aria-hidden="true"
-        />
+        <MaterialIcon name="check_circle" size={18} className="text-available shrink-0" />
         <span className="font-body text-body-sm truncate">{message}</span>
       </div>
       <button
@@ -43,7 +29,7 @@ export function ToastBanner({
         aria-label="Dismiss notification"
         className="text-on-surface-variant hover:text-inverse-on-surface dark:hover:text-on-surface p-0.5 shrink-0"
       >
-        <X size={16} strokeWidth={2} aria-hidden="true" />
+        <MaterialIcon name="close" size={16} />
       </button>
     </div>
   );
@@ -56,7 +42,7 @@ export function SettingsModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const { isDark, setTheme, designStyle, setDesignStyle } = useTheme();
+  const { isDark, setTheme } = useTheme();
   if (!open) return null;
 
   return (
@@ -77,7 +63,7 @@ export function SettingsModal({
               Instrument Settings
             </h2>
             <p className="font-body text-body-sm text-on-surface-variant">
-              Theme polarity and cartographic rendering style
+              Theme polarity and Satellite Editorial Serif display
             </p>
           </div>
           <button
@@ -86,7 +72,7 @@ export function SettingsModal({
             aria-label="Close settings"
             className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
           >
-            <X size={18} strokeWidth={2} />
+            <MaterialIcon name="close" size={18} />
           </button>
         </div>
 
@@ -106,7 +92,7 @@ export function SettingsModal({
                   : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container'
               )}
             >
-              <Sun size={16} strokeWidth={2} />
+              <MaterialIcon name="light_mode" size={16} />
               <span>Light Mode</span>
             </button>
             <button
@@ -120,56 +106,26 @@ export function SettingsModal({
                   : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container'
               )}
             >
-              <Moon size={16} strokeWidth={2} />
+              <MaterialIcon name="dark_mode" size={16} />
               <span>Dark Mode</span>
             </button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm text-on-surface-variant">
-            MAP &amp; TYPOGRAPHY PRESET
-          </span>
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <button
-              type="button"
-              onClick={() => setDesignStyle('cartographic')}
-              aria-pressed={designStyle === 'cartographic'}
-              className={cn(
-                'flex flex-col items-start gap-gutter-xs p-gutter-md rounded border text-left transition-colors duration-state-change',
-                designStyle === 'cartographic'
-                  ? 'border-primary bg-surface-container-low text-on-surface'
-                  : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low'
-              )}
-            >
-              <div className="flex items-center gap-gutter-xs text-primary font-label text-label-lg">
-                <Map size={16} strokeWidth={2} />
-                <span>Cartographic</span>
-              </div>
-              <span className="font-body text-body-sm">
-                Chamfered Instrument · Syne &amp; Cobalt
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setDesignStyle('satellite')}
-              aria-pressed={designStyle === 'satellite'}
-              className={cn(
-                'flex flex-col items-start gap-gutter-xs p-gutter-md rounded border text-left transition-colors duration-state-change',
-                designStyle === 'satellite'
-                  ? 'border-primary bg-surface-container-low text-on-surface'
-                  : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low'
-              )}
-            >
-              <div className="flex items-center gap-gutter-xs text-primary font-label text-label-lg">
-                <Satellite size={16} strokeWidth={2} />
-                <span>Satellite</span>
-              </div>
-              <span className="font-body text-body-sm">
-                Orthophoto · Editorial Serif
-              </span>
-            </button>
+        <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md flex items-center justify-between">
+          <div>
+            <span className="font-label text-label-sm text-on-surface-variant block">
+              CARTOGRAPHIC LAYER
+            </span>
+            <span className="font-body text-body-sm text-on-surface">
+              {isDark
+                ? 'Night Satellite · Graphite & Jade'
+                : 'Satellite · Limestone & Teal'}
+            </span>
           </div>
+          <span className="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-sm bg-available-container text-on-available-container">
+            EDITORIAL SERIF
+          </span>
         </div>
       </div>
     </div>
@@ -202,7 +158,7 @@ export function PermitWalletModal({
       >
         <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
           <div className="flex items-center gap-gutter-sm">
-            <ShieldCheck size={20} strokeWidth={2} className="text-primary" />
+            <MaterialIcon name="verified_user" size={20} className="text-primary" />
             <div>
               <h2 id="permit-wallet-title" className="font-headline text-headline-md text-on-surface">
                 Permit Wallet &amp; Authority
@@ -218,7 +174,7 @@ export function PermitWalletModal({
             aria-label="Close permit wallet"
             className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
           >
-            <X size={18} strokeWidth={2} />
+            <MaterialIcon name="close" size={18} />
           </button>
         </div>
 
@@ -290,7 +246,7 @@ export function NotificationsPopover({
           aria-label="Close notifications"
           className="text-on-surface-variant hover:text-on-surface p-0.5"
         >
-          <X size={16} strokeWidth={2} />
+          <MaterialIcon name="close" size={16} />
         </button>
       </div>
       {alerts.map((alert) => (
@@ -304,9 +260,9 @@ export function NotificationsPopover({
           className="w-full text-left px-gutter-md py-gutter-sm hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors duration-state-change flex items-start gap-gutter-sm"
         >
           {alert.severity === 'warning' ? (
-            <AlertTriangle size={16} strokeWidth={2} className="text-unknown mt-0.5 shrink-0" />
+            <MaterialIcon name="warning" size={16} className="text-unknown mt-0.5 shrink-0" />
           ) : (
-            <CheckCircle2 size={16} strokeWidth={2} className="text-available mt-0.5 shrink-0" />
+            <MaterialIcon name="check_circle" size={16} className="text-available mt-0.5 shrink-0" />
           )}
           <div className="min-w-0">
             <span className="font-label text-label-lg text-on-surface block">
@@ -379,7 +335,7 @@ export function ReportIssueModal({
             aria-label="Close report dialog"
             className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
           >
-            <X size={18} strokeWidth={2} />
+            <MaterialIcon name="close" size={18} />
           </button>
         </div>
 

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync Admin — Urban Mobility Overview (Desktop Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/limestone-teal-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <div class="min-h-screen w-full flex bg-light-surface">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside aria-label="Admin navigation" class="w-60 shrink-0 min-h-screen border-r border-light-outline-variant bg-light-surface-container-low flex flex-col justify-between">
+      <div class="flex flex-col">
+        <!-- Brand Lockup -->
+        <div class="px-5 py-4 border-b border-light-outline-variant flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface block leading-none">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">ADMIN CONSOLE</span>
+          </div>
+        </div>
+
+        <!-- Primary Admin Links -->
+        <nav class="p-3 flex flex-col gap-1">
+          <a href="../admin-overview-desktop-light/AdminOverviewDesktopLight.html" aria-current="page" class="min-h-10 px-3 rounded bg-light-primary text-light-on-primary flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../admin-inventory-desktop-light/AdminInventoryDesktopLight.html" class="min-h-10 px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_parking</span>
+            <span data-design-text-token="label-lg">Parking Inventory</span>
+          </a>
+          <a href="../admin-reports-desktop-light/AdminReportsDesktopLight.html" class="min-h-10 px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg">Reports &amp; Issues</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface tabular-nums">14</span>
+          </a>
+          <a href="../admin-analytics-desktop-light/AdminAnalyticsDesktopLight.html" class="min-h-10 px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="../permits-desktop-light/PermitsDesktopLight.html" class="min-h-10 px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container flex items-center gap-2.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Permits</span>
+          </a>
+          <a href="#settings" class="min-h-10 px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-between gap-2 font-label text-label-lg">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">DEMO</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Operator Block -->
+      <div class="p-4 border-t border-light-outline-variant flex flex-col gap-2 bg-light-surface-container">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">AR</div>
+          <div class="min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface block leading-tight">Ananya Rao</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary block">OPS LEAD · DEMO</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">12.9716° N · 77.5946° E</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Telemetry Header -->
+      <header class="px-6 py-3.5 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Urban Mobility Overview</h1>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-primary">ADMIN CONSOLE · DEMO</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Monitor parking infrastructure and city-wide activity.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- City / Region Selector -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">location_city</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Bengaluru Central (Demo)</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+
+          <!-- Freshness Indicator -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+            <span class="w-2 h-2 rounded-full bg-light-available"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">SYNC 2M AGO</span>
+          </div>
+
+          <!-- Notification Centre -->
+          <button type="button" aria-label="Notification centre" class="relative w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute -top-1.5 -right-1.5 px-1 rounded-sm bg-light-primary text-light-on-primary tabular-nums">3</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <a href="../admin-overview-desktop-dark/AdminOverviewDesktopDark.html" aria-label="Switch to Dark theme" class="w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Operations Content -->
+      <main class="flex-1 p-6 flex flex-col gap-5">
+
+        <!-- 5 KPI Cards -->
+        <section aria-label="City-wide parking KPIs" class="grid grid-cols-5 gap-4">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Total Parking Zones</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">DEMO</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">148</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">14 STALE → UNKNOWN</span>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Available Spaces</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-available">DEMO</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-available tabular-nums">1,240</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">VERIFIED ZONES ONLY</span>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Occupancy Rate</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">DEMO</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">68.4%</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">+4.2% VS 08:00</span>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Active Reports</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-restricted">DEMO</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">14</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">CITIZEN SUBMISSIONS</span>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Pending Verifications</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">DEMO</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">9</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">REQUIRES ADMIN REVIEW</span>
+          </div>
+        </section>
+
+        <!-- Map-Centric Operations Grid (8 cols Map + 4 cols Inspector) -->
+        <section aria-label="City operations map and zone inspector" class="grid grid-cols-12 gap-5">
+
+          <!-- City Operations Map Panel -->
+          <div class="col-span-8 rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">satellite_alt</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">City Operations Map — Bengaluru Central</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant">TELEMETRY · DEMO</span>
+            </div>
+
+            <!-- Satellite Map Canvas -->
+            <div class="relative h-[420px] w-full overflow-hidden bg-light-surface-container">
+              <img
+                src="../../images/map_satellite_teal.jpg"
+                alt="Satellite operations map of Bengaluru Central showing parking zones and reported issues"
+                class="w-full h-full object-cover object-center"
+              />
+              <div class="absolute inset-0 bg-light-surface/15 pointer-events-none"></div>
+
+              <!-- Zone Marker 1: AVAILABLE (Selected) -->
+              <button type="button" data-zone="ZN-104" class="zone-pin absolute left-[24%] top-[34%] px-2.5 py-1 rounded bg-light-primary text-light-on-primary border border-light-surface-container-lowest shadow-md flex items-center gap-1.5 font-mono text-mono-sm">
+                <span class="w-2 h-2 rounded-full bg-light-surface-container-lowest"></span>
+                <span>ZN-104 · 38 FREE</span>
+              </button>
+
+              <!-- Zone Marker 2: OCCUPIED -->
+              <button type="button" data-zone="ZN-211" class="zone-pin absolute left-[56%] top-[28%] px-2.5 py-1 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-md flex items-center gap-1.5 font-mono text-mono-sm">
+                <span class="w-2 h-2 rounded-full bg-light-restricted"></span>
+                <span>ZN-211 · OCCUPIED</span>
+              </button>
+
+              <!-- Zone Marker 3: UNKNOWN (Stale) -->
+              <button type="button" data-zone="ZN-309" class="zone-pin absolute left-[42%] top-[62%] px-2.5 py-1 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-md flex items-center gap-1.5 font-mono text-mono-sm">
+                <span class="w-2 h-2 rounded-full bg-light-on-surface-variant"></span>
+                <span>ZN-309 · UNKNOWN</span>
+              </button>
+
+              <!-- Reported Issue Marker -->
+              <button type="button" data-zone="RPT-882" class="zone-pin absolute left-[70%] top-[56%] px-2.5 py-1 rounded bg-light-restricted text-light-on-primary border border-light-surface-container-lowest shadow-md flex items-center gap-1 font-mono text-mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">flag</span>
+                <span>ISSUE · RPT-882</span>
+              </button>
+            </div>
+
+            <!-- Map Legend -->
+            <div class="px-4 py-2.5 border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-4 flex-wrap">
+              <div class="flex items-center gap-4 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-available"></span>AVAILABLE
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-restricted"></span>OCCUPIED / ISSUE
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-on-surface-variant"></span>UNKNOWN (STALE)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-light-primary"></span>TEMPORARILY_CLAIMED
+                </span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">CLICK MARKER TO INSPECT</span>
+            </div>
+          </div>
+
+          <!-- Selected Parking Zone Inspector -->
+          <aside aria-label="Selected parking zone inspector" class="col-span-4 rounded border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
+                <div>
+                  <span id="insp-id" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary block">ZONE ZN-104 · DEMO</span>
+                  <h2 id="insp-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Church Street Multi-Bay</h2>
+                </div>
+                <span id="insp-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-available">AVAILABLE</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Capacity (Demo)</span>
+                  <span id="insp-cap" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">38 / 120 FREE</span>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Confidence (Separate)</span>
+                  <span id="insp-conf" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">94% · SENSOR</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 text-body-sm">
+                <div class="flex items-center justify-between py-1.5 border-b border-light-outline-variant">
+                  <span data-design-text-token="body-sm" class="text-light-on-surface-variant">Locality</span>
+                  <span id="insp-loc" data-design-text-token="body-sm" class="text-light-on-surface">MG Road Sector 2</span>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-light-outline-variant">
+                  <span data-design-text-token="body-sm" class="text-light-on-surface-variant">Last Verified</span>
+                  <span id="insp-sync" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">2m ago · DEMO</span>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-light-outline-variant">
+                  <span data-design-text-token="body-sm" class="text-light-on-surface-variant">Verification</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">DEMO / UNVERIFIED</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+              <a href="../admin-inventory-desktop-light/AdminInventoryDesktopLight.html" class="w-full min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_location_alt</span>
+                <span data-design-text-token="label-lg">Open in Inventory</span>
+              </a>
+              <a href="../admin-reports-desktop-light/AdminReportsDesktopLight.html" class="w-full min-h-10 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+                <span data-design-text-token="label-lg">Review Zone Reports</span>
+              </a>
+            </div>
+          </aside>
+
+        </section>
+
+        <!-- Operational Activity Row -->
+        <section aria-label="Operational activity and freshness" class="grid grid-cols-12 gap-5">
+
+          <!-- Recent Parking Reports -->
+          <div class="col-span-5 rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Recent Parking Reports (Demo)</h2>
+              <a href="../admin-reports-desktop-light/AdminReportsDesktopLight.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary hover:underline">View All</a>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-2">
+                <div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface block">RPT-882 · Obstructed parking</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Indiranagar 100ft · Requires Admin Review</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container text-light-primary">PENDING</span>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-2">
+                <div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface block">RPT-881 · Incorrect availability</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Koramangala 4th · Unverified</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface">UNDER REVIEW</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Latest Zone Updates -->
+          <div class="col-span-4 rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col gap-3">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Latest Zone Updates (Demo)</h2>
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">ZN-309 marked UNKNOWN (stale &gt;45m)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4m ago</span>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">ZN-104 capacity synced (38 free)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2m ago</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pending Admin Actions & Freshness -->
+          <div class="col-span-3 rounded border border-light-outline-variant bg-light-surface-container-lowest p-4 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-2">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Pending Actions</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">9 citizen reports await manual verification before any zone status update.</span>
+            </div>
+            <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">DATA FRESHNESS</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-available">90.5% LIVE</span>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const zones = {
+        'ZN-104': { id: 'ZONE ZN-104 · DEMO', name: 'Church Street Multi-Bay', status: 'AVAILABLE', cap: '38 / 120 FREE', conf: '94% · SENSOR', loc: 'MG Road Sector 2', sync: '2m ago · DEMO' },
+        'ZN-211': { id: 'ZONE ZN-211 · DEMO', name: 'Brigade Plaza Curbside', status: 'OCCUPIED', cap: '0 / 45 FREE', conf: '91% · SENSOR', loc: 'Brigade Road', sync: '1m ago · DEMO' },
+        'ZN-309': { id: 'ZONE ZN-309 · DEMO', name: 'Cubbon Perimeter Lot', status: 'UNKNOWN', cap: 'STALE → UNKNOWN', conf: '38% · STALE', loc: 'Kasturba Road', sync: '52m ago · DEMO' },
+        'RPT-882': { id: 'REPORT RPT-882 · DEMO', name: 'Indiranagar 100ft Bay', status: 'TEMPORARILY_CLAIMED', cap: '4 / 30 FREE', conf: 'UNVERIFIED REPORT', loc: 'Indiranagar', sync: '6m ago · DEMO' }
+      };
+      document.querySelectorAll('.zone-pin').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const z = zones[btn.dataset.zone];
+          if (!z) return;
+          document.getElementById('insp-id').textContent = z.id;
+          document.getElementById('insp-name').textContent = z.name;
+          document.getElementById('insp-status').textContent = z.status;
+          document.getElementById('insp-cap').textContent = z.cap;
+          document.getElementById('insp-conf').textContent = z.conf;
+          document.getElementById('insp-loc').textContent = z.loc;
+          document.getElementById('insp-sync').textContent = z.sync;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

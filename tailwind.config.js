@@ -74,12 +74,12 @@ export default {
         'page-margin': '16px',
       },
       fontFamily: {
-        display: 'var(--ss-font-display)',
-        headline: 'var(--ss-font-display)',
-        title: 'var(--ss-font-body)',
-        body: 'var(--ss-font-body)',
-        label: 'var(--ss-font-body)',
-        mono: 'var(--ss-font-mono)',
+        display: ['"Playfair Display"', 'serif'],
+        headline: ['"Playfair Display"', 'serif'],
+        title: ['"Raleway"', 'sans-serif'],
+        body: ['"Raleway"', 'sans-serif'],
+        label: ['"Raleway"', 'sans-serif'],
+        mono: ['"Spline Sans Mono"', 'monospace'],
       },
       fontSize: {
         'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Reset Password (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin-icon { animation: spin 0.9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .spin-icon { animation: none !important; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen w-full flex flex-col justify-between bg-dark-surface">
+
+    <!-- Top Architectural Header -->
+    <header class="w-full px-12 py-6 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+            <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface tracking-tight block leading-none">SthalSync</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tracking-wider">URBAN MOBILITY</span>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant">
+        <span class="w-2 h-2 rounded-full bg-dark-available"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">ACCOUNT RECOVERY · DEMO</span>
+      </div>
+    </header>
+
+    <!-- Centered Recovery Card -->
+    <main class="flex-1 flex items-center justify-center px-6 py-10">
+      <div class="w-full max-w-[460px] rounded bg-dark-surface-container-lowest border border-dark-outline-variant shadow-lg p-8 flex flex-col gap-5">
+
+        <!-- Card Header -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Reset Your Password</h1>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary">DEMO</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+            Enter the email address associated with your SthalSync account and we will prepare a simulated recovery link.
+          </p>
+        </div>
+
+        <!-- Interactive Form State Preview Pills -->
+        <div role="group" aria-label="Preview reset password states" class="flex items-center gap-1.5 flex-wrap pb-2 border-b border-dark-outline-variant">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant mr-1">STATE:</span>
+          <button type="button" data-preview="default" class="preview-btn px-2 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Default</button>
+          <button type="button" data-preview="invalid-email" class="preview-btn px-2 py-0.5 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Invalid Email</button>
+          <button type="button" data-preview="loading" class="preview-btn px-2 py-0.5 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Loading</button>
+          <button type="button" data-preview="confirmed" class="preview-btn px-2 py-0.5 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm">Reset Sent</button>
+        </div>
+
+        <!-- Demo Confirmation State -->
+        <div id="forgot-confirmation" hidden class="flex flex-col gap-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mark_email_read</span>
+            </div>
+            <div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary block">DEMO RESET LINK SENT</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Recovery Simulated</h2>
+            </div>
+          </div>
+          <div class="rounded border border-dark-outline-variant bg-dark-surface-container-low p-3.5 flex flex-col gap-1.5">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">
+              Password recovery is simulated for demonstration only. No real email or reset link has been sent.
+            </p>
+            <span id="forgot-sent-email" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">driver@sthalsync.city</span>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <button type="button" id="forgot-reset-btn" class="w-full min-h-11 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2">
+              <span data-design-text-token="label-lg">Try Another Email</span>
+            </button>
+            <a href="../login-desktop-dark/LoginDesktopDark.html" class="w-full min-h-11 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-2 hover:bg-dark-surface-container transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg">Back to Login</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recovery Form -->
+        <form id="forgot-form" novalidate class="flex flex-col gap-4">
+
+          <!-- Email Address -->
+          <div class="flex flex-col gap-1.5">
+            <label for="forgot-email" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Email Address</label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+              <input
+                id="forgot-email"
+                type="email"
+                autocomplete="email"
+                placeholder="driver@sthalsync.city"
+                class="w-full min-h-11 pl-10 pr-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"
+              />
+            </div>
+            <p id="forgot-email-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-restricted flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+              <span>Please enter a valid email address.</span>
+            </p>
+          </div>
+
+          <!-- Send Reset Link CTA -->
+          <button
+            type="submit"
+            id="forgot-submit-btn"
+            class="w-full min-h-11 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+          >
+            <span id="forgot-spinner" hidden class="material-symbols-outlined text-[18px] spin-icon" aria-hidden="true">progress_activity</span>
+            <span id="forgot-submit-label" data-design-text-token="label-lg">Send Reset Link</span>
+          </button>
+
+          <!-- Back to Login -->
+          <div class="pt-1 flex justify-center">
+            <a href="../login-desktop-dark/LoginDesktopDark.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-dark-primary hover:underline">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span>Back to Login</span>
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </main>
+
+    <!-- Bottom Telemetry Footer -->
+    <footer class="w-full px-12 py-4 border-t border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums whitespace-nowrap">12.9716° N · 77.5946° E</span>
+        <span class="text-dark-outline-variant">|</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap">BENGALURU CENTRAL</span>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap">SIMULATED DEMO ENVIRONMENT</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('forgot-form');
+      const confirmation = document.getElementById('forgot-confirmation');
+      const resetBtn = document.getElementById('forgot-reset-btn');
+      const emailInput = document.getElementById('forgot-email');
+      const emailError = document.getElementById('forgot-email-error');
+      const sentEmail = document.getElementById('forgot-sent-email');
+      const submitBtn = document.getElementById('forgot-submit-btn');
+      const spinner = document.getElementById('forgot-spinner');
+      const submitLabel = document.getElementById('forgot-submit-label');
+      const previewBtns = document.querySelectorAll('.preview-btn');
+
+      function setPreviewState(state) {
+        previewBtns.forEach(function (btn) {
+          const active = btn.dataset.preview === state;
+          btn.className = active
+            ? 'preview-btn px-2 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+            : 'preview-btn px-2 py-0.5 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant font-label text-label-sm';
+        });
+
+        emailError.hidden = true;
+        emailInput.classList.remove('border-dark-restricted');
+        spinner.hidden = true;
+        submitBtn.disabled = false;
+        submitLabel.textContent = 'Send Reset Link';
+        form.hidden = false;
+        confirmation.hidden = true;
+
+        if (state === 'invalid-email') {
+          emailInput.value = 'driver@invalid';
+          emailError.hidden = false;
+          emailInput.classList.add('border-dark-restricted');
+        } else if (state === 'loading') {
+          emailInput.value = 'ananya.rao@sthalsync.city';
+          spinner.hidden = false;
+          submitBtn.disabled = true;
+          submitLabel.textContent = 'Sending Link...';
+        } else if (state === 'confirmed') {
+          sentEmail.textContent = emailInput.value.trim() || 'ananya.rao@sthalsync.city';
+          form.hidden = true;
+          confirmation.hidden = false;
+        }
+      }
+
+      previewBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setPreviewState(btn.dataset.preview);
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const emailVal = emailInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          setPreviewState('invalid-email');
+          return;
+        }
+        setPreviewState('loading');
+        setTimeout(function () {
+          setPreviewState('confirmed');
+        }, 650);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        emailInput.value = '';
+        setPreviewState('default');
+      });
+    })();
+  </script>
+</body>
+</html>
