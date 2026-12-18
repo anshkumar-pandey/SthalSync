@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Explore (Desktop Dark · Graphite &amp; Jade)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/graphite-jade-editorial-font/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes routeDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .route-flow {
+      stroke-dasharray: 6 6;
+      animation: routeDash 1.4s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .route-flow { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+
+    <!-- Left Vertical Navigation Rail (64px) -->
+    <aside aria-label="Primary navigation" class="w-16 shrink-0 min-h-screen border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col items-center justify-between py-gutter-lg z-30">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <!-- Custom SthalSync Brand Mark -->
+        <a href="#explore" aria-label="SthalSync Home" class="w-10 h-10 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4H10V6H6V10H4V4ZM14 4H20V10H18V6H14V4ZM4 14H6V18H10V20H4V14ZM18 14H20V20H14V18H18V14Z" fill="currentColor"/>
+            <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </a>
+
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <button type="button" aria-label="Explore map" aria-current="page" class="w-11 h-11 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">explore</span>
+          </button>
+          <button type="button" aria-label="Saved bays" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+          </button>
+          <button type="button" aria-label="Active routes" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+          </button>
+          <button type="button" aria-label="Permit wallet" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <button type="button" aria-label="Settings" class="w-11 h-11 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+        <button type="button" aria-label="Driver profile" class="w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">AK</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Contextual Telemetry & Search Header -->
+      <header class="h-16 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-xl flex items-center justify-between gap-gutter-lg z-20">
+        <div class="flex items-center gap-gutter-lg shrink-0">
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">SthalSync</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">URBAN INTEL</span>
+          </div>
+          <div class="h-5 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">near_me</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Bengaluru Central</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">12.9716° N</span>
+          </div>
+        </div>
+
+        <!-- Command Search with Autocomplete -->
+        <div class="relative flex-1 max-w-md">
+          <form data-component-id="searchbar-with-suggestions" data-component-type="searchbar" data-component-variant="with-suggestions" role="search" onsubmit="return false;" class="relative w-full">
+            <div class="flex items-center rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-xs focus-within:border-light-primary dark:focus-within:border-dark-primary">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+              <input
+                id="desktop-dark-search"
+                type="search"
+                aria-label="Search locality, road, landmark, or parking zone"
+                placeholder="Search Church St, Lavelle Rd, or zone..."
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="desktop-dark-search-results"
+                class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0"
+              />
+              <button type="button" aria-label="Use current GPS location" class="inline-flex items-center justify-center text-light-primary dark:text-dark-primary ml-gutter-sm p-1 rounded hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+              </button>
+            </div>
+            <ul id="desktop-dark-search-results" hidden role="listbox" aria-label="Search suggestions" class="absolute left-0 right-0 top-full mt-1 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-high rounded divide-y divide-light-outline-variant dark:divide-dark-outline-variant z-40">
+              <li role="option" data-zone-select="church-st" class="flex items-center justify-between px-gutter-md py-gutter-sm hover:bg-dark-surface-container-highest cursor-pointer">
+                <div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block">Church St. Bay 04</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">BBMP Paid Bay · Shanthala Nagar</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-available dark:text-dark-available tabular-nums">6 OPEN</span>
+              </li>
+              <li role="option" data-zone-select="ub-city" class="flex items-center justify-between px-gutter-md py-gutter-sm hover:bg-dark-surface-container-highest cursor-pointer">
+                <div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block">UB City Annex Lot</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Vittal Mallya Rd · Private Lot</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-available dark:text-dark-available tabular-nums">14 OPEN</span>
+              </li>
+            </ul>
+          </form>
+        </div>
+
+        <!-- Vehicle Type Selector + Notifications -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div role="group" aria-label="Vehicle type" class="inline-flex rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-0.5">
+            <button type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-sm">4W</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">two_wheeler</span>
+              <span data-design-text-token="label-sm">2W</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">electric_car</span>
+              <span data-design-text-token="label-sm">EV</span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="New telemetry alert" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-light-available dark:bg-dark-available"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="flex-1 flex min-h-0 relative overflow-hidden">
+
+        <!-- Interactive Urban Cartography Canvas (Night Slate) -->
+        <section aria-label="Interactive urban parking map" class="flex-1 relative bg-light-surface-container-low dark:bg-dark-surface-container-lowest overflow-hidden">
+
+          <!-- Top Map Filter Strip -->
+          <div class="absolute top-gutter-lg left-gutter-lg right-gutter-lg flex items-center justify-between gap-gutter-md z-20 pointer-events-none">
+            <div class="flex items-center gap-gutter-xs pointer-events-auto bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-1">
+              <button data-component-id="chip-action-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">
+                <span data-design-text-token="label-sm">All Zones</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-dark-surface-container-high font-label text-label-sm">
+                <span data-design-text-token="label-sm">Open Now</span>
+              </button>
+              <button data-component-id="chip-action-legal" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-dark-surface-container-high font-label text-label-sm">
+                <span data-design-text-token="label-sm">Verified Legal</span>
+              </button>
+              <button data-component-id="chip-action-near" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-dark-surface-container-high font-label text-label-sm">
+                <span data-design-text-token="label-sm">&lt; 500 m</span>
+              </button>
+            </div>
+
+            <div class="pointer-events-auto inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
+              <span class="w-2 h-2 rounded-full bg-light-available dark:bg-dark-available"></span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">24 BAYS OPEN NEARBY</span>
+            </div>
+          </div>
+
+          <!-- Night Satellite Map Base + Cartographic Overlay (Graphite & Jade) -->
+          <div class="w-full h-full min-h-[780px] relative select-none">
+            <img src="../../images/map_satellite_dark_jade.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
+            <svg viewBox="0 0 980 820" class="relative w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <!-- Cubbon Park Label -->
+              <text x="68" y="395" fill="#6EE7B7" stroke="#071210" stroke-width="3.5" paint-order="stroke" font-family="Spline Sans Mono" font-size="11" font-weight="600" letter-spacing="1.5">CUBBON PARK</text>
+
+              <!-- Street Labels -->
+              <g fill="#E2F4EF" stroke="#071210" stroke-width="3.5" paint-order="stroke" font-family="Spline Sans Mono" font-size="11" font-weight="600">
+                <text x="480" y="84">MG ROAD · ARTERIAL</text>
+                <text x="465" y="204">CHURCH STREET</text>
+                <text x="470" y="354">REST HOUSE CRESCENT</text>
+                <text x="465" y="519">LAVELLE ROAD</text>
+                <text x="465" y="674">VITTAL MALLYA RD</text>
+                <text x="262" y="450" transform="rotate(-90 262 450)">KASTURBA RD</text>
+                <text x="628" y="450" transform="rotate(-90 628 450)">ST. MARK'S RD</text>
+              </g>
+
+              <!-- Active Route Polyline -->
+              <path d="M250 525 L250 210 L485 210" fill="none" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="route-flow"/>
+            </svg>
+
+            <!-- User GPS Beacon -->
+            <div class="absolute left-[24.5%] top-[63%] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10">
+              <div class="w-7 h-7 rounded-full bg-dark-primary/25 flex items-center justify-center">
+                <div class="w-3.5 h-3.5 rounded-full bg-dark-primary border-2 border-dark-surface-container-lowest"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="mt-1 block px-1.5 py-0.5 rounded-sm bg-dark-surface-container-highest text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm whitespace-nowrap">YOU</span>
+            </div>
+
+            <!-- Custom Parking Markers -->
+            <button type="button" data-zone-marker="church-st" aria-label="Church St. Bay 04, 6 bays open, Legal" class="absolute left-[49.5%] top-[25.5%] -translate-x-1/2 -translate-y-1/2 z-20">
+              <span class="relative flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-2 border-dark-surface-container-lowest scale-110 transition-transform duration-marker-select">
+                <span class="w-2 h-2 rounded-full bg-dark-available"></span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">6 OPEN</span>
+              </span>
+            </button>
+
+            <button type="button" data-zone-marker="ub-city" aria-label="UB City Annex Lot, 14 bays open, Legal" class="absolute left-[34%] top-[81%] -translate-x-1/2 -translate-y-1/2 z-10">
+              <span class="relative flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-available dark:bg-dark-available text-light-on-available dark:text-dark-on-available border border-dark-surface-container-lowest hover:scale-105 transition-transform duration-marker-select">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">14</span>
+              </span>
+            </button>
+
+            <button type="button" data-zone-marker="rest-house" aria-label="Rest House Crescent, Unverified" class="absolute left-[63%] top-[43.5%] -translate-x-1/2 -translate-y-1/2 z-10">
+              <span class="relative flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-unknown dark:bg-dark-unknown text-light-on-unknown dark:text-dark-on-unknown border border-dark-surface-container-lowest hover:scale-105 transition-transform duration-marker-select">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">?</span>
+              </span>
+            </button>
+
+            <button type="button" data-zone-marker="lavelle-rd" aria-label="Lavelle Rd. Micro-Bay, 4 bays open, Legal" class="absolute left-[43%] top-[63.5%] -translate-x-1/2 -translate-y-1/2 z-10">
+              <span class="relative flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-available dark:bg-dark-available text-light-on-available dark:text-dark-on-available border border-dark-surface-container-lowest hover:scale-105 transition-transform duration-marker-select">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">4</span>
+              </span>
+            </button>
+
+            <button type="button" data-zone-marker="st-marks" aria-label="St. Mark's Curbside, Full" class="absolute left-[63%] top-[25.5%] -translate-x-1/2 -translate-y-1/2 z-10">
+              <span class="relative flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-occupied dark:bg-dark-occupied text-light-on-occupied dark:text-dark-on-occupied border border-dark-surface-container-lowest hover:scale-105 transition-transform duration-marker-select">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">FULL</span>
+              </span>
+            </button>
+
+            <div class="absolute left-[75%] top-[11%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-restricted-container dark:bg-dark-restricted-container text-light-on-restricted-container dark:text-dark-on-restricted-container border border-dark-restricted font-mono text-mono-sm">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">block</span>
+                <span data-design-text-token="mono-sm">NO PUB</span>
+              </span>
+            </div>
+
+            <button type="button" aria-label="12 more parking zones east" class="absolute left-[84%] top-[44%] -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-dark-surface-container-highest text-dark-on-surface border-2 border-dark-primary font-mono text-mono-sm flex items-center justify-center hover:scale-105 transition-transform duration-marker-select">
+              <span data-design-text-token="mono-sm" class="tabular-nums">+12</span>
+            </button>
+          </div>
+
+          <!-- Bottom-Left Map Legend -->
+          <div class="absolute bottom-gutter-lg left-gutter-lg z-20 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm flex items-center gap-gutter-lg">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-available dark:bg-dark-available"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Open</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-occupied dark:bg-dark-occupied"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Occupied</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-unknown dark:bg-dark-unknown"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Unverified</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-restricted dark:bg-dark-restricted"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Restricted</span>
+            </div>
+            <div class="h-3.5 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">200 m</span>
+          </div>
+
+          <!-- Bottom-Right Floating Map Toolbar -->
+          <div role="toolbar" aria-label="Map controls" class="absolute bottom-gutter-lg right-gutter-lg z-20 flex flex-col gap-gutter-xs">
+            <div class="flex flex-col rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <button type="button" aria-label="Zoom in" class="w-10 h-10 flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              </button>
+              <button type="button" aria-label="Zoom out" class="w-10 h-10 flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Recenter map" class="w-10 h-10 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+            </button>
+            <button type="button" aria-label="Map layers and style" class="w-10 h-10 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right-Docked Spatial Discovery & Zone Detail Inspector (400px) -->
+        <aside aria-label="Parking discovery and zone details" class="w-[400px] shrink-0 border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col min-h-0 z-20">
+
+          <!-- Contextual Selected Zone Detail Drawer -->
+          <section aria-label="Selected parking zone details" class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-gutter-xs mb-1">
+                  <span data-design-text-token="mono-sm" id="detail-badge" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-available-container dark:bg-dark-available-container text-light-on-available-container dark:text-dark-on-available-container">RECOMMENDED</span>
+                  <span data-design-text-token="mono-sm" id="detail-legal" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">BBMP PAID BAY · LEGAL</span>
+                </div>
+                <h1 data-design-text-token="headline-md" id="detail-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Church St. Bay 04</h1>
+              </div>
+              <span data-design-text-token="mono-lg" id="detail-bays" class="font-mono text-mono-lg text-light-available dark:text-dark-available tabular-nums">6/18</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-light-outline-variant dark:border-dark-outline-variant">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Distance</span>
+                <span data-design-text-token="mono-md" id="detail-distance" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">240 m · 2m</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Confidence</span>
+                <span data-design-text-token="mono-md" id="detail-confidence" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">96%</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Verified</span>
+                <span data-design-text-token="mono-md" id="detail-verified" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">2m ago</span>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-sm" id="detail-note" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Legal parallel curb bays opposite Blossom Book House. Automated camera &amp; warden telemetry active.
+            </p>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button id="navigate-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">navigation</span>
+                <span data-design-text-token="label-lg">Navigate to Bay</span>
+              </button>
+              <button id="report-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-dark-surface-container-highest">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+                <span data-design-text-token="label-lg">Report</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Nearby Parking List Header -->
+          <div class="px-gutter-lg py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Nearby Zones</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5 WITHIN 800 M</span>
+          </div>
+
+          <!-- Nearby Parking Discovery List -->
+          <div class="flex-1 overflow-y-auto divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            <button type="button" data-zone-row="church-st" class="w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container border-l-2 border-light-primary dark:border-dark-primary flex items-center justify-between gap-gutter-sm hover:bg-dark-surface-container-high transition-colors duration-state-change">
+              <div class="min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block truncate">Church St. Bay 04</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">BBMP Paid Bay · Legal · 2m ago</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-available-container dark:bg-dark-available-container text-light-on-available-container dark:text-dark-on-available-container tabular-nums block">6 OPEN</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5 block">240 m</span>
+              </div>
+            </button>
+
+            <button type="button" data-zone-row="ub-city" class="w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm hover:bg-dark-surface-container transition-colors duration-state-change">
+              <div class="min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block truncate">UB City Annex Lot</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Private Lot · Confirmed · 5m ago</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-available-container dark:bg-dark-available-container text-light-on-available-container dark:text-dark-on-available-container tabular-nums block">14 OPEN</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5 block">510 m</span>
+              </div>
+            </button>
+
+            <button type="button" data-zone-row="rest-house" class="w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm hover:bg-dark-surface-container transition-colors duration-state-change">
+              <div class="min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block truncate">Rest House Crescent</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Unverified · Check signage · 42m ago</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-unknown-container dark:bg-dark-unknown-container text-light-on-unknown-container dark:text-dark-on-unknown-container block">UNKNOWN</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5 block">380 m</span>
+              </div>
+            </button>
+
+            <button type="button" data-zone-row="lavelle-rd" class="w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm hover:bg-dark-surface-container transition-colors duration-state-change">
+              <div class="min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block truncate">Lavelle Rd. Micro-Bay</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">BBMP Paid Bay · Legal · 8m ago</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-available-container dark:bg-dark-available-container text-light-on-available-container dark:text-dark-on-available-container tabular-nums block">4 OPEN</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5 block">620 m</span>
+              </div>
+            </button>
+
+            <button type="button" data-zone-row="st-marks" class="w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm hover:bg-dark-surface-container transition-colors duration-state-change">
+              <div class="min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block truncate">St. Mark's Curbside</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">BBMP Paid Bay · Legal · 1m ago</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-occupied-container dark:bg-dark-occupied-container text-light-on-occupied-container dark:text-dark-on-occupied-container block">FULL</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5 block">450 m</span>
+              </div>
+            </button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Contextual Notification Toast -->
+    <div id="toast-banner" hidden role="status" aria-live="polite" class="fixed bottom-gutter-xl left-24 z-50 rounded border border-dark-primary bg-dark-surface-container-highest text-dark-on-surface px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-[18px] text-dark-available" aria-hidden="true">check_circle</span>
+      <span data-design-text-token="body-sm" id="toast-text" class="font-body text-body-sm">Turn-by-turn route locked to Church St. Bay 04.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const zones = {
+        'church-st': { badge: 'RECOMMENDED', legal: 'BBMP PAID BAY · LEGAL', title: 'Church St. Bay 04', bays: '6/18', distance: '240 m · 2m', confidence: '96%', verified: '2m ago', note: 'Legal parallel curb bays opposite Blossom Book House. Automated camera & warden telemetry active.' },
+        'ub-city': { badge: 'HIGH CAPACITY', legal: 'PRIVATE LOT · CONFIRMED', title: 'UB City Annex Lot', bays: '14/45', distance: '510 m · 4m', confidence: '91%', verified: '5m ago', note: 'Covered multi-level annex off Vittal Mallya Rd. Instant entry via FASTag or QR gate.' },
+        'rest-house': { badge: 'UNVERIFIED', legal: 'UNVERIFIED · CHECK SIGNAGE', title: 'Rest House Crescent', bays: '?/10', distance: '380 m · 3m', confidence: '48%', verified: '42m ago', note: 'Crowd-sourced curb pocket. Legal status not confirmed by municipal feed—verify local signage before leaving vehicle.' },
+        'lavelle-rd': { badge: 'OPEN NOW', legal: 'BBMP PAID BAY · LEGAL', title: 'Lavelle Rd. Micro-Bay', bays: '4/12', distance: '620 m · 5m', confidence: '88%', verified: '8m ago', note: 'Shaded metered bays adjacent to Oakwood entrance. Max 2-hour daytime limit.' },
+        'st-marks': { badge: 'OCCUPIED', legal: 'BBMP PAID BAY · LEGAL', title: "St. Mark's Curbside", bays: '0/16', distance: '450 m · 3m', confidence: '95%', verified: '1m ago', note: 'All 16 metered bays currently occupied. Turnover typically occurs every 15 minutes.' }
+      };
+      const searchInput = document.getElementById('desktop-dark-search');
+      const searchResults = document.getElementById('desktop-dark-search-results');
+      if (searchInput && searchResults) {
+        searchInput.addEventListener('focus', () => { searchResults.hidden = false; searchInput.setAttribute('aria-expanded', 'true'); });
+        document.addEventListener('click', (e) => {
+          if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+            searchResults.hidden = true; searchInput.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      function selectZone(id) {
+        const z = zones[id]; if (!z) return;
+        document.getElementById('detail-badge').textContent = z.badge;
+        document.getElementById('detail-legal').textContent = z.legal;
+        document.getElementById('detail-title').textContent = z.title;
+        document.getElementById('detail-bays').textContent = z.bays;
+        document.getElementById('detail-distance').textContent = z.distance;
+        document.getElementById('detail-confidence').textContent = z.confidence;
+        document.getElementById('detail-verified').textContent = z.verified;
+        document.getElementById('detail-note').textContent = z.note;
+        if (searchResults) searchResults.hidden = true;
+      }
+      document.querySelectorAll('[data-zone-row], [data-zone-marker], [data-zone-select]').forEach((el) => {
+        el.addEventListener('click', () => {
+          selectZone(el.getAttribute('data-zone-row') || el.getAttribute('data-zone-marker') || el.getAttribute('data-zone-select'));
+        });
+      });
+      const toast = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+      document.getElementById('navigate-btn')?.addEventListener('click', () => {
+        toastText.textContent = 'Route locked to ' + document.getElementById('detail-title').textContent + '.';
+        toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3200);
+      });
+      document.getElementById('report-btn')?.addEventListener('click', () => {
+        toastText.textContent = 'Issue report queued for ' + document.getElementById('detail-title').textContent + '.';
+        toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3200);
+      });
+    })();
+  </script>
+</body>
+</html>

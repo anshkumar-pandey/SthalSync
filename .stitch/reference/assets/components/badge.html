@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Badge — SthalSync — Urban Parking Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface p-8 max-w-5xl mx-auto font-body">
+
+  <header class="mb-12 border-b border-light-outline-variant pb-6">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-2">Badge</h1>
+    <p class="font-body text-body-md text-light-on-surface-variant">
+      Telemetry status indicators for availability, verification confidence, and live notification counts.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-2">numeric</h2>
+    <p class="font-body text-body-sm text-light-on-surface-variant mb-6">
+      Bay counts, cluster totals, and unread alert indicators.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: badge-numeric -->
+      <span
+        data-component-id="badge-numeric"
+        data-component-type="badge"
+        data-component-variant="numeric"
+        role="status"
+        class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-sm bg-light-available-container text-light-on-available-container font-mono text-mono-sm tabular-nums"
+      >
+        <span data-design-text-token="mono-sm">6 BAYS</span>
+      </span>
+
+      <span
+        data-component-id="badge-status-unknown"
+        data-component-type="badge"
+        data-component-variant="warning"
+        role="status"
+        class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-sm bg-light-unknown-container text-light-on-unknown-container font-mono text-mono-sm"
+      >
+        <span data-design-text-token="mono-sm">UNVERIFIED</span>
+      </span>
+
+      <span
+        data-component-id="badge-status-restricted"
+        data-component-type="badge"
+        data-component-variant="error"
+        role="status"
+        class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-sm bg-light-restricted-container text-light-on-restricted-container font-mono text-mono-sm"
+      >
+        <span data-design-text-token="mono-sm">RESTRICTED</span>
+      </span>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-2">dot</h2>
+    <p class="font-body text-body-sm text-light-on-surface-variant mb-6">
+      Live telemetry presence dot on active zones and notification bells.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: badge-dot -->
+      <span
+        data-component-id="badge-dot"
+        data-component-type="badge"
+        data-component-variant="dot"
+        role="status"
+        aria-label="Live telemetry active"
+        class="inline-block w-2.5 h-2.5 rounded-full bg-light-available"
+      >
+      </span>
+    </div>
+  </section>
+
+</body>
+</html>

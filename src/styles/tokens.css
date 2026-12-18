@@ -1,0 +1,196 @@
+/* SthalSync Final UI — Chamfered Instrument (Default) & Satellite Editorial Serif Tokens */
+:root {
+  color-scheme: light;
+  --ss-font-display: 'Syne', sans-serif;
+  --ss-font-body: 'Manrope', sans-serif;
+  --ss-font-mono: 'IBM Plex Mono', monospace;
+
+  --ss-primary: 0 55 176;
+  --ss-on-primary: 255 255 255;
+  --ss-primary-container: 29 78 216;
+  --ss-on-primary-container: 202 211 255;
+  --ss-secondary: 0 106 97;
+  --ss-on-secondary: 255 255 255;
+  --ss-secondary-container: 134 242 228;
+  --ss-on-secondary-container: 0 111 102;
+  --ss-tertiary: 127 37 0;
+  --ss-on-tertiary: 255 255 255;
+  --ss-tertiary-container: 167 52 0;
+  --ss-on-tertiary-container: 255 201 183;
+  --ss-error: 186 26 26;
+  --ss-on-error: 255 255 255;
+  --ss-error-container: 255 218 214;
+  --ss-on-error-container: 147 0 10;
+  --ss-background: 248 249 255;
+  --ss-on-background: 11 28 48;
+  --ss-surface: 248 249 255;
+  --ss-surface-dim: 203 219 245;
+  --ss-surface-bright: 248 249 255;
+  --ss-surface-container-lowest: 255 255 255;
+  --ss-surface-container-low: 239 244 255;
+  --ss-surface-container: 229 238 255;
+  --ss-surface-container-high: 220 233 255;
+  --ss-surface-container-highest: 211 228 254;
+  --ss-on-surface: 11 28 48;
+  --ss-surface-variant: 224 225 244;
+  --ss-on-surface-variant: 67 70 85;
+  --ss-outline: 116 118 134;
+  --ss-outline-variant: 196 197 215;
+  --ss-inverse-surface: 33 49 69;
+  --ss-inverse-on-surface: 234 241 255;
+  --ss-inverse-primary: 183 196 255;
+
+  --ss-available: 4 120 87;
+  --ss-on-available: 255 255 255;
+  --ss-available-container: 209 250 229;
+  --ss-on-available-container: 6 78 59;
+  --ss-occupied: 71 85 105;
+  --ss-on-occupied: 255 255 255;
+  --ss-occupied-container: 226 232 240;
+  --ss-on-occupied-container: 30 41 59;
+  --ss-unknown: 180 83 9;
+  --ss-on-unknown: 255 255 255;
+  --ss-unknown-container: 254 243 199;
+  --ss-on-unknown-container: 120 53 15;
+  --ss-restricted: 185 28 28;
+  --ss-on-restricted: 255 255 255;
+  --ss-restricted-container: 254 226 226;
+  --ss-on-restricted-container: 127 29 29;
+}
+
+html.dark {
+  color-scheme: dark;
+  --ss-primary: 183 196 255;
+  --ss-on-primary: 0 38 130;
+  --ss-primary-container: 29 78 216;
+  --ss-on-primary-container: 202 211 255;
+  --ss-secondary: 107 216 203;
+  --ss-on-secondary: 0 55 50;
+  --ss-secondary-container: 41 161 149;
+  --ss-on-secondary-container: 0 29 26;
+  --ss-tertiary: 255 181 156;
+  --ss-on-tertiary: 92 25 0;
+  --ss-tertiary-container: 167 52 0;
+  --ss-on-tertiary-container: 255 201 183;
+  --ss-error: 255 180 171;
+  --ss-on-error: 105 0 5;
+  --ss-error-container: 147 0 10;
+  --ss-on-error-container: 255 218 214;
+  --ss-background: 3 20 39;
+  --ss-on-background: 211 228 254;
+  --ss-surface: 3 20 39;
+  --ss-surface-dim: 3 20 39;
+  --ss-surface-bright: 42 58 79;
+  --ss-surface-container-lowest: 0 15 33;
+  --ss-surface-container-low: 11 28 48;
+  --ss-surface-container: 16 32 52;
+  --ss-surface-container-high: 27 43 63;
+  --ss-surface-container-highest: 38 54 74;
+  --ss-on-surface: 211 228 254;
+  --ss-surface-variant: 67 70 85;
+  --ss-on-surface-variant: 196 197 215;
+  --ss-outline: 142 144 160;
+  --ss-outline-variant: 67 70 85;
+  --ss-inverse-surface: 211 228 254;
+  --ss-inverse-on-surface: 33 49 69;
+  --ss-inverse-primary: 33 81 218;
+
+  --ss-available: 52 211 153;
+  --ss-on-available: 2 44 34;
+  --ss-available-container: 6 78 59;
+  --ss-on-available-container: 167 243 208;
+  --ss-occupied: 148 163 184;
+  --ss-on-occupied: 15 23 42;
+  --ss-occupied-container: 30 41 59;
+  --ss-on-occupied-container: 203 213 225;
+  --ss-unknown: 251 191 36;
+  --ss-on-unknown: 69 26 3;
+  --ss-unknown-container: 69 26 3;
+  --ss-on-unknown-container: 253 230 138;
+  --ss-restricted: 248 113 113;
+  --ss-on-restricted: 69 10 10;
+  --ss-restricted-container: 69 10 10;
+  --ss-on-restricted-container: 254 202 202;
+}
+
+/* Satellite · Editorial Serif — Limestone & Teal (Light) */
+html[data-design-style='satellite'] {
+  --ss-font-display: 'Playfair Display', serif;
+  --ss-font-body: 'Raleway', sans-serif;
+  --ss-font-mono: 'Spline Sans Mono', monospace;
+
+  --ss-primary: 0 67 60;
+  --ss-on-primary: 255 255 255;
+  --ss-primary-container: 15 92 83;
+  --ss-on-primary-container: 142 210 198;
+  --ss-secondary: 158 67 0;
+  --ss-on-secondary: 255 255 255;
+  --ss-secondary-container: 255 136 67;
+  --ss-on-secondary-container: 105 43 0;
+  --ss-tertiary: 95 45 27;
+  --ss-on-tertiary: 255 255 255;
+  --ss-tertiary-container: 123 67 48;
+  --ss-on-tertiary-container: 255 180 155;
+  --ss-background: 242 251 247;
+  --ss-on-background: 21 29 27;
+  --ss-surface: 242 251 247;
+  --ss-surface-dim: 211 220 216;
+  --ss-surface-bright: 242 251 247;
+  --ss-surface-container-lowest: 255 255 255;
+  --ss-surface-container-low: 237 246 242;
+  --ss-surface-container: 231 240 236;
+  --ss-surface-container-high: 225 234 230;
+  --ss-surface-container-highest: 219 229 225;
+  --ss-on-surface: 21 29 27;
+  --ss-surface-variant: 219 229 225;
+  --ss-on-surface-variant: 63 73 71;
+  --ss-outline: 111 121 119;
+  --ss-outline-variant: 190 201 198;
+  --ss-inverse-surface: 42 50 48;
+  --ss-inverse-on-surface: 234 243 239;
+  --ss-inverse-primary: 144 211 199;
+
+  --ss-available: 15 92 83;
+  --ss-on-available: 255 255 255;
+  --ss-available-container: 204 251 241;
+  --ss-on-available-container: 19 78 74;
+}
+
+/* Satellite · Editorial Serif — Graphite & Jade (Dark) */
+html.dark[data-design-style='satellite'] {
+  --ss-primary: 94 234 212;
+  --ss-on-primary: 4 47 46;
+  --ss-primary-container: 15 118 110;
+  --ss-on-primary-container: 204 251 241;
+  --ss-secondary: 74 222 128;
+  --ss-on-secondary: 5 46 22;
+  --ss-secondary-container: 22 101 52;
+  --ss-on-secondary-container: 187 247 208;
+  --ss-tertiary: 253 186 116;
+  --ss-on-tertiary: 67 20 7;
+  --ss-tertiary-container: 154 52 18;
+  --ss-on-tertiary-container: 255 237 213;
+  --ss-background: 7 18 16;
+  --ss-on-background: 226 244 239;
+  --ss-surface: 7 18 16;
+  --ss-surface-dim: 7 18 16;
+  --ss-surface-bright: 33 57 51;
+  --ss-surface-container-lowest: 4 12 11;
+  --ss-surface-container-low: 13 27 24;
+  --ss-surface-container: 18 36 32;
+  --ss-surface-container-high: 25 46 41;
+  --ss-surface-container-highest: 33 57 51;
+  --ss-on-surface: 226 244 239;
+  --ss-surface-variant: 45 70 64;
+  --ss-on-surface-variant: 157 186 178;
+  --ss-outline: 100 133 124;
+  --ss-outline-variant: 45 70 64;
+  --ss-inverse-surface: 226 244 239;
+  --ss-inverse-on-surface: 13 27 24;
+  --ss-inverse-primary: 15 118 110;
+
+  --ss-available: 74 222 128;
+  --ss-on-available: 5 46 22;
+  --ss-available-container: 6 78 59;
+  --ss-on-available-container: 167 243 208;
+}
