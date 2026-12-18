@@ -1,0 +1,39 @@
+"""FastAPI application entrypoint for SthalSync (Nagpur, Maharashtra, India)."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.router import api_v1_router
+from app.core.config import get_settings
+from app.core.errors import register_exception_handlers
+
+
+def create_app() -> FastAPI:
+    """Create and configure the SthalSync FastAPI application."""
+    settings = get_settings()
+
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description=(
+            "SthalSync Urban Parking Intelligence API strictly scoped to Nagpur, Maharashtra, India."
+        ),
+        docs_url=f"{settings.api_v1_prefix}/docs",
+        redoc_url=f"{settings.api_v1_prefix}/redoc",
+        openapi_url=f"{settings.api_v1_prefix}/openapi.json",
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    register_exception_handlers(app)
+    app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
+    return app
+
+
+app = create_app()

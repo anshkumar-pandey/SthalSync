@@ -13,6 +13,18 @@ dist/
 *.key
 *.p12
 *.pfx
+*service-account*.json
+*serviceAccountKey*.json
+
+# Python & FastAPI backend
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite3
 
 # Local development files
 .DS_Store
