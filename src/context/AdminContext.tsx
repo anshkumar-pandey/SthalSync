@@ -2,57 +2,82 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
-import {
-  ADMIN_INITIAL_UPDATES,
-  INITIAL_ADMIN_REPORTS,
-  INITIAL_ADMIN_ZONES,
-} from '@/data/adminDemoData';
+import { useAuth } from '@/context/AuthContext';
+import { adminApi } from '@/services/adminApi';
 import type {
-  AdminActivityItem,
+  AdminAnalyticsSummaryOut,
+  AdminAuditLogItem,
   AdminCitizenReport,
-  AdminFormDraft,
-  AdminParkingStatus,
+  AdminEmployeeInviteItem,
+  AdminEmployeeVerificationItem,
+  AdminNotificationItem,
+  AdminObservationDraft,
   AdminParkingZone,
   AdminReportStatus,
+  AdminSpaceFormDraft,
+  AdminZoneFormDraft,
 } from '@/types/admin';
-import { gridToLatLng } from '@/data/bengaluruCartography';
-
-export function enforceStaleUnknownRule(
-  status: AdminParkingStatus,
-  isStale: boolean
-): AdminParkingStatus {
-  // Stale telemetry can never be advertised as AVAILABLE
-  if (isStale) return 'UNKNOWN';
-  return status;
-}
+import type { LegalVerificationStatus } from '@/types/parking';
 
 interface AdminContextValue {
   zones: AdminParkingZone[];
   reports: AdminCitizenReport[];
-  updates: AdminActivityItem[];
+  verifications: AdminEmployeeVerificationItem[];
+  invites: AdminEmployeeInviteItem[];
+  auditLogs: AdminAuditLogItem[];
+  analyticsSummary: AdminAnalyticsSummaryOut | null;
+  notifications: AdminNotificationItem[];
+  loading: boolean;
+  error: string | null;
+  adminOnlyError: string | null;
+  lastSyncedAt: string | null;
   selectedZoneId: string;
   setSelectedZoneId: (id: string) => void;
   selectedReportId: string;
   setSelectedReportId: (id: string) => void;
-  regionId: string;
-  setRegionId: (id: string) => void;
+  wardFilter: string;
+  setWardFilter: (ward: string) => void;
   unreadNotifications: number;
   markNotificationsRead: () => void;
-  saveDemoZone: (
-    mode: 'add' | 'edit',
-    targetId: string | null,
-    draft: AdminFormDraft
-  ) => AdminParkingZone;
+  refreshAll: () => Promise<void>;
+  createZone: (draft: AdminZoneFormDraft) => Promise<AdminParkingZone>;
+  updateZoneMetadata: (
+    zoneId: string,
+    draft: AdminZoneFormDraft
+  ) => Promise<AdminParkingZone>;
+  updateLegalVerification: (
+    zoneId: string,
+    payload: {
+      legal_verification_status: LegalVerificationStatus;
+      authority_name?: string;
+      authority_reference?: string;
+      reason: string;
+    }
+  ) => Promise<AdminParkingZone>;
+  addParkingSpace: (zoneId: string, draft: AdminSpaceFormDraft) => Promise<void>;
+  recordObservation: (zoneId: string, draft: AdminObservationDraft) => Promise<void>;
   updateReportReview: (
     reportId: string,
     nextStatus: AdminReportStatus,
     notes: string
-  ) => void;
+  ) => Promise<void>;
+  issueEmployeeInvite: (payload: {
+    department_name: string;
+    assigned_ward?: string;
+    target_email?: string;
+    expires_in_hours: number;
+  }) => Promise<{ invite_id: string; invite_code: string; expires_at: string }>;
+  decideEmployeeVerification: (
+    userId: string,
+    decision: 'VERIFIED' | 'REJECTED',
+    reviewNotes: string
+  ) => Promise<void>;
   toastMessage: string | null;
   showAdminToast: (msg: string) => void;
   dismissAdminToast: () => void;
@@ -61,17 +86,27 @@ interface AdminContextValue {
 const AdminContext = createContext<AdminContextValue | null>(null);
 
 export function AdminProvider({ children }: { children: ReactNode }) {
-  const [zones, setZones] = useState<AdminParkingZone[]>(INITIAL_ADMIN_ZONES);
-  const [reports, setReports] = useState<AdminCitizenReport[]>(
-    INITIAL_ADMIN_REPORTS
-  );
-  const [updates, setUpdates] = useState<AdminActivityItem[]>(
-    ADMIN_INITIAL_UPDATES
-  );
-  const [selectedZoneId, setSelectedZoneId] = useState<string>('ZN-104');
-  const [selectedReportId, setSelectedReportId] = useState<string>('RPT-882');
-  const [regionId, setRegionId] = useState<string>('bengaluru-central');
-  const [unreadNotifications, setUnreadNotifications] = useState<number>(3);
+  const { backendUser } = useAuth();
+  const isAdmin = backendUser?.role === 'ADMIN';
+
+  const [zones, setZones] = useState<AdminParkingZone[]>([]);
+  const [reports, setReports] = useState<AdminCitizenReport[]>([]);
+  const [verifications, setVerifications] = useState<AdminEmployeeVerificationItem[]>([]);
+  const [invites, setInvites] = useState<AdminEmployeeInviteItem[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
+  const [analyticsSummary, setAnalyticsSummary] =
+    useState<AdminAnalyticsSummaryOut | null>(null);
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [adminOnlyError, setAdminOnlyError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('');
+  const [selectedReportId, setSelectedReportId] = useState<string>('');
+  const [wardFilter, setWardFilter] = useState<string>('ALL');
+  const [notificationsDismissed, setNotificationsDismissed] = useState(false);
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -82,178 +117,262 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 3600);
+    }, 3800);
   }, []);
 
   const dismissAdminToast = useCallback(() => {
     setToastMessage(null);
   }, []);
 
-  const markNotificationsRead = useCallback(() => {
-    setUnreadNotifications(0);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
-  const saveDemoZone = useCallback(
-    (
-      mode: 'add' | 'edit',
-      targetId: string | null,
-      draft: AdminFormDraft
-    ): AdminParkingZone => {
-      const cap = Math.max(1, Number.parseInt(draft.totalCapacity, 10) || 20);
-      const shortLoc = draft.location.split(',')[0].trim() || draft.location.trim();
+  const refreshAll = useCallback(async () => {
+    if (!backendUser) return;
+    setLoading(true);
+    setError(null);
+    setAdminOnlyError(null);
 
-      if (mode === 'edit' && targetId) {
-        let updatedZone: AdminParkingZone | null = null;
-        setZones((prev) =>
-          prev.map((z) => {
-            if (z.id !== targetId) return z;
-            const enforcedStatus = enforceStaleUnknownRule(
-              draft.status,
-              z.isStale
-            );
-            const nextAvail =
-              enforcedStatus === 'UNKNOWN'
-                ? null
-                : enforcedStatus === 'OCCUPIED' || enforcedStatus === 'NOT_ALLOWED'
-                  ? 0
-                  : Math.min(cap, z.availableSpaces ?? Math.round(cap * 0.35));
-            updatedZone = {
-              ...z,
-              name: draft.name.trim(),
-              location: draft.location.trim(),
-              localityShort: shortLoc,
-              coordinatesLabel: draft.coordinatesLabel.trim(),
-              category: draft.category,
-              totalCapacity: cap,
-              availableSpaces: nextAvail,
-              status: enforcedStatus,
-              permittedVehicles: draft.permittedVehicles.trim(),
-              operatingSchedule: draft.operatingSchedule.trim(),
-              verificationStatus: draft.verificationStatus,
-              lastVerifiedLabel: 'Just now',
-            };
-            return updatedZone;
-          })
-        );
-        const fallback = updatedZone ?? zones[0];
-        setUpdates((prev) => [
-          {
-            id: `upd-${Date.now()}`,
-            message: `${targetId} metadata updated in demo prototype`,
-            mobileMessage: `${targetId} updated (Demo)`,
-            timestamp: 'Just now',
-            tone: 'neutral',
-          },
-          ...prev.slice(0, 3),
-        ]);
-        showAdminToast(
-          `Prototype update saved for ${targetId} (${draft.name.trim()}). Not persisted to a municipal backend.`
-        );
-        return fallback;
+    try {
+      const [fetchedZones, fetchedSummary] = await Promise.all([
+        adminApi.fetchZones(),
+        adminApi.fetchAnalyticsSummary(),
+      ]);
+      const fetchedReports = await adminApi.fetchReports(fetchedZones);
+
+      setZones(fetchedZones);
+      setAnalyticsSummary(fetchedSummary);
+      setReports(fetchedReports);
+      setSelectedZoneId((prev) =>
+        prev && fetchedZones.some((z) => z.id === prev)
+          ? prev
+          : fetchedZones[0]?.id ?? ''
+      );
+      setSelectedReportId((prev) =>
+        prev && fetchedReports.some((r) => r.id === prev)
+          ? prev
+          : fetchedReports[0]?.id ?? ''
+      );
+
+      if (isAdmin) {
+        try {
+          const [empDir, logs] = await Promise.all([
+            adminApi.fetchEmployeesDirectory(),
+            adminApi.fetchAuditLogs(40),
+          ]);
+          setVerifications(empDir.verifications);
+          setInvites(empDir.invites);
+          setAuditLogs(logs);
+        } catch (adminErr) {
+          setAdminOnlyError(
+            adminErr instanceof Error
+              ? adminErr.message
+              : 'Unable to load admin-only governance endpoints.'
+          );
+        }
+      } else {
+        setVerifications([]);
+        setInvites([]);
+        setAuditLogs([]);
       }
 
-      // Add mode
-      const nextNum = 600 + zones.length * 7;
-      const newId = `ZN-${nextNum}`;
-      const newZone: AdminParkingZone = {
-        id: newId,
-        name: draft.name.trim(),
-        location: draft.location.trim(),
-        localityShort: shortLoc,
-        coordinatesLabel: draft.coordinatesLabel.trim(),
-        mapPosition: gridToLatLng(
-          340 + ((zones.length * 85) % 420),
-          230 + ((zones.length * 70) % 340)
-        ),
-        category: draft.category,
-        totalCapacity: cap,
-        availableSpaces:
-          draft.status === 'UNKNOWN'
-            ? null
-            : draft.status === 'OCCUPIED' || draft.status === 'NOT_ALLOWED'
-              ? 0
-              : Math.max(1, Math.round(cap * 0.4)),
-        status: enforceStaleUnknownRule(draft.status, false),
-        isStale: false,
-        confidencePercent:
-          draft.verificationStatus === 'DEMO / ADMIN REVIEWED' ? 92 : 68,
-        confidenceSource:
-          draft.verificationStatus === 'DEMO / ADMIN REVIEWED'
-            ? 'ADMIN DEMO'
-            : 'UNVERIFIED DEMO',
-        lastVerifiedLabel: 'Just now',
-        permittedVehicles: draft.permittedVehicles.trim(),
-        operatingSchedule: draft.operatingSchedule.trim(),
-        verificationStatus: draft.verificationStatus,
-        utilisationPercent: 60.0,
-      };
-      setZones((prev) => [newZone, ...prev]);
-      setSelectedZoneId(newId);
-      setUpdates((prev) => [
-        {
-          id: `upd-${Date.now()}`,
-          message: `${newId} added to demo inventory (${cap} bays)`,
-          mobileMessage: `${newId} added (Demo)`,
-          timestamp: 'Just now',
-          tone: 'available',
-        },
-        ...prev.slice(0, 3),
-      ]);
-      showAdminToast(
-        `Added demo zone ${newId} (${newZone.name}). Prototype state only.`
+      setLastSyncedAt(new Date().toISOString());
+      setNotificationsDismissed(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to load Nagpur operations data from backend.'
       );
-      return newZone;
+    } finally {
+      setLoading(false);
+    }
+  }, [backendUser, isAdmin]);
+
+  useEffect(() => {
+    void refreshAll();
+  }, [refreshAll]);
+
+  const notifications = useMemo<AdminNotificationItem[]>(() => {
+    const items: AdminNotificationItem[] = [];
+    const pendingEmp = verifications.filter((v) => v.status === 'PENDING_APPROVAL');
+    if (pendingEmp.length > 0) {
+      items.push({
+        id: 'notif-emp',
+        title: `${pendingEmp.length} Pending Employee Approval${pendingEmp.length > 1 ? 's' : ''}`,
+        detail: 'Requires administrator identity verification decision.',
+        timestamp: 'LIVE',
+        targetSection: 'governance',
+      });
+    }
+    const pendingRpts = reports.filter(
+      (r) => r.status === 'PENDING' || r.status === 'UNDER_REVIEW'
+    );
+    if (pendingRpts.length > 0) {
+      items.push({
+        id: 'notif-rpt',
+        title: `${pendingRpts.length} Open Citizen Report${pendingRpts.length > 1 ? 's' : ''}`,
+        detail: 'Awaiting operator verification (never auto-modifies availability).',
+        timestamp: 'LIVE',
+        targetSection: 'reports',
+      });
+    }
+    const staleCount = zones.filter((z) => z.isStale || z.status === 'UNKNOWN').length;
+    if (staleCount > 0) {
+      items.push({
+        id: 'notif-stale',
+        title: `${staleCount} Unknown / Stale Zone${staleCount > 1 ? 's' : ''}`,
+        detail: 'Expired or unverified telemetry evaluates to UNKNOWN.',
+        timestamp: 'LIVE',
+        targetSection: 'inventory',
+      });
+    }
+    return items;
+  }, [reports, verifications, zones]);
+
+  const unreadNotifications = notificationsDismissed ? 0 : notifications.length;
+
+  const markNotificationsRead = useCallback(() => {
+    setNotificationsDismissed(true);
+  }, []);
+
+  const createZone = useCallback(
+    async (draft: AdminZoneFormDraft): Promise<AdminParkingZone> => {
+      const created = await adminApi.createZone(draft);
+      await refreshAll();
+      setSelectedZoneId(created.id);
+      showAdminToast(
+        `Created Nagpur location '${created.name}' (UNVERIFIED / UNKNOWN).`
+      );
+      return created;
     },
-    [showAdminToast, zones]
+    [refreshAll, showAdminToast]
+  );
+
+  const updateZoneMetadata = useCallback(
+    async (zoneId: string, draft: AdminZoneFormDraft): Promise<AdminParkingZone> => {
+      const updated = await adminApi.updateZoneMetadata(zoneId, draft);
+      await refreshAll();
+      showAdminToast(`Updated metadata for '${updated.name}'.`);
+      return updated;
+    },
+    [refreshAll, showAdminToast]
+  );
+
+  const updateLegalVerification = useCallback(
+    async (
+      zoneId: string,
+      payload: {
+        legal_verification_status: LegalVerificationStatus;
+        authority_name?: string;
+        authority_reference?: string;
+        reason: string;
+      }
+    ): Promise<AdminParkingZone> => {
+      const updated = await adminApi.updateLegalVerification(zoneId, payload);
+      await refreshAll();
+      showAdminToast(
+        `Updated legal verification to ${updated.verificationStatus}.`
+      );
+      return updated;
+    },
+    [refreshAll, showAdminToast]
+  );
+
+  const addParkingSpace = useCallback(
+    async (zoneId: string, draft: AdminSpaceFormDraft): Promise<void> => {
+      await adminApi.addParkingSpace(zoneId, draft);
+      await refreshAll();
+      showAdminToast(`Added parking space '${draft.spaceCode.trim().toUpperCase()}'.`);
+    },
+    [refreshAll, showAdminToast]
+  );
+
+  const recordObservation = useCallback(
+    async (zoneId: string, draft: AdminObservationDraft): Promise<void> => {
+      await adminApi.recordObservation(zoneId, draft);
+      await refreshAll();
+      showAdminToast(
+        `Recorded ${draft.observedStatus} observation (${draft.sourceType}).`
+      );
+    },
+    [refreshAll, showAdminToast]
   );
 
   const updateReportReview = useCallback(
-    (reportId: string, nextStatus: AdminReportStatus, notes: string) => {
-      // Business guardrail: citizen report review NEVER automatically alters zone parking availability
-      setReports((prev) =>
-        prev.map((rpt) =>
-          rpt.id === reportId
-            ? {
-                ...rpt,
-                status: nextStatus,
-                adminNotes: notes.trim() || rpt.adminNotes,
-                submittedTimeline: `Reviewed Just now (${nextStatus})`,
-              }
-            : rpt
-        )
-      );
-      setUpdates((prev) => [
-        {
-          id: `upd-rpt-${Date.now()}`,
-          message: `${reportId} marked ${nextStatus} (zone availability unchanged)`,
-          mobileMessage: `${reportId} -> ${nextStatus}`,
-          timestamp: 'Just now',
-          tone: 'neutral',
-        },
-        ...prev.slice(0, 3),
-      ]);
+    async (reportId: string, nextStatus: AdminReportStatus, notes: string) => {
+      await adminApi.decideReport(reportId, nextStatus, notes);
+      await refreshAll();
       showAdminToast(
-        `${reportId} updated to ${nextStatus} (Demo). Underlying zone parking availability was NOT modified.`
+        `Report updated to ${nextStatus}. Zone availability was NOT automatically altered.`
       );
     },
-    [showAdminToast]
+    [refreshAll, showAdminToast]
+  );
+
+  const issueEmployeeInvite = useCallback(
+    async (payload: {
+      department_name: string;
+      assigned_ward?: string;
+      target_email?: string;
+      expires_in_hours: number;
+    }) => {
+      const created = await adminApi.issueEmployeeInvite(payload);
+      await refreshAll();
+      showAdminToast(`Single-use invite issued (${created.invite_code}).`);
+      return created;
+    },
+    [refreshAll, showAdminToast]
+  );
+
+  const decideEmployeeVerification = useCallback(
+    async (
+      userId: string,
+      decision: 'VERIFIED' | 'REJECTED',
+      reviewNotes: string
+    ) => {
+      await adminApi.decideEmployeeVerification(userId, decision, reviewNotes);
+      await refreshAll();
+      showAdminToast(`Employee verification marked ${decision}.`);
+    },
+    [refreshAll, showAdminToast]
   );
 
   const value = useMemo<AdminContextValue>(
     () => ({
       zones,
       reports,
-      updates,
+      verifications,
+      invites,
+      auditLogs,
+      analyticsSummary,
+      notifications,
+      loading,
+      error,
+      adminOnlyError,
+      lastSyncedAt,
       selectedZoneId,
       setSelectedZoneId,
       selectedReportId,
       setSelectedReportId,
-      regionId,
-      setRegionId,
+      wardFilter,
+      setWardFilter,
       unreadNotifications,
       markNotificationsRead,
-      saveDemoZone,
+      refreshAll,
+      createZone,
+      updateZoneMetadata,
+      updateLegalVerification,
+      addParkingSpace,
+      recordObservation,
       updateReportReview,
+      issueEmployeeInvite,
+      decideEmployeeVerification,
       toastMessage,
       showAdminToast,
       dismissAdminToast,
@@ -261,14 +380,29 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     [
       zones,
       reports,
-      updates,
+      verifications,
+      invites,
+      auditLogs,
+      analyticsSummary,
+      notifications,
+      loading,
+      error,
+      adminOnlyError,
+      lastSyncedAt,
       selectedZoneId,
       selectedReportId,
-      regionId,
+      wardFilter,
       unreadNotifications,
       markNotificationsRead,
-      saveDemoZone,
+      refreshAll,
+      createZone,
+      updateZoneMetadata,
+      updateLegalVerification,
+      addParkingSpace,
+      recordObservation,
       updateReportReview,
+      issueEmployeeInvite,
+      decideEmployeeVerification,
       toastMessage,
       showAdminToast,
       dismissAdminToast,
@@ -283,7 +417,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 export function useAdmin(): AdminContextValue {
   const ctx = useContext(AdminContext);
   if (!ctx) {
-    throw new Error('useAdmin must be used within an AdminProvider');
+    throw new Error('useAdmin must be used inside an AdminProvider');
   }
   return ctx;
 }

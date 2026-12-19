@@ -8,44 +8,36 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_SAVED_ZONE_IDS } from '@/data/bengaluruZones';
+import { useAuth } from '@/context/AuthContext';
+import { ApiClientError } from '@/services/apiClient';
 import {
-  getCatalogZones,
-  getExploreZones,
-  getTelemetryAlerts,
+  deriveNagpurAlerts,
+  loadNagpurZoneById,
+  loadNagpurZones,
+  loadSavedNagpurZones,
 } from '@/services/exploreService';
+import {
+  mapBackendLocationToParkingZone,
+  removeNagpurZoneBookmark,
+  saveNagpurZoneBookmark,
+} from '@/services/parkingApi';
 import type {
+  LatLngTuple,
   ParkingZone,
   TelemetryAlert,
   VehicleMode,
 } from '@/types/parking';
 
-const SAVED_STORAGE_KEY = 'sthalsync-saved-zones';
-
-function getInitialSavedIds(validIds: Set<string>): Set<string> {
-  if (typeof window === 'undefined') {
-    return new Set(DEFAULT_SAVED_ZONE_IDS);
-  }
-  try {
-    const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-    if (raw !== null) {
-      const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        const filtered = parsed.filter(
-          (id): id is string => typeof id === 'string' && validIds.has(id)
-        );
-        return new Set(filtered);
-      }
-    }
-  } catch {
-    // Ignore storage read/parse errors
-  }
-  return new Set(DEFAULT_SAVED_ZONE_IDS);
-}
-
 interface ParkingContextValue {
   exploreZones: ParkingZone[];
   catalogZones: ParkingZone[];
+  zonesLoading: boolean;
+  zonesError: string | null;
+  lastSyncedAt: string | null;
+  refreshZones: () => Promise<void>;
+  refreshZoneDetail: (zoneId: string) => Promise<ParkingZone | null>;
+  userLocation: LatLngTuple | null;
+  setUserLocation: (coords: LatLngTuple | null) => void;
   alerts: TelemetryAlert[];
   vehicleMode: VehicleMode;
   setVehicleMode: (mode: VehicleMode) => void;
@@ -54,9 +46,11 @@ interface ParkingContextValue {
   setSelectedZoneId: (id: string) => void;
   savedZoneIds: Set<string>;
   savedZones: ParkingZone[];
-  toggleSaveZone: (zoneId: string) => void;
-  removeSavedZone: (zoneId: string) => void;
-  restoreDemoBookmarks: () => void;
+  savedLoading: boolean;
+  savedError: string | null;
+  refreshSavedZones: () => Promise<void>;
+  toggleSaveZone: (zoneId: string) => Promise<void>;
+  removeSavedZone: (zoneId: string) => Promise<void>;
   unreadAlerts: boolean;
   markAlertsRead: () => void;
   toastMessage: string | null;
@@ -67,34 +61,23 @@ interface ParkingContextValue {
 const ParkingContext = createContext<ParkingContextValue | null>(null);
 
 export function ParkingProvider({ children }: { children: ReactNode }) {
-  const exploreZones = useMemo(() => getExploreZones(), []);
-  const catalogZones = useMemo(() => getCatalogZones(), []);
-  const alerts = useMemo(() => getTelemetryAlerts(), []);
+  const { isAuthenticated, isProfileRegistered, backendUser } = useAuth();
 
-  const validZoneIds = useMemo(
-    () => new Set(catalogZones.map((z) => z.id)),
-    [catalogZones]
-  );
+  const [zones, setZones] = useState<ParkingZone[]>([]);
+  const [zonesLoading, setZonesLoading] = useState<boolean>(true);
+  const [zonesError, setZonesError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<LatLngTuple | null>(null);
+
+  const [savedZonesRecords, setSavedZonesRecords] = useState<ParkingZone[]>([]);
+  const [savedLoading, setSavedLoading] = useState<boolean>(false);
+  const [savedError, setSavedError] = useState<string | null>(null);
 
   const [vehicleMode, setVehicleMode] = useState<VehicleMode>('car');
-  const [selectedZoneId, setSelectedZoneId] = useState<string>('church-st');
-  const [savedZoneIds, setSavedZoneIds] = useState<Set<string>>(() =>
-    getInitialSavedIds(validZoneIds)
-  );
-  const [unreadAlerts, setUnreadAlerts] = useState(true);
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('');
+  const [unreadAlerts, setUnreadAlerts] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        SAVED_STORAGE_KEY,
-        JSON.stringify(Array.from(savedZoneIds))
-      );
-    } catch {
-      // Ignore storage write errors
-    }
-  }, [savedZoneIds]);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -103,7 +86,7 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 3200);
+    }, 3600);
   }, []);
 
   const dismissToast = useCallback(() => {
@@ -122,50 +105,184 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const savedZones = useMemo(
-    () => catalogZones.filter((zone) => savedZoneIds.has(zone.id)),
-    [catalogZones, savedZoneIds]
+  const refreshZones = useCallback(async () => {
+    setZonesLoading(true);
+    setZonesError(null);
+    try {
+      const nextZones = await loadNagpurZones({}, userLocation);
+      setZones(nextZones);
+      setLastSyncedAt(new Date().toISOString());
+      setUnreadAlerts(nextZones.some((z) => z.isStale || z.status === 'unknown'));
+      setSelectedZoneId((prev) => {
+        if (prev && nextZones.some((z) => z.id === prev)) return prev;
+        return nextZones[0]?.id ?? '';
+      });
+    } catch (err) {
+      setZones([]);
+      setZonesError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load Nagpur parking locations from backend.'
+      );
+    } finally {
+      setZonesLoading(false);
+    }
+  }, [userLocation]);
+
+  const refreshZoneDetail = useCallback(
+    async (zoneId: string): Promise<ParkingZone | null> => {
+      if (!zoneId) return null;
+      try {
+        const updated = await loadNagpurZoneById(zoneId, userLocation);
+        setZones((prev) =>
+          prev.some((z) => z.id === updated.id)
+            ? prev.map((z) => (z.id === updated.id ? updated : z))
+            : [...prev, updated]
+        );
+        setSavedZonesRecords((prev) =>
+          prev.some((z) => z.id === updated.id)
+            ? prev.map((z) => (z.id === updated.id ? updated : z))
+            : prev
+        );
+        return updated;
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 404) {
+          setZones((prev) => prev.filter((z) => z.id !== zoneId));
+          setSavedZonesRecords((prev) => prev.filter((z) => z.id !== zoneId));
+        }
+        showToast(
+          err instanceof Error
+            ? err.message
+            : 'Unable to refresh parking location details.'
+        );
+        return null;
+      }
+    },
+    [showToast, userLocation]
+  );
+
+  const refreshSavedZones = useCallback(async () => {
+    if (!isProfileRegistered) {
+      setSavedZonesRecords([]);
+      setSavedError(null);
+      setSavedLoading(false);
+      return;
+    }
+
+    setSavedLoading(true);
+    setSavedError(null);
+    try {
+      const nextSaved = await loadSavedNagpurZones(userLocation);
+      setSavedZonesRecords(nextSaved);
+    } catch (err) {
+      setSavedZonesRecords([]);
+      setSavedError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to synchronize saved Nagpur parking locations.'
+      );
+    } finally {
+      setSavedLoading(false);
+    }
+  }, [isProfileRegistered, userLocation]);
+
+  useEffect(() => {
+    void refreshZones();
+  }, [refreshZones]);
+
+  useEffect(() => {
+    void refreshSavedZones();
+  }, [refreshSavedZones, backendUser?.user_id]);
+
+  const alerts = useMemo(() => deriveNagpurAlerts(zones), [zones]);
+
+  const savedZones = useMemo(() => {
+    const byId = new Map(zones.map((z) => [z.id, z]));
+    return savedZonesRecords.map((saved) => byId.get(saved.id) ?? saved);
+  }, [savedZonesRecords, zones]);
+
+  const savedZoneIds = useMemo(
+    () => new Set(savedZones.map((z) => z.id)),
+    [savedZones]
   );
 
   const toggleSaveZone = useCallback(
-    (zoneId: string) => {
-      const zone = catalogZones.find((z) => z.id === zoneId);
-      const label = zone?.title ?? 'bay';
-      setSavedZoneIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(zoneId)) {
-          next.delete(zoneId);
-          showToast(`Removed ${label} from Saved Locations.`);
+    async (zoneId: string) => {
+      if (!isAuthenticated) {
+        showToast('Sign in with your SthalSync account to save Nagpur parking locations.');
+        return;
+      }
+      if (!isProfileRegistered) {
+        showToast('Complete your SthalSync driver registration to save parking locations.');
+        return;
+      }
+
+      const zone = zones.find((z) => z.id === zoneId) ?? savedZonesRecords.find((z) => z.id === zoneId);
+      const label = zone?.title ?? 'location';
+      const currentlySaved = savedZoneIds.has(zoneId);
+
+      try {
+        if (currentlySaved) {
+          await removeNagpurZoneBookmark(zoneId);
+          setSavedZonesRecords((prev) => prev.filter((z) => z.id !== zoneId));
+          showToast(`Removed ${label} from your saved locations.`);
         } else {
-          next.add(zoneId);
-          showToast(`Saved ${label} to Saved Locations.`);
+          const savedRaw = await saveNagpurZoneBookmark(zoneId);
+          const mapped = mapBackendLocationToParkingZone(savedRaw, userLocation);
+          setSavedZonesRecords((prev) => [
+            mapped,
+            ...prev.filter((z) => z.id !== mapped.id),
+          ]);
+          showToast(`Saved ${mapped.title} to your account.`);
         }
-        return next;
-      });
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 404) {
+          setSavedZonesRecords((prev) => prev.filter((z) => z.id !== zoneId));
+        }
+        showToast(
+          err instanceof Error
+            ? err.message
+            : 'Unable to update saved parking locations.'
+        );
+      }
     },
-    [catalogZones, showToast]
+    [
+      isAuthenticated,
+      isProfileRegistered,
+      savedZoneIds,
+      savedZonesRecords,
+      showToast,
+      userLocation,
+      zones,
+    ]
   );
 
   const removeSavedZone = useCallback(
-    (zoneId: string) => {
-      const zone = catalogZones.find((z) => z.id === zoneId);
-      const label = zone?.title ?? 'bay';
-      setSavedZoneIds((prev) => {
-        if (!prev.has(zoneId)) return prev;
-        const next = new Set(prev);
-        next.delete(zoneId);
-        showToast(`Removed ${label} from Saved Locations.`);
-        return next;
-      });
-    },
-    [catalogZones, showToast]
-  );
+    async (zoneId: string) => {
+      if (!isProfileRegistered) {
+        showToast('Sign in with a registered profile to manage saved locations.');
+        return;
+      }
 
-  const restoreDemoBookmarks = useCallback(() => {
-    setSavedZoneIds(new Set(DEFAULT_SAVED_ZONE_IDS));
-    setSelectedZoneId('church-st');
-    showToast('Restored 5 demo Saved Locations.');
-  }, [showToast]);
+      const zone = savedZonesRecords.find((z) => z.id === zoneId) ?? zones.find((z) => z.id === zoneId);
+      const label = zone?.title ?? 'location';
+      try {
+        await removeNagpurZoneBookmark(zoneId);
+        setSavedZonesRecords((prev) => prev.filter((z) => z.id !== zoneId));
+        showToast(`Removed ${label} from your saved locations.`);
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 404) {
+          setSavedZonesRecords((prev) => prev.filter((z) => z.id !== zoneId));
+        }
+        showToast(
+          err instanceof Error
+            ? err.message
+            : 'Unable to remove saved parking location.'
+        );
+      }
+    },
+    [isProfileRegistered, savedZonesRecords, showToast, zones]
+  );
 
   const cycleVehicleMode = useCallback(() => {
     setVehicleMode((prev) =>
@@ -179,8 +296,15 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ParkingContextValue>(
     () => ({
-      exploreZones,
-      catalogZones,
+      exploreZones: zones,
+      catalogZones: zones,
+      zonesLoading,
+      zonesError,
+      lastSyncedAt,
+      refreshZones,
+      refreshZoneDetail,
+      userLocation,
+      setUserLocation,
       alerts,
       vehicleMode,
       setVehicleMode,
@@ -189,9 +313,11 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
       setSelectedZoneId,
       savedZoneIds,
       savedZones,
+      savedLoading,
+      savedError,
+      refreshSavedZones,
       toggleSaveZone,
       removeSavedZone,
-      restoreDemoBookmarks,
       unreadAlerts,
       markAlertsRead,
       toastMessage,
@@ -199,17 +325,24 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
       dismissToast,
     }),
     [
-      exploreZones,
-      catalogZones,
+      zones,
+      zonesLoading,
+      zonesError,
+      lastSyncedAt,
+      refreshZones,
+      refreshZoneDetail,
+      userLocation,
       alerts,
       vehicleMode,
       cycleVehicleMode,
       selectedZoneId,
       savedZoneIds,
       savedZones,
+      savedLoading,
+      savedError,
+      refreshSavedZones,
       toggleSaveZone,
       removeSavedZone,
-      restoreDemoBookmarks,
       unreadAlerts,
       markAlertsRead,
       toastMessage,

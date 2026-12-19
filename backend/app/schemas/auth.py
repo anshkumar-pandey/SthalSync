@@ -17,6 +17,7 @@ class AuthenticatedPrincipal(BaseModel):
     email: Optional[EmailStr] = None
     email_verified: bool = False
     full_name: str
+    phone_number: Optional[str] = None
     role: UserRole
     employee_verification_status: EmployeeVerificationStatus
     is_active: bool = True

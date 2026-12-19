@@ -31,6 +31,7 @@ class PermitRecordOut(BaseModel):
     id: UUID
     user_id: UUID
     category_id: UUID
+    category_name: Optional[str] = None
     vehicle_registration: str
     vehicle_type: VehicleType
     nagpur_zone_label: str
@@ -38,3 +39,16 @@ class PermitRecordOut(BaseModel):
     valid_from: Optional[datetime] = None
     valid_until: Optional[datetime] = None
     created_at: datetime
+
+
+class PermitApplicationOut(BaseModel):
+    id: UUID
+    user_id: UUID
+    category_id: UUID
+    category_name: Optional[str] = None
+    vehicle_registration: str
+    supporting_notes: Optional[str] = None
+    status: PermitStatus
+    review_notes: Optional[str] = None
+    submitted_at: datetime
+    updated_at: datetime

@@ -1,4 +1,68 @@
-export type ZoneStatus = 'available' | 'occupied' | 'unknown' | 'restricted';
+export type BackendParkingStatus =
+  | 'AVAILABLE'
+  | 'OCCUPIED'
+  | 'UNKNOWN'
+  | 'NOT_ALLOWED'
+  | 'TEMPORARILY_CLAIMED';
+
+export type LegalVerificationStatus =
+  | 'UNVERIFIED'
+  | 'VERIFIED_LEGAL'
+  | 'RESTRICTED_NO_PARKING'
+  | 'TEMPORARILY_CLAIMED';
+
+export type BackendParkingCategory =
+  | 'ON_STREET_CURB'
+  | 'OFF_STREET_LOT'
+  | 'MULTI_LEVEL'
+  | 'METRO_PARK_AND_RIDE'
+  | 'EV_HUB';
+
+export type BackendVehicleType = 'TWO_WHEELER' | 'FOUR_WHEELER' | 'EV';
+
+export interface BackendParkingSpaceOut {
+  id: string;
+  space_code: string;
+  vehicle_type: BackendVehicleType;
+  total_slots: number;
+  available_slots: number | null;
+  effective_status: BackendParkingStatus;
+  confidence_score: number | null;
+  last_observed_at: string | null;
+  observation_expires_at: string | null;
+}
+
+export interface BackendParkingLocationOut {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  state: string;
+  ward_or_locality: string;
+  address: string;
+  postal_code: string;
+  category: BackendParkingCategory;
+  latitude: number;
+  longitude: number;
+  legal_verification_status: LegalVerificationStatus;
+  authority_name: string | null;
+  is_covered: boolean;
+  operating_hours: string | null;
+  restrictions_summary: string | null;
+  effective_status: BackendParkingStatus;
+  confidence_score: number | null;
+  is_stale: boolean;
+  last_observed_at: string | null;
+  observation_expires_at: string | null;
+  spaces: BackendParkingSpaceOut[];
+}
+
+export type ZoneStatus =
+  | 'available'
+  | 'occupied'
+  | 'unknown'
+  | 'restricted'
+  | 'temporarily_claimed';
 
 export type VehicleMode = 'car' | 'bike' | 'ev';
 
@@ -43,28 +107,37 @@ export type LatLngTuple = [number, number];
 
 export interface ParkingZone {
   id: string;
+  slug: string;
   title: string;
   locality: string;
   address: string;
   mobileAddress: string;
+  category: BackendParkingCategory;
   badgeLabel: string;
   legalAuthority: string;
   shortAuthority: string;
+  legalVerificationStatus: LegalVerificationStatus;
+  backendStatus: BackendParkingStatus;
   status: ZoneStatus;
+  isStale: boolean;
   legallyVerified: boolean;
   covered: boolean;
   availableBays: number | null;
-  totalBays: number;
+  totalBays: number | null;
   baysDisplay: string;
   distanceMeters: number;
   walkMinutes: number;
   distanceSummary: string;
-  confidencePercent: number;
+  confidencePercent: number | null;
   verifiedAgo: string;
+  lastObservedAt: string | null;
+  observationExpiresAt: string | null;
   rateLabel: string;
   scheduleLabel: string;
   note: string;
+  restrictionsSummary: string | null;
   supportedVehicles: VehicleMode[];
+  spaces: BackendParkingSpaceOut[];
   coordinates: LatLngTuple;
   routeFromUser: LatLngTuple[];
   routeSteps: string[];

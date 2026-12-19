@@ -1,4 +1,5 @@
 import type {
+  LatLngTuple,
   ParkingZone,
   VehicleMode,
   ZoneFilterId,
@@ -25,8 +26,10 @@ export function filterParkingZones(
       return false;
     }
 
-    if (options.filter === 'open' && zone.status !== 'available') {
-      return false;
+    if (options.filter === 'open') {
+      if (zone.backendStatus !== 'AVAILABLE' || !zone.legallyVerified) {
+        return false;
+      }
     }
     if (options.filter === 'legal' && !zone.legallyVerified) {
       return false;
@@ -42,21 +45,43 @@ export function filterParkingZones(
       return true;
     }
 
-    const haystack = `${zone.title} ${zone.legalAuthority} ${zone.note}`.toLowerCase();
+    const haystack =
+      `${zone.title} ${zone.locality} ${zone.address} ${zone.legalAuthority} ${zone.note}`.toLowerCase();
     return haystack.includes(query);
   });
 }
 
 export function countOpenBays(zones: ParkingZone[]): number {
   return zones.reduce((total, zone) => {
-    if (zone.status === 'available' && typeof zone.availableBays === 'number') {
+    if (
+      zone.backendStatus === 'AVAILABLE' &&
+      zone.legallyVerified &&
+      typeof zone.availableBays === 'number'
+    ) {
       return total + zone.availableBays;
     }
     return total;
   }, 0);
 }
 
-export function buildGoogleMapsDirectionsUrl(zone: ParkingZone): string {
-  const [lat, lng] = zone.coordinates;
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}&travelmode=driving`;
+export function buildGoogleMapsDirectionsUrl(
+  zone: ParkingZone,
+  origin?: LatLngTuple | null
+): string {
+  const [destLat, destLng] = zone.coordinates;
+  const originParam = origin
+    ? `&origin=${origin[0].toFixed(6)},${origin[1].toFixed(6)}`
+    : '';
+  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destLat.toFixed(6)},${destLng.toFixed(6)}&travelmode=driving`;
+}
+
+export function buildOpenStreetMapDirectionsUrl(
+  zone: ParkingZone,
+  origin?: LatLngTuple | null
+): string {
+  const [destLat, destLng] = zone.coordinates;
+  if (origin) {
+    return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin[0].toFixed(6)}%2C${origin[1].toFixed(6)}%3B${destLat.toFixed(6)}%2C${destLng.toFixed(6)}`;
+  }
+  return `https://www.openstreetmap.org/?mlat=${destLat.toFixed(6)}&mlon=${destLng.toFixed(6)}#map=17/${destLat.toFixed(6)}/${destLng.toFixed(6)}`;
 }

@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type L from 'leaflet';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { DriverAccountModal } from '@/components/DriverAccountModal';
 import { LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
-import { BengaluruMap } from '@/components/map/BengaluruMap';
+import { NagpurMap } from '@/components/map/NagpurMap';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import {
   NotificationsPopover,
@@ -16,12 +17,15 @@ import { SavedEmptyState } from '@/components/saved/SavedEmptyState';
 import { SavedLocationCard } from '@/components/saved/SavedLocationCard';
 import { SavedMapLegend } from '@/components/saved/SavedMapLegend';
 import { SavedMobileMapInspector } from '@/components/saved/SavedMobileMapInspector';
+import { useAuth } from '@/context/AuthContext';
 import { useParking } from '@/context/ParkingContext';
 import { useTheme } from '@/context/ThemeContext';
 import {
+  DEFAULT_DESKTOP_ZOOM,
+  DEFAULT_MOBILE_ZOOM,
   DESKTOP_MAP_CENTER,
   MOBILE_MAP_CENTER,
-} from '@/data/bengaluruCartography';
+} from '@/data/nagpurCartography';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type {
   ParkingZone,
@@ -44,6 +48,7 @@ export function SavedPage() {
   const isMobile = !isDesktop;
   const mapRef = useRef<L.Map | null>(null);
   const { isDark, toggleTheme } = useTheme();
+  const { isAuthenticated, isProfileRegistered } = useAuth();
 
   const {
     catalogZones,
@@ -54,8 +59,10 @@ export function SavedPage() {
     selectedZoneId,
     setSelectedZoneId,
     savedZones,
+    savedLoading,
+    savedError,
+    refreshSavedZones,
     removeSavedZone,
-    restoreDemoBookmarks,
     unreadAlerts,
     markAlertsRead,
     toastMessage,
@@ -72,6 +79,7 @@ export function SavedPage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [permitsOpen, setPermitsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const vehicleSavedZones = useMemo(
     () =>
@@ -118,10 +126,10 @@ export function SavedPage() {
   const handleRecenter = useCallback(() => {
     mapRef.current?.flyTo(
       isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER,
-      isMobile ? 15.25 : 16,
+      isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM,
       { duration: 0.25 }
     );
-    showToast('Centered map on Bengaluru Central (12.9716° N).');
+    showToast('Centered map on Nagpur (21.1458° N, 79.0882° E).');
   }, [isMobile, showToast]);
 
   const handleSelectZone = useCallback(
@@ -151,12 +159,6 @@ export function SavedPage() {
     setStatusFilter('all');
     setSearchQuery('');
   }, []);
-
-  const handleRestoreDemo = useCallback(() => {
-    setStatusFilter('all');
-    setSearchQuery('');
-    restoreDemoBookmarks();
-  }, [restoreDemoBookmarks]);
 
   const handleFocusOnMap = useCallback(
     (zoneId: string) => {
@@ -225,6 +227,7 @@ export function SavedPage() {
             activeSection={permitsOpen ? 'permits' : 'saved'}
             onSelectSection={() => {}}
             onOpenPermits={() => setPermitsOpen(true)}
+            onOpenAccount={() => setAccountOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
@@ -248,10 +251,10 @@ export function SavedPage() {
                     className="text-primary"
                   />
                   <span className="font-label text-label-lg text-on-surface">
-                    Bengaluru Central
+                    Nagpur, MH
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                    12.9716° N
+                    21.1458° N
                   </span>
                 </div>
               </div>
@@ -365,8 +368,8 @@ export function SavedPage() {
                         <h1 className="font-headline text-headline-lg text-on-surface">
                           Saved Locations
                         </h1>
-                        <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-on-surface-variant">
-                          DEMO TELEMETRY
+                        <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+                          NAGPUR · SYNCED
                         </span>
                       </div>
                       <p className="font-body text-body-sm text-on-surface-variant">
@@ -478,12 +481,16 @@ export function SavedPage() {
                   </div>
                 </div>
 
-                {filteredZones.length === 0 ? (
+                {savedLoading || savedError || !isAuthenticated || !isProfileRegistered || filteredZones.length === 0 ? (
                   <SavedEmptyState
                     hasAnySaved={vehicleSavedZones.length > 0}
+                    isAuthenticated={isAuthenticated}
+                    isProfileRegistered={isProfileRegistered}
+                    loading={savedLoading}
+                    error={savedError}
                     variant="desktop"
-                    onRestoreDemo={handleRestoreDemo}
                     onClearFilters={handleClearFilters}
+                    onRetry={() => void refreshSavedZones()}
                   />
                 ) : (
                   <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm">
@@ -507,13 +514,10 @@ export function SavedPage() {
                   className="flex-1 flex flex-col min-w-0 min-h-0 bg-surface-container-low dark:bg-surface-container-lowest"
                 >
                   <div className="relative flex-1 min-h-[300px] overflow-hidden border-b border-outline-variant">
-                    <BengaluruMap
+                    <NagpurMap
                       zones={filteredZones}
                       selectedZone={selectedZone}
                       onSelectZone={handleSelectZone}
-                      showRestrictedZone={false}
-                      showClusterBadge={false}
-                      onClusterClick={() => {}}
                       isMobile={false}
                       onMapReady={handleMapReady}
                       variantMode="saved"
@@ -525,7 +529,7 @@ export function SavedPage() {
                       <button
                         type="button"
                         onClick={handleRecenter}
-                        aria-label="Recenter map on Bengaluru Central"
+                        aria-label="Recenter map on Nagpur"
                         className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
                       >
                         <MaterialIcon name="my_location" size={20} />
@@ -556,7 +560,7 @@ export function SavedPage() {
                     SthalSync
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant block truncate mt-0.5">
-                    BENGALURU CENTRAL
+                    NAGPUR · MAHARASHTRA
                   </span>
                 </div>
               </div>
@@ -598,6 +602,14 @@ export function SavedPage() {
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-available" />
                   ) : null}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen(true)}
+                  aria-label="Driver account and reports"
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary flex items-center justify-center"
+                >
+                  <MaterialIcon name="person" size={18} />
+                </button>
               </div>
             </div>
 
@@ -607,8 +619,8 @@ export function SavedPage() {
                   <h1 className="font-headline text-headline-lg text-on-surface leading-tight truncate">
                     Saved Locations
                   </h1>
-                  <span className="font-mono text-mono-sm px-1 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-on-surface-variant shrink-0">
-                    DEMO
+                  <span className="font-mono text-mono-sm px-1 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary shrink-0">
+                    SYNCED
                   </span>
                 </div>
 
@@ -728,12 +740,16 @@ export function SavedPage() {
                 aria-label="Saved parking list"
                 className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm"
               >
-                {filteredZones.length === 0 ? (
+                {savedLoading || savedError || !isAuthenticated || !isProfileRegistered || filteredZones.length === 0 ? (
                   <SavedEmptyState
                     hasAnySaved={vehicleSavedZones.length > 0}
+                    isAuthenticated={isAuthenticated}
+                    isProfileRegistered={isProfileRegistered}
+                    loading={savedLoading}
+                    error={savedError}
                     variant="mobile"
-                    onRestoreDemo={handleRestoreDemo}
                     onClearFilters={handleClearFilters}
+                    onRetry={() => void refreshSavedZones()}
                   />
                 ) : (
                   <div className="flex flex-col gap-gutter-sm">
@@ -758,13 +774,10 @@ export function SavedPage() {
                 className="flex-1 flex flex-col min-h-0 relative bg-surface-container-low dark:bg-surface-container-lowest"
               >
                 <div className="flex-1 relative overflow-hidden">
-                  <BengaluruMap
+                  <NagpurMap
                     zones={filteredZones}
                     selectedZone={selectedZone}
                     onSelectZone={handleSelectZone}
-                    showRestrictedZone={false}
-                    showClusterBadge={false}
-                    onClusterClick={() => {}}
                     isMobile
                     onMapReady={handleMapReady}
                     variantMode="saved"
@@ -815,6 +828,11 @@ export function SavedPage() {
         open={permitsOpen}
         onClose={() => setPermitsOpen(false)}
         zones={catalogZones}
+      />
+
+      <DriverAccountModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
       />
 
       <ToastBanner message={toastMessage} onDismiss={dismissToast} />

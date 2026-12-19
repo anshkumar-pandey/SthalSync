@@ -65,6 +65,7 @@ def get_current_principal(
         email=user.email or token.email,
         email_verified=token.email_verified,
         full_name=user.full_name,
+        phone_number=user.phone_number,
         role=user.role,
         employee_verification_status=user.employee_verification_status,
         is_active=user.is_active,

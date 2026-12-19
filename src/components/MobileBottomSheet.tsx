@@ -4,45 +4,112 @@ import type { NavSectionId, ParkingZone } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
 interface MobileBottomSheetProps {
-  selectedZone: ParkingZone;
+  selectedZone: ParkingZone | null;
   zones: ParkingZone[];
+  totalCatalogCount: number;
+  loading: boolean;
+  error: string | null;
   activeSection: NavSectionId;
   onSelectZone: (zoneId: string) => void;
   onNavigate: (zone: ParkingZone) => void;
   onReport: (zone: ParkingZone) => void;
+  onRefresh: () => void;
 }
 
 function badgeStyleFor(zone: ParkingZone) {
-  if (zone.status === 'available') {
+  if (zone.backendStatus === 'AVAILABLE') {
     return {
       pill: 'bg-available-container text-on-available-container',
       count: 'text-available',
-      tag: `${zone.availableBays} OPEN`,
+      tag: zone.availableBays !== null ? `${zone.availableBays} OPEN` : 'AVAILABLE',
     };
   }
-  if (zone.status === 'unknown') {
+  if (zone.backendStatus === 'OCCUPIED') {
     return {
-      pill: 'bg-unknown-container text-on-unknown-container',
-      count: 'text-unknown',
-      tag: 'UNKNOWN',
+      pill: 'bg-occupied-container text-on-occupied-container',
+      count: 'text-occupied',
+      tag: 'OCCUPIED',
+    };
+  }
+  if (
+    zone.backendStatus === 'NOT_ALLOWED' ||
+    zone.backendStatus === 'TEMPORARILY_CLAIMED'
+  ) {
+    return {
+      pill: 'bg-restricted-container text-on-restricted-container',
+      count: 'text-restricted',
+      tag:
+        zone.backendStatus === 'NOT_ALLOWED' ? 'NOT ALLOWED' : 'TEMP CLAIMED',
     };
   }
   return {
-    pill: 'bg-occupied-container text-on-occupied-container',
-    count: 'text-occupied',
-    tag: 'FULL',
+    pill: 'bg-unknown-container text-on-unknown-container',
+    count: 'text-unknown',
+    tag: 'UNKNOWN',
   };
 }
 
 export function MobileBottomSheet({
   selectedZone,
   zones,
+  totalCatalogCount,
+  loading,
+  error,
   activeSection,
   onSelectZone,
   onNavigate,
   onReport,
+  onRefresh,
 }: MobileBottomSheetProps) {
   const [expanded, setExpanded] = useState(false);
+
+  if (loading && totalCatalogCount === 0) {
+    return (
+      <section
+        aria-label="Loading Nagpur parking zones"
+        className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant z-30 px-gutter-lg py-gutter-md flex items-center gap-2"
+      >
+        <MaterialIcon name="progress_activity" size={18} className="spin-icon text-primary" />
+        <span className="font-body text-body-sm text-on-surface-variant">
+          Loading Nagpur parking locations...
+        </span>
+      </section>
+    );
+  }
+
+  if (error || !selectedZone) {
+    return (
+      <section
+        aria-label="Nagpur parking zone status"
+        className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant z-30 px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm"
+      >
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <span className="font-title text-title-md text-on-surface">
+            {error
+              ? 'Parking backend unavailable'
+              : totalCatalogCount === 0
+                ? 'No verified Nagpur parking locations'
+                : 'No matching zones'}
+          </span>
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-outline-variant bg-surface-container-low text-on-surface font-mono text-mono-sm"
+          >
+            <MaterialIcon name="refresh" size={14} />
+            <span>Retry</span>
+          </button>
+        </div>
+        <p className="font-body text-body-sm text-on-surface-variant">
+          {error
+            ? error
+            : totalCatalogCount === 0
+              ? 'No verified Nagpur locations are published in the database yet.'
+              : 'Adjust your vehicle mode or filters to view matching Nagpur locations.'}
+        </p>
+      </section>
+    );
+  }
 
   const selectedStyle = badgeStyleFor(selectedZone);
   const quickSwitchZone =
@@ -82,7 +149,12 @@ export function MobileBottomSheet({
               >
                 {selectedZone.badgeLabel}
               </span>
-              <span className="font-mono text-mono-sm text-primary">
+              <span
+                className={cn(
+                  'font-mono text-mono-sm',
+                  selectedZone.legallyVerified ? 'text-primary' : 'text-unknown'
+                )}
+              >
                 {selectedZone.legalAuthority}
               </span>
             </div>
@@ -100,15 +172,17 @@ export function MobileBottomSheet({
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-on-surface-variant py-gutter-xs">
-          <span className="font-mono text-mono-sm tabular-nums">
-            {selectedZone.distanceMeters} m · {selectedZone.walkMinutes} min
+        <div className="flex items-center justify-between text-on-surface-variant py-gutter-xs gap-2">
+          <span className="font-mono text-mono-sm tabular-nums truncate">
+            {selectedZone.distanceSummary}
           </span>
-          <span className="font-mono text-mono-sm tabular-nums">
-            {selectedZone.confidencePercent}% CONFIDENCE
+          <span className="font-mono text-mono-sm tabular-nums shrink-0">
+            {selectedZone.confidencePercent !== null
+              ? `${selectedZone.confidencePercent}% CONF`
+              : 'CONF N/A'}
           </span>
-          <span className="font-mono text-mono-sm tabular-nums">
-            VERIFIED {selectedZone.verifiedAgo.toUpperCase()}
+          <span className="font-mono text-mono-sm tabular-nums truncate">
+            {selectedZone.verifiedAgo.toUpperCase()}
           </span>
         </div>
 
@@ -127,7 +201,7 @@ export function MobileBottomSheet({
             className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
-            <span>Navigate to Bay</span>
+            <span>Navigate</span>
           </button>
           <button
             type="button"
@@ -160,7 +234,7 @@ export function MobileBottomSheet({
                     {zone.title}
                   </span>
                   <span className="font-body text-body-sm text-on-surface-variant block truncate">
-                    {zone.shortAuthority} · {zone.distanceMeters} m
+                    {zone.locality} · {zone.routeDistanceFromUser}
                   </span>
                 </div>
                 <span
@@ -178,15 +252,15 @@ export function MobileBottomSheet({
       ) : (
         <button
           type="button"
-          onClick={() => onSelectZone(quickSwitchZone.id)}
-          className="w-full text-left px-gutter-lg py-gutter-sm bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change"
+          onClick={() => setExpanded(true)}
+          className="w-full px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm bg-surface-container-low dark:bg-surface-container hover:bg-surface-container transition-colors duration-state-change"
         >
-          <div className="min-w-0">
-            <span className="font-title text-title-md text-on-surface block truncate">
-              {quickSwitchZone.title}
-            </span>
-            <span className="font-body text-body-sm text-on-surface-variant block truncate">
-              {quickSwitchZone.shortAuthority} · {quickSwitchZone.distanceMeters} m
+          <div className="flex items-center gap-gutter-sm min-w-0">
+            <MaterialIcon name="expand_less" size={18} className="text-on-surface-variant" />
+            <span className="font-title text-title-md text-on-surface truncate">
+              {quickSwitchZone.id === selectedZone.id
+                ? `${zones.length} Nagpur ${zones.length === 1 ? 'zone' : 'zones'}`
+                : quickSwitchZone.title}
             </span>
           </div>
           <span

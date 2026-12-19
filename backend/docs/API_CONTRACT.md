@@ -32,18 +32,22 @@
 
 - `GET /api/v1/parking/zones` — Query params: `locality`, `category`, `status`, `covered`. Returns Nagpur zones with computed `effective_status` and `is_stale`.
 - `GET /api/v1/parking/zones/{location_id}` — Detailed zone view including per-vehicle `spaces[]`, legal verification status, and observation expiry.
+- `GET /api/v1/parking/saved` — Authenticated. Lists persistent Nagpur parking locations bookmarked by `principal.user_id`.
+- `POST /api/v1/parking/saved/{location_id}` — Authenticated, rate-limited. Saves a Nagpur parking location bookmark idempotently; returns `201` with `ParkingLocationOut`.
+- `DELETE /api/v1/parking/saved/{location_id}` — Authenticated, rate-limited. Removes a saved Nagpur parking location bookmark (`404` if not saved).
 - `POST /api/v1/parking/zones/{location_id}/observations` — RBAC: `GOV_EMPLOYEE (VERIFIED)` allowed `GOV_WARDEN` only; `ADMIN` allowed `ADMIN_MANUAL` and `AUTHORIZED_SENSOR`. Validates space ownership (`space_id`), capacity bounds (`0 <= available_slots_count <= total_slots`), and protects `NOT_ALLOWED`/`TEMPORARILY_CLAIMED`/`RESTRICTED_NO_PARKING`. Space-level observations update only the target space without overwriting parent location status.
 
 ## 4. Driver Reports
 > Citizen reports NEVER automatically mark parking `AVAILABLE` or mutate live availability (`auto_modified_availability = false`).
 
 - `POST /api/v1/reports` — Authenticated, rate-limited. Validates Nagpur GPS bounds; `reporter_latitude` and `reporter_longitude` must either both be provided or both omitted. Queues report as `PENDING`.
-- `GET /api/v1/reports/me` — Authenticated. Lists reports created by the signed-in user only.
+- `GET /api/v1/reports/me` — Authenticated. Lists reports created by the signed-in user including `location_name`, `ward_or_locality`, and latest `AdminReview` (`latest_review_notes`, `reviewed_at`).
 
 ## 5. Permits
 - `GET /api/v1/permits/categories` — Lists active Nagpur permit categories.
-- `GET /api/v1/permits/me` — Authenticated. Returns permits belonging to `principal.user_id`.
-- `POST /api/v1/permits/applications` — Authenticated, rate-limited. Queues a permit application in `PENDING` state.
+- `GET /api/v1/permits/me` — Authenticated. Returns issued permits belonging to `principal.user_id` with `category_name`.
+- `GET /api/v1/permits/applications/me` — Authenticated. Returns permit applications submitted by `principal.user_id` with `status`, `category_name`, and `review_notes`.
+- `POST /api/v1/permits/applications` — Authenticated, rate-limited. Queues a permit application in `PENDING` state and returns `PermitApplicationOut`.
 
 ## 6. Administrative Review, Verification & Analytics
 - `POST /api/v1/admin/zones` — RBAC: `GOV_EMPLOYEE (VERIFIED)` or `ADMIN`. Enforces `city == "Nagpur"`, Nagpur lat/lng bounds, and `440xxx` postal code. New zones initialize as `UNVERIFIED` / `UNKNOWN`. Writes `AuditLog`.

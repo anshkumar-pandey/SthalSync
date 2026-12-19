@@ -51,10 +51,10 @@ export function TopTelemetryHeader({
         <div className="hidden xl:flex items-center gap-gutter-xs">
           <MaterialIcon name="near_me" size={16} className="text-primary" />
           <span className="font-label text-label-lg text-on-surface">
-            Bengaluru Central
+            Nagpur, MH
           </span>
           <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-            12.9716° N
+            21.1458° N
           </span>
         </div>
       </div>

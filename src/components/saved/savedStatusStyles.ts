@@ -15,6 +15,13 @@ export function getSavedStatusStyles(status: ZoneStatus) {
       dot: 'bg-occupied',
     };
   }
+  if (status === 'restricted' || status === 'temporarily_claimed') {
+    return {
+      badge: 'bg-restricted-container text-on-restricted-container',
+      pin: 'bg-restricted text-on-restricted-container',
+      dot: 'bg-restricted',
+    };
+  }
   return {
     badge: 'bg-unknown-container text-on-unknown-container',
     pin: 'bg-unknown text-on-unknown',

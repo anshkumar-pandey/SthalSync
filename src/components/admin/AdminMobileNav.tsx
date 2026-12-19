@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { useAuth } from '@/context/AuthContext';
 import type { AdminSectionId } from '@/types/admin';
 import { cn } from '@/utils/cn';
 
@@ -12,6 +13,7 @@ const ITEMS: Array<{
   label: string;
   to: string;
   icon: string;
+  adminOnly?: boolean;
 }> = [
   { id: 'overview', label: 'Overview', to: '/admin/overview', icon: 'dashboard' },
   {
@@ -22,15 +24,29 @@ const ITEMS: Array<{
   },
   { id: 'reports', label: 'Reports', to: '/admin/reports', icon: 'flag' },
   { id: 'analytics', label: 'Analytics', to: '/admin/analytics', icon: 'analytics' },
+  {
+    id: 'governance',
+    label: 'Governance',
+    to: '/admin/governance',
+    icon: 'admin_panel_settings',
+    adminOnly: true,
+  },
 ];
 
 export function AdminMobileNav({ activeSection }: AdminMobileNavProps) {
+  const { backendUser } = useAuth();
+  const isAdmin = backendUser?.role === 'ADMIN';
+  const visibleItems = ITEMS.filter((item) => !item.adminOnly || isAdmin);
+
   return (
     <nav
       aria-label="Mobile admin navigation"
-      className="sticky bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0"
+      className={cn(
+        'sticky bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-2 py-1.5 grid gap-1 shrink-0',
+        visibleItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+      )}
     >
-      {ITEMS.map((item) => {
+      {visibleItems.map((item) => {
         const active = activeSection === item.id;
         return (
           <Link

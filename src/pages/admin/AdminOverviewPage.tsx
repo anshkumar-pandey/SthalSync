@@ -5,67 +5,144 @@ import { AdminKpiCard } from '@/components/admin/AdminKpiCard';
 import { AdminOperationsMap } from '@/components/admin/AdminOperationsMap';
 import { AdminZoneInspector } from '@/components/admin/AdminZoneInspector';
 import { useAdmin } from '@/context/AdminContext';
-import { ADMIN_REGIONS } from '@/data/adminDemoData';
+import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { cn } from '@/utils/cn';
 
+function formatShortTime(iso: string | null, fallback = 'Live'): string {
+  if (!iso) return fallback;
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return fallback;
+  return new Date(parsed).toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export function AdminOverviewPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const navigate = useNavigate();
+  const { backendUser } = useAuth();
+  const isAdmin = backendUser?.role === 'ADMIN';
+
   const {
     zones,
     reports,
-    updates,
+    verifications,
+    auditLogs,
+    analyticsSummary,
+    loading,
+    lastSyncedAt,
     selectedZoneId,
     setSelectedZoneId,
     setSelectedReportId,
-    regionId,
+    wardFilter,
   } = useAdmin();
 
   const [mapSelectionId, setMapSelectionId] = useState<string>(selectedZoneId);
 
-  const selectedRegionLabel =
-    ADMIN_REGIONS.find((r) => r.id === regionId)?.label ??
-    'Bengaluru Central (Demo)';
+  const filteredZones = useMemo(() => {
+    if (wardFilter === 'ALL') return zones;
+    return zones.filter((z) => z.localityShort === wardFilter);
+  }, [zones, wardFilter]);
 
-  const totalZonesCount = 143 + zones.length;
-  const availableSpaceCount = useMemo(() => {
-    const baseOtherZones = 1202;
-    const sumCurrentVerified = zones.reduce(
+  const filteredZoneIds = useMemo(
+    () => new Set(filteredZones.map((z) => z.id)),
+    [filteredZones]
+  );
+
+  const filteredReports = useMemo(() => {
+    if (wardFilter === 'ALL') return reports;
+    return reports.filter((r) => filteredZoneIds.has(r.zoneId));
+  }, [reports, wardFilter, filteredZoneIds]);
+
+  const metrics = useMemo(() => {
+    const totalZones = filteredZones.length;
+    const totalSpaces = filteredZones.reduce((sum, z) => sum + z.totalCapacity, 0);
+    const availableSpaces = filteredZones.reduce(
       (sum, z) =>
         !z.isStale && z.status === 'AVAILABLE' && z.availableSpaces !== null
           ? sum + z.availableSpaces
           : sum,
       0
     );
-    return baseOtherZones + sumCurrentVerified;
-  }, [zones]);
+    const verifiedLegal = filteredZones.filter(
+      (z) => z.verificationStatus === 'VERIFIED_LEGAL'
+    ).length;
+    const openReports = filteredReports.filter(
+      (r) => r.status === 'PENDING' || r.status === 'UNDER_REVIEW'
+    ).length;
+    const pendingEmployees = verifications.filter(
+      (v) => v.status === 'PENDING_APPROVAL'
+    ).length;
 
-  const activeReportsCount = reports.length + 8;
-  const pendingReviewCount = reports.filter(
-    (r) => r.status === 'PENDING' || r.status === 'UNDER REVIEW'
-  ).length + 6;
+    const statusCounts = {
+      AVAILABLE: filteredZones.filter((z) => z.status === 'AVAILABLE').length,
+      OCCUPIED: filteredZones.filter((z) => z.status === 'OCCUPIED').length,
+      UNKNOWN: filteredZones.filter((z) => z.status === 'UNKNOWN').length,
+      NOT_ALLOWED: filteredZones.filter((z) => z.status === 'NOT_ALLOWED').length,
+      TEMPORARILY_CLAIMED: filteredZones.filter(
+        (z) => z.status === 'TEMPORARILY_CLAIMED'
+      ).length,
+    };
+
+    const freshZones = analyticsSummary?.freshness.fresh_zones ?? filteredZones.filter((z) => !z.isStale && z.status !== 'UNKNOWN').length;
+    const freshnessDenom = analyticsSummary?.freshness.total_zones ?? totalZones;
+    const freshPct =
+      freshnessDenom > 0 ? `${Math.round((freshZones / freshnessDenom) * 100)}%` : '0%';
+
+    return {
+      totalZones,
+      totalSpaces,
+      availableSpaces,
+      verifiedLegal,
+      openReports,
+      pendingEmployees,
+      statusCounts,
+      freshZones,
+      freshnessDenom,
+      freshPct,
+    };
+  }, [filteredZones, filteredReports, verifications, analyticsSummary]);
+
+  const activeTargetId = useMemo(() => {
+    if (
+      filteredZones.some((z) => z.id === mapSelectionId) ||
+      filteredReports.some((r) => r.id === mapSelectionId)
+    ) {
+      return mapSelectionId;
+    }
+    return filteredZones[0]?.id ?? '';
+  }, [filteredZones, filteredReports, mapSelectionId]);
 
   const selectedIssue = useMemo(
-    () => reports.find((r) => r.id === mapSelectionId) ?? null,
-    [reports, mapSelectionId]
+    () => filteredReports.find((r) => r.id === activeTargetId) ?? null,
+    [filteredReports, activeTargetId]
   );
 
   const selectedZone = useMemo(() => {
     if (selectedIssue) {
-      return zones.find((z) => z.id === selectedIssue.zoneId) ?? zones[0];
+      return (
+        filteredZones.find((z) => z.id === selectedIssue.zoneId) ??
+        filteredZones[0] ??
+        null
+      );
     }
-    return zones.find((z) => z.id === mapSelectionId) ?? zones[0];
-  }, [zones, mapSelectionId, selectedIssue]);
+    return (
+      filteredZones.find((z) => z.id === activeTargetId) ??
+      filteredZones[0] ??
+      null
+    );
+  }, [filteredZones, activeTargetId, selectedIssue]);
 
   const handleSelectMapTarget = (targetId: string) => {
     setMapSelectionId(targetId);
-    const matchedZone = zones.find((z) => z.id === targetId);
+    const matchedZone = filteredZones.find((z) => z.id === targetId);
     if (matchedZone) {
       setSelectedZoneId(matchedZone.id);
     } else {
-      const matchedRpt = reports.find((r) => r.id === targetId);
+      const matchedRpt = filteredReports.find((r) => r.id === targetId);
       if (matchedRpt) {
         setSelectedReportId(matchedRpt.id);
         setSelectedZoneId(matchedRpt.zoneId);
@@ -73,53 +150,79 @@ export function AdminOverviewPage() {
     }
   };
 
+  const regionTitle =
+    wardFilter === 'ALL' ? 'All Nagpur Wards' : `${wardFilter}, Nagpur`;
+
   return (
     <AdminLayout
       activeSection="overview"
-      title="Urban Mobility Overview"
-      subtitle="Monitor parking infrastructure and city-wide activity."
-      mobileSubtitle={`Monitor parking infrastructure · ${selectedRegionLabel}`}
+      title="Nagpur Operations Overview"
+      subtitle="Monitor authoritative Nagpur parking infrastructure, legal verification, and citizen reports."
+      mobileSubtitle={`Nagpur · ${regionTitle}`}
     >
       {isDesktop ? (
         <>
           {/* 5 KPI Cards */}
           <section
-            aria-label="City-wide parking KPIs"
+            aria-label="Nagpur parking KPIs"
             className="grid grid-cols-5 gap-4"
           >
             <AdminKpiCard
-              label="Total Parking Zones"
-              value={String(totalZonesCount)}
-              sublabel="14 STALE → UNKNOWN"
+              label="Registered Locations"
+              value={loading ? '—' : String(metrics.totalZones)}
+              sublabel={`${metrics.statusCounts.UNKNOWN} UNKNOWN / STALE`}
+              tagLabel="LIVE"
             />
             <AdminKpiCard
-              label="Available Spaces"
-              value={availableSpaceCount.toLocaleString('en-IN')}
-              sublabel="VERIFIED ZONES ONLY"
+              label="Available / Total Spaces"
+              value={
+                loading
+                  ? '—'
+                  : `${metrics.availableSpaces.toLocaleString('en-IN')} / ${metrics.totalSpaces.toLocaleString('en-IN')}`
+              }
+              sublabel="FRESH AVAILABLE ONLY"
+              tagLabel="LIVE"
               demoTagTone="available"
               valueTone="available"
             />
             <AdminKpiCard
-              label="Occupancy Rate"
-              value="68.4%"
-              sublabel="+4.2% VS 08:00"
+              label="Verified Legal Zones"
+              value={loading ? '—' : String(metrics.verifiedLegal)}
+              sublabel={`${metrics.statusCounts.NOT_ALLOWED} RESTRICTED`}
+              tagLabel="LIVE"
+              demoTagTone="primary"
             />
             <AdminKpiCard
-              label="Active Reports"
-              value={String(activeReportsCount)}
-              sublabel="CITIZEN SUBMISSIONS"
-              demoTagTone="restricted"
+              label="Pending Driver Reports"
+              value={loading ? '—' : String(metrics.openReports)}
+              sublabel={`${filteredReports.length} TOTAL SUBMITTED`}
+              tagLabel="LIVE"
+              demoTagTone={metrics.openReports > 0 ? 'restricted' : undefined}
+              valueTone={metrics.openReports > 0 ? 'restricted' : 'default'}
             />
-            <AdminKpiCard
-              label="Pending Verifications"
-              value={String(pendingReviewCount)}
-              sublabel="REQUIRES ADMIN REVIEW"
-            />
+            {isAdmin ? (
+              <AdminKpiCard
+                label="Pending Employee Approvals"
+                value={loading ? '—' : String(metrics.pendingEmployees)}
+                sublabel="ADMIN REVIEW REQUIRED"
+                tagLabel="ADMIN"
+                demoTagTone={metrics.pendingEmployees > 0 ? 'restricted' : undefined}
+                valueTone={metrics.pendingEmployees > 0 ? 'restricted' : 'default'}
+              />
+            ) : (
+              <AdminKpiCard
+                label="Fresh Zone Telemetry"
+                value={loading ? '—' : metrics.freshPct}
+                sublabel={`${metrics.freshZones}/${metrics.freshnessDenom} ZONES FRESH`}
+                tagLabel="LIVE"
+                demoTagTone="available"
+              />
+            )}
           </section>
 
           {/* Map-Centric Operations Grid (8 cols Map + 4 cols Inspector) */}
           <section
-            aria-label="City operations map and zone inspector"
+            aria-label="Nagpur operations map and zone inspector"
             className="grid grid-cols-12 gap-5"
           >
             <div className="col-span-8 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden flex flex-col">
@@ -131,19 +234,19 @@ export function AdminOverviewPage() {
                     className="text-primary"
                   />
                   <span className="font-label text-label-lg text-on-surface">
-                    City Operations Map — {selectedRegionLabel.replace(' (Demo)', '')}
+                    Nagpur Operations Map — {regionTitle}
                   </span>
                 </div>
                 <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container dark:bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
-                  TELEMETRY · DEMO
+                  OSM · SYNC {formatShortTime(lastSyncedAt, 'PENDING')}
                 </span>
               </div>
 
               <div className="h-[420px] w-full">
                 <AdminOperationsMap
-                  zones={zones}
-                  issueReports={reports}
-                  selectedTargetId={mapSelectionId}
+                  zones={filteredZones}
+                  issueReports={filteredReports}
+                  selectedTargetId={activeTargetId}
                   onSelectTarget={handleSelectMapTarget}
                   isMobile={false}
                 />
@@ -153,19 +256,19 @@ export function AdminOverviewPage() {
                 <div className="flex items-center gap-4 flex-wrap">
                   <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface">
                     <span className="w-2.5 h-2.5 rounded-full bg-available" />
-                    AVAILABLE
+                    AVAILABLE ({metrics.statusCounts.AVAILABLE})
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface">
                     <span className="w-2.5 h-2.5 rounded-full bg-restricted" />
-                    OCCUPIED / ISSUE
+                    OCCUPIED ({metrics.statusCounts.OCCUPIED}) · NOT_ALLOWED ({metrics.statusCounts.NOT_ALLOWED})
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface">
                     <span className="w-2.5 h-2.5 rounded-full bg-on-surface-variant" />
-                    UNKNOWN (STALE)
+                    UNKNOWN ({metrics.statusCounts.UNKNOWN})
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface">
                     <span className="w-2.5 h-2.5 rounded-sm bg-primary" />
-                    TEMPORARILY_CLAIMED
+                    TEMP CLAIMED ({metrics.statusCounts.TEMPORARILY_CLAIMED})
                   </span>
                 </div>
                 <span className="font-mono text-mono-sm text-on-surface-variant">
@@ -180,7 +283,7 @@ export function AdminOverviewPage() {
                 zone={selectedZone}
                 selectedReport={selectedIssue}
                 onOpenInventory={() => {
-                  setSelectedZoneId(selectedZone.id);
+                  if (selectedZone) setSelectedZoneId(selectedZone.id);
                   navigate('/admin/inventory');
                 }}
                 onReviewReports={() => {
@@ -199,83 +302,119 @@ export function AdminOverviewPage() {
             <div className="col-span-5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-label text-label-lg text-on-surface">
-                  Recent Parking Reports (Demo)
+                  Recent Citizen Reports
                 </h2>
                 <Link
                   to="/admin/reports"
                   className="font-label text-label-sm text-primary hover:underline"
                 >
-                  View All
+                  View Queue ({filteredReports.length})
                 </Link>
               </div>
-              <div className="flex flex-col gap-2">
-                {reports.slice(0, 2).map((rpt) => (
-                  <button
-                    key={rpt.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedReportId(rpt.id);
-                      navigate('/admin/reports');
-                    }}
-                    className="w-full text-left p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:border-primary flex items-center justify-between gap-2 transition-colors duration-state-change"
-                  >
-                    <div>
-                      <span className="font-body text-body-sm text-on-surface block">
-                        {rpt.id} · {rpt.category}
-                      </span>
-                      <span className="font-mono text-mono-sm text-on-surface-variant">
-                        {rpt.zoneShort} · {rpt.status === 'PENDING' ? 'Requires Admin Review' : 'Unverified'}
-                      </span>
-                    </div>
-                    <span
-                      className={cn(
-                        'font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container shrink-0',
-                        rpt.status === 'PENDING' ? 'text-primary' : 'text-on-surface'
-                      )}
+              {filteredReports.length === 0 ? (
+                <p className="font-body text-body-sm text-on-surface-variant py-2">
+                  No citizen reports submitted yet for {regionTitle}.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {filteredReports.slice(0, 3).map((rpt) => (
+                    <button
+                      key={rpt.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedReportId(rpt.id);
+                        navigate('/admin/reports');
+                      }}
+                      className="w-full text-left p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:border-primary flex items-center justify-between gap-2 transition-colors duration-state-change"
                     >
-                      {rpt.status}
-                    </span>
-                  </button>
-                ))}
-              </div>
+                      <div className="min-w-0">
+                        <span className="font-body text-body-sm text-on-surface block truncate">
+                          {rpt.zoneName} · {rpt.category}
+                        </span>
+                        <span className="font-mono text-mono-sm text-on-surface-variant">
+                          {rpt.zoneShort} · {rpt.submittedDate}
+                        </span>
+                      </div>
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container shrink-0',
+                          rpt.status === 'PENDING' || rpt.status === 'UNDER_REVIEW'
+                            ? 'text-restricted'
+                            : 'text-on-surface'
+                        )}
+                      >
+                        {rpt.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="col-span-4 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3">
-              <h2 className="font-label text-label-lg text-on-surface">
-                Latest Zone Updates (Demo)
-              </h2>
-              <div className="flex flex-col gap-2">
-                {updates.slice(0, 2).map((upd) => (
-                  <div
-                    key={upd.id}
-                    className="p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
+              <div className="flex items-center justify-between">
+                <h2 className="font-label text-label-lg text-on-surface">
+                  Recent Audit Activity
+                </h2>
+                {isAdmin ? (
+                  <Link
+                    to="/admin/governance"
+                    className="font-label text-label-sm text-primary hover:underline"
                   >
-                    <span className="font-body text-body-sm text-on-surface">
-                      {upd.message}
-                    </span>
-                    <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">
-                      {upd.timestamp}
-                    </span>
-                  </div>
-                ))}
+                    Audit Log
+                  </Link>
+                ) : null}
               </div>
+              {!isAdmin ? (
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Audit log inspection is restricted to ADMIN accounts. Signed in as verified GOV_EMPLOYEE.
+                </p>
+              ) : auditLogs.length === 0 ? (
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  No administrative audit actions recorded yet.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {auditLogs.slice(0, 3).map((log) => (
+                    <div
+                      key={log.id}
+                      className="p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
+                    >
+                      <span className="font-body text-body-sm text-on-surface truncate">
+                        {log.summary}
+                      </span>
+                      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">
+                        {formatShortTime(log.created_at, '')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="col-span-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col justify-between gap-3">
               <div className="flex flex-col gap-2">
                 <h2 className="font-label text-label-lg text-on-surface">
-                  Pending Actions
+                  Authority Actions
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  {pendingReviewCount} citizen reports await manual verification before any zone status update.
+                  {metrics.openReports} report{metrics.openReports === 1 ? '' : 's'} await review. Citizen reports never auto-alter zone availability.
                 </p>
+                {isAdmin && metrics.pendingEmployees > 0 ? (
+                  <Link
+                    to="/admin/governance"
+                    className="font-label text-label-sm text-primary hover:underline"
+                  >
+                    Review {metrics.pendingEmployees} pending employee{metrics.pendingEmployees === 1 ? '' : 's'}
+                  </Link>
+                ) : null}
               </div>
               <div className="p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
                 <span className="font-mono text-mono-sm text-on-surface">
-                  DATA FRESHNESS
+                  FRESH TELEMETRY
                 </span>
                 <span className="font-mono text-mono-sm text-available">
-                  90.5% LIVE
+                  {metrics.freshZones}/{metrics.freshnessDenom} ({metrics.freshPct})
                 </span>
               </div>
             </div>
@@ -289,28 +428,45 @@ export function AdminOverviewPage() {
             className="grid grid-cols-2 gap-2.5"
           >
             <AdminKpiCard
-              label="Total Zones (Demo)"
-              value={String(totalZonesCount)}
+              label="Nagpur Zones"
+              value={loading ? '—' : String(metrics.totalZones)}
+              tagLabel="LIVE"
               compact
             />
             <AdminKpiCard
-              label="Available (Demo)"
-              value={availableSpaceCount.toLocaleString('en-IN')}
+              label="Available Spaces"
+              value={loading ? '—' : metrics.availableSpaces.toLocaleString('en-IN')}
+              tagLabel="LIVE"
               valueTone="available"
               compact
             />
-            <AdminKpiCard label="Occupancy (Demo)" value="68.4%" compact />
             <AdminKpiCard
-              label="Active Reports (Demo)"
-              value={String(activeReportsCount)}
-              valueTone="restricted"
+              label="Verified Legal"
+              value={loading ? '—' : String(metrics.verifiedLegal)}
+              tagLabel="LIVE"
               compact
             />
             <AdminKpiCard
-              label="Pending Verifications (Demo)"
-              value={String(pendingReviewCount)}
-              sublabel="REQUIRES ADMIN REVIEW"
-              valueTone="primary"
+              label="Open Reports"
+              value={loading ? '—' : String(metrics.openReports)}
+              tagLabel="LIVE"
+              valueTone={metrics.openReports > 0 ? 'restricted' : 'default'}
+              compact
+            />
+            <AdminKpiCard
+              label={isAdmin ? 'Pending Employees' : 'Fresh Telemetry'}
+              value={
+                loading
+                  ? '—'
+                  : isAdmin
+                    ? String(metrics.pendingEmployees)
+                    : metrics.freshPct
+              }
+              sublabel={
+                isAdmin ? 'ADMIN VERIFICATION QUEUE' : `${metrics.freshZones}/${metrics.freshnessDenom} FRESH`
+              }
+              tagLabel={isAdmin ? 'ADMIN' : 'LIVE'}
+              valueTone={isAdmin && metrics.pendingEmployees > 0 ? 'restricted' : 'primary'}
               compact
               fullWidthMobile
             />
@@ -322,44 +478,52 @@ export function AdminOverviewPage() {
           >
             <div className="px-3 py-2 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
               <span className="font-label text-label-sm text-on-surface">
-                Operations Map
+                Nagpur Operations Map
               </span>
               <span className="font-mono text-mono-sm text-primary">
-                SYNC 2M AGO
+                SYNC {formatShortTime(lastSyncedAt, 'PENDING')}
               </span>
             </div>
 
             <div className="h-48 w-full">
               <AdminOperationsMap
-                zones={zones}
-                issueReports={reports}
-                selectedTargetId={mapSelectionId}
+                zones={filteredZones}
+                issueReports={filteredReports}
+                selectedTargetId={activeTargetId}
                 onSelectTarget={handleSelectMapTarget}
                 isMobile
               />
             </div>
 
             <div className="p-3 border-t border-outline-variant flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="font-label text-label-lg text-on-surface block truncate">
-                  {selectedIssue ? selectedIssue.zoneName : selectedZone.name}
+              {selectedIssue || selectedZone ? (
+                <>
+                  <div className="min-w-0">
+                    <span className="font-label text-label-lg text-on-surface block truncate">
+                      {selectedIssue ? selectedIssue.zoneName : selectedZone?.name}
+                    </span>
+                    <span className="font-mono text-mono-sm text-on-surface-variant">
+                      {selectedIssue
+                        ? `UNVERIFIED REPORT · ${selectedIssue.status}`
+                        : `${selectedZone?.status} · ${selectedZone?.verificationStatus}`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedZone) setSelectedZoneId(selectedZone.id);
+                      navigate('/admin/inventory');
+                    }}
+                    className="px-3 min-h-9 rounded bg-primary text-on-primary font-label text-label-sm flex items-center shrink-0"
+                  >
+                    Inspect
+                  </button>
+                </>
+              ) : (
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  No registered Nagpur locations yet.
                 </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant">
-                  {selectedIssue
-                    ? `UNVERIFIED REPORT · CONF ${selectedIssue.evidenceConfidence}%`
-                    : `${selectedZone.status} · CONF ${selectedZone.confidencePercent}% · DEMO`}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZoneId(selectedZone.id);
-                  navigate('/admin/inventory');
-                }}
-                className="px-3 min-h-9 rounded bg-primary text-on-primary font-label text-label-sm flex items-center shrink-0"
-              >
-                Inspect
-              </button>
+              )}
             </div>
           </section>
 
@@ -369,40 +533,33 @@ export function AdminOverviewPage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="font-label text-label-lg text-on-surface">
-                Operational Activity (Demo)
+                Operational Activity
               </h2>
               <span className="font-mono text-mono-sm text-available">
-                90.5% LIVE
+                {metrics.freshPct} FRESH
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedReportId(reports[0].id);
-                navigate('/admin/reports');
-              }}
-              className="w-full text-left p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
-            >
-              <span className="font-body text-body-sm text-on-surface truncate">
-                {reports[0].id} · {reports[0].category}
-              </span>
-              <span className="font-mono text-mono-sm text-primary shrink-0">
-                {reports[0].status}
-              </span>
-            </button>
-            {updates.slice(0, 1).map((upd) => (
-              <div
-                key={upd.id}
-                className="p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
+            {filteredReports.length === 0 ? (
+              <p className="font-body text-body-sm text-on-surface-variant">
+                No citizen reports awaiting review.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedReportId(filteredReports[0].id);
+                  navigate('/admin/reports');
+                }}
+                className="w-full text-left p-2.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
               >
                 <span className="font-body text-body-sm text-on-surface truncate">
-                  {upd.mobileMessage}
+                  {filteredReports[0].zoneName} · {filteredReports[0].category}
                 </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant shrink-0">
-                  {upd.timestamp}
+                <span className="font-mono text-mono-sm text-primary shrink-0">
+                  {filteredReports[0].status}
                 </span>
-              </div>
-            ))}
+              </button>
+            )}
           </section>
         </>
       )}

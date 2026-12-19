@@ -77,7 +77,7 @@ export function AuthLayout({
             >
               <header className="flex items-center justify-between gap-4">
                 <Link
-                  to="/explore"
+                  to="/"
                   className="flex items-center gap-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <div className="w-10 h-10 rounded bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
@@ -148,17 +148,17 @@ export function AuthLayout({
               <footer className="flex items-center justify-between gap-4 text-on-surface-variant border-t border-outline-variant dark:border-primary/15 pt-4">
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
-                    12.9716° N · 77.5946° E
+                    21.1458° N · 79.0882° E
                   </span>
                   <span className="text-outline-variant dark:text-primary/40">
                     |
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-                    BENGALURU CENTRAL
+                    NAGPUR, MAHARASHTRA
                   </span>
                 </div>
                 <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-                  SIMULATED DEMO ENVIRONMENT
+                  NAGPUR TRAFFIC TELEMETRY
                 </span>
               </footer>
             </section>
@@ -197,7 +197,7 @@ export function AuthLayout({
         <div className="relative z-10 flex-1 flex flex-col min-h-0">
           <header className="px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <Link to="/explore" className="flex items-center gap-2.5">
+              <Link to="/" className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
                   <SthalSyncBrandMark size={18} variant="mobile" />
                 </div>
@@ -260,7 +260,7 @@ export function AuthLayout({
       <div className="min-h-screen w-full flex flex-col justify-between bg-surface text-on-surface overflow-x-hidden">
         <header className="w-full px-12 py-6 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
           <Link
-            to="/explore"
+            to="/"
             className="flex items-center gap-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
@@ -310,15 +310,15 @@ export function AuthLayout({
         <footer className="w-full px-12 py-4 border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
-              12.9716° N · 77.5946° E
+              21.1458° N · 79.0882° E
             </span>
             <span className="text-outline-variant">|</span>
             <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-              BENGALURU CENTRAL
+              NAGPUR, MAHARASHTRA
             </span>
           </div>
           <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-            SIMULATED DEMO ENVIRONMENT
+            NAGPUR TRAFFIC TELEMETRY
           </span>
         </footer>
       </div>
@@ -330,7 +330,7 @@ export function AuthLayout({
     <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-surface text-on-surface">
       <header className="px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3 border-b border-outline-variant bg-surface-container-low">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/explore" className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
               <SthalSyncBrandMark size={18} variant="mobile" />
             </div>

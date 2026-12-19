@@ -1,55 +1,64 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from '@/components/auth/AuthButton';
-import { AuthConfirmationPanel } from '@/components/auth/AuthFeedback';
+import {
+  AuthConfirmationPanel,
+  AuthInlineNotice,
+} from '@/components/auth/AuthFeedback';
 import { AuthInput } from '@/components/auth/AuthInput';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { validateEmail } from '@/utils/authValidation';
 
 export function ForgotPasswordPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const timerRef = useRef<number | null>(null);
+  const { resetPassword, isFirebaseConfigured, clearAuthError } = useAuth();
 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sentEmail, setSentEmail] = useState<string | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+    clearAuthError();
+
     const err = validateEmail(email);
     setEmailError(err);
     if (err) return;
 
     setLoading(true);
     const trimmed = email.trim();
-    timerRef.current = window.setTimeout(() => {
-      setLoading(false);
+    try {
+      await resetPassword(trimmed);
       setSentEmail(trimmed);
-    }, 550);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to send password reset email.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleReset = () => {
     setSentEmail(null);
     setEmailError(null);
+    setSubmitError(null);
   };
 
   return (
     <AuthLayout
       variant="gateway"
-      gatewayTag="ACCOUNT RECOVERY · DEMO"
+      gatewayTag="ACCOUNT RECOVERY · FIREBASE"
       mobileTitle="Reset Your Password"
-      mobileSubtitle="Enter your email to prepare a simulated password reset link."
+      mobileSubtitle="Enter your email to receive a Firebase password reset link."
     >
       {isDesktop ? (
         <div className="flex flex-col gap-1.5">
@@ -58,22 +67,33 @@ export function ForgotPasswordPage() {
               Reset Your Password
             </h1>
             <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
-              DEMO
+              NAGPUR
             </span>
           </div>
           <p className="font-body text-body-sm text-on-surface-variant">
-            Enter the email address associated with your SthalSync account and we will prepare a simulated recovery link.
+            Enter the email address associated with your SthalSync account to receive a password reset link.
           </p>
         </div>
       ) : null}
 
+      {submitError || !isFirebaseConfigured ? (
+        <AuthInlineNotice
+          tone="error"
+          message={
+            submitError ||
+            'Firebase client configuration is missing in .env.local.'
+          }
+          onDismiss={() => setSubmitError(null)}
+        />
+      ) : null}
+
       {sentEmail ? (
         <AuthConfirmationPanel
-          tag="DEMO RESET LINK SENT"
-          title="Recovery Simulated"
+          tag="RESET EMAIL SENT"
+          title="Check Your Inbox"
           iconName="mark_email_read"
-          description="Password recovery is simulated for demonstration only. No actual email or password reset link has been sent."
-          profileLabel="Entered Email"
+          description="If a Firebase account exists for this email address, a password reset link has been sent. Please inspect your inbox and spam folder."
+          profileLabel="Requested Email"
           profileValue={sentEmail}
           primaryActionLabel="Try Another Email"
           onPrimaryAction={handleReset}
@@ -102,7 +122,8 @@ export function ForgotPasswordPage() {
             type="submit"
             variant="primary"
             loading={loading}
-            loadingLabel="Preparing Demo Reset..."
+            loadingLabel="Sending Reset Link..."
+            disabled={!isFirebaseConfigured}
           >
             Send Reset Link
           </AuthButton>

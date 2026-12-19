@@ -1,74 +1,82 @@
-import type { DemoPermitRecord } from '@/types/permit';
+import type { IssuedPermitItem } from '@/types/permit';
 import { PermitEmptyState } from './PermitEmptyState';
 import { PermitQRPlaceholder } from './PermitQRPlaceholder';
 import { PermitStatusBadge } from './PermitStatusBadge';
 
 interface ActivePermitCardProps {
-  permit: DemoPermitRecord | null;
+  permit: IssuedPermitItem | null;
+  isAuthenticated: boolean;
+  isProfileRegistered: boolean;
+  hasCategories: boolean;
   detailsExpanded: boolean;
-  renewalLogged: boolean;
   onToggleDetails: () => void;
-  onOpenRenewalModal: () => void;
-  onRestoreDemoPermit: () => void;
+  onOpenApplicationModal: () => void;
+}
+
+function formatDate(iso: string | null): string {
+  if (!iso) return 'Pending';
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso;
+  return new Date(parsed).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 export function ActivePermitCard({
   permit,
+  isAuthenticated,
+  isProfileRegistered,
+  hasCategories,
   detailsExpanded,
-  renewalLogged,
   onToggleDetails,
-  onOpenRenewalModal,
-  onRestoreDemoPermit,
+  onOpenApplicationModal,
 }: ActivePermitCardProps) {
   return (
     <section
-      aria-label="Active permit credential"
+      aria-label="Issued permit record"
       className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md flex flex-col gap-gutter-sm"
     >
-      {!permit ? (
+      {!isAuthenticated ? (
+        <PermitEmptyState kind="unauthenticated" variant="mobile" />
+      ) : !isProfileRegistered ? (
+        <PermitEmptyState kind="missing-profile" variant="mobile" />
+      ) : !permit ? (
         <PermitEmptyState
           kind="no-permits"
           variant="mobile"
-          onAction={onRestoreDemoPermit}
-          actionLabel="Load Demo Permit"
+          onAction={hasCategories ? onOpenApplicationModal : undefined}
+          actionLabel={hasCategories ? 'Apply for Permit' : undefined}
         />
       ) : (
         <>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              {permit.id}
+              {permit.id.slice(0, 12).toUpperCase()}
             </span>
-            <PermitStatusBadge
-              label={permit.statusLabel}
-              tone={permit.tone}
-              compact
-            />
+            <PermitStatusBadge label={permit.status} tone={permit.tone} compact />
           </div>
 
           <h2 className="font-headline text-headline-md text-on-surface">
-            {permit.type}
+            {permit.category_name}
           </h2>
 
           <PermitQRPlaceholder
             variant="mobile"
-            vehicle={permit.mobileVehicle}
-            zone={permit.zone}
-            validity={permit.mobileValidity}
+            vehicle={permit.vehicle_registration}
+            zone={permit.nagpur_zone_label}
+            validity={`${formatDate(permit.valid_from)} — ${formatDate(permit.valid_until)}`}
           />
 
           {detailsExpanded ? (
             <div className="rounded border border-primary bg-surface-container-low dark:bg-surface-container p-gutter-sm animate-surface-enter">
-              <p className="font-body text-body-sm text-on-surface">
-                {permit.complianceNote}
+              <p className="font-mono text-mono-sm text-on-surface mb-0.5">
+                {permit.vehicle_type} · {permit.nagpur_zone_label}
               </p>
-            </div>
-          ) : null}
-
-          {renewalLogged ? (
-            <div className="rounded border border-available bg-available-container px-gutter-sm py-1.5 text-on-available-container">
-              <span className="font-body text-body-sm">
-                Demo renewal request logged locally for {permit.id} (no authority submission).
-              </span>
+              <p className="font-body text-body-sm text-on-surface-variant">
+                Payments and automated renewals are not enabled; new requests undergo municipal verification.
+              </p>
             </div>
           ) : null}
 
@@ -83,10 +91,11 @@ export function ActivePermitCard({
             </button>
             <button
               type="button"
-              onClick={onOpenRenewalModal}
-              className="flex-1 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-sm transition-colors duration-state-change"
+              disabled={!hasCategories}
+              onClick={onOpenApplicationModal}
+              className="flex-1 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-sm transition-colors duration-state-change disabled:opacity-60"
             >
-              Renew Permit
+              New Application
             </button>
           </div>
         </>

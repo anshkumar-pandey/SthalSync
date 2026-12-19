@@ -32,7 +32,7 @@ export function PermitQRPlaceholder({
           viewBox="0 0 36 36"
           className="w-full h-full text-on-surface"
           role="img"
-          aria-label="Non-functional demo QR code placeholder"
+          aria-label="Non-functional QR inspection placeholder"
         >
           <rect
             x="2"
@@ -80,9 +80,9 @@ export function PermitQRPlaceholder({
       {isMobile ? (
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="font-mono text-mono-sm text-primary">
-            DEMO QR PLACEHOLDER
+            PASS REFERENCE PLACEHOLDER
           </span>
-          <span className="font-body text-body-sm text-on-surface">
+          <span className="font-body text-body-sm text-on-surface truncate">
             {vehicle} · {zone}
           </span>
           <span className="font-mono text-mono-sm text-on-surface-variant">
@@ -92,10 +92,10 @@ export function PermitQRPlaceholder({
       ) : (
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-primary">
-            DEMO QR PLACEHOLDER
+            PASS REFERENCE PLACEHOLDER
           </span>
           <p className="font-body text-body-sm text-on-surface-variant">
-            Non-functional inspection token. Does not confer legal parking rights.
+            Visual identifier only. Present official Nagpur municipal documentation where requested.
           </p>
         </div>
       )}

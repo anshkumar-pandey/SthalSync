@@ -45,12 +45,12 @@ export function MapToolbar({
         >
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-on-surface-variant">
-              ORTHOPHOTO LAYER
+              OPENSTREETMAP LAYER
             </span>
             <p className="font-body text-body-sm text-on-surface-variant">
               {isDark
-                ? 'Night Satellite · Graphite & Jade orthophoto active'
-                : 'Daylight Satellite · Limestone & Teal orthophoto active'}
+                ? 'Night Cartography · Nagpur OpenStreetMap active'
+                : 'Daylight Cartography · Nagpur OpenStreetMap active'}
             </p>
           </div>
 

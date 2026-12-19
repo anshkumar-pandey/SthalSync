@@ -1,31 +1,45 @@
 import { MaterialIcon } from '@/components/MaterialIcon';
-import type { PermitApplicationRecord } from '@/types/permit';
+import type { SubmittedPermitApplicationItem } from '@/types/permit';
 import { PermitEmptyState } from './PermitEmptyState';
 import { PermitStatusBadge } from './PermitStatusBadge';
 
 interface PermitApplicationHistoryProps {
-  records: PermitApplicationRecord[];
-  isEmptyHistory: boolean;
+  records: SubmittedPermitApplicationItem[];
+  isAuthenticated: boolean;
+  isProfileRegistered: boolean;
+  hasCategories: boolean;
   expanded: boolean;
   variant: 'desktop' | 'mobile';
   onToggleExpand: () => void;
-  onRestoreHistory: () => void;
+  onOpenApplicationModal: () => void;
+}
+
+function formatDate(iso: string): string {
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso;
+  return new Date(parsed).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 export function PermitApplicationHistory({
   records,
-  isEmptyHistory,
+  isAuthenticated,
+  isProfileRegistered,
+  hasCategories,
   expanded,
   variant,
   onToggleExpand,
-  onRestoreHistory,
+  onOpenApplicationModal,
 }: PermitApplicationHistoryProps) {
   const isMobile = variant === 'mobile';
 
   if (isMobile) {
     return (
       <section
-        aria-label="Application history"
+        aria-label="Submitted permit applications"
         className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden shrink-0"
       >
         <button
@@ -36,10 +50,10 @@ export function PermitApplicationHistory({
         >
           <div className="flex items-center gap-gutter-xs">
             <h2 className="font-headline text-headline-md text-on-surface">
-              Application History
+              Permit Applications
             </h2>
-            <span className="font-mono text-mono-sm text-on-surface-variant">
-              DEMO
+            <span className="font-mono text-mono-sm text-primary tabular-nums">
+              {records.length}
             </span>
           </div>
           <MaterialIcon
@@ -51,32 +65,43 @@ export function PermitApplicationHistory({
 
         {expanded ? (
           <div className="p-gutter-md flex flex-col gap-gutter-sm">
-            {isEmptyHistory || records.length === 0 ? (
+            {!isAuthenticated ? (
+              <PermitEmptyState kind="unauthenticated" variant="mobile" />
+            ) : !isProfileRegistered ? (
+              <PermitEmptyState kind="missing-profile" variant="mobile" />
+            ) : records.length === 0 ? (
               <PermitEmptyState
                 kind="empty-history"
                 variant="mobile"
-                onAction={onRestoreHistory}
-                actionLabel="Restore Demo History"
+                onAction={hasCategories ? onOpenApplicationModal : undefined}
+                actionLabel={hasCategories ? 'Submit Application' : undefined}
               />
             ) : (
               records.map((row) => (
                 <div
-                  key={row.ref}
-                  className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm"
+                  key={row.id}
+                  className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-sm flex flex-col gap-1"
                 >
-                  <div className="min-w-0">
-                    <span className="font-mono text-mono-sm text-on-surface block tabular-nums">
-                      {row.ref}
-                    </span>
-                    <span className="font-body text-body-sm text-on-surface-variant block truncate">
-                      {row.category} · {row.submitted}
-                    </span>
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <div className="min-w-0">
+                      <span className="font-mono text-mono-sm text-on-surface block tabular-nums">
+                        {row.vehicle_registration} · {row.id.slice(0, 8).toUpperCase()}
+                      </span>
+                      <span className="font-body text-body-sm text-on-surface-variant block truncate">
+                        {row.category_name} · {formatDate(row.submitted_at)}
+                      </span>
+                    </div>
+                    <PermitStatusBadge
+                      label={row.status}
+                      tone={row.tone}
+                      compact
+                    />
                   </div>
-                  <PermitStatusBadge
-                    label={row.statusLabel}
-                    tone={row.tone}
-                    compact
-                  />
+                  {row.review_notes ? (
+                    <span className="font-body text-body-sm text-on-surface">
+                      Review: {row.review_notes}
+                    </span>
+                  ) : null}
                 </div>
               ))
             )}
@@ -88,22 +113,22 @@ export function PermitApplicationHistory({
 
   return (
     <section
-      aria-label="Application status and history"
+      aria-label="Submitted permit applications and status"
       className="flex flex-col gap-gutter-sm pb-gutter-md"
     >
       <div className="flex items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-sm">
           <h2 className="font-headline text-headline-md text-on-surface">
-            Application Status &amp; History
+            Submitted Permit Applications
           </h2>
-          <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-on-surface-variant">
-            DEMO LEDGER
+          <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+            MUNICIPAL QUEUE
           </span>
         </div>
 
         <div className="flex items-center gap-gutter-sm">
           <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-            {isEmptyHistory ? '0 RECORDS' : `${records.length} RECORDS`}
+            {records.length} RECORD{records.length === 1 ? '' : 'S'}
           </span>
           <button
             type="button"
@@ -121,12 +146,20 @@ export function PermitApplicationHistory({
       </div>
 
       {expanded ? (
-        isEmptyHistory || records.length === 0 ? (
+        !isAuthenticated ? (
+          <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md">
+            <PermitEmptyState kind="unauthenticated" variant="desktop" />
+          </div>
+        ) : !isProfileRegistered ? (
+          <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md">
+            <PermitEmptyState kind="missing-profile" variant="desktop" />
+          </div>
+        ) : records.length === 0 ? (
           <PermitEmptyState
             kind="empty-history"
             variant="desktop"
-            onAction={onRestoreHistory}
-            actionLabel="Restore Demo History"
+            onAction={hasCategories ? onOpenApplicationModal : undefined}
+            actionLabel={hasCategories ? 'Submit Permit Application' : undefined}
           />
         ) : (
           <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden">
@@ -143,7 +176,7 @@ export function PermitApplicationHistory({
                     scope="col"
                     className="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant"
                   >
-                    Permit Category
+                    Permit Category &amp; Vehicle
                   </th>
                   <th
                     scope="col"
@@ -161,34 +194,32 @@ export function PermitApplicationHistory({
                     scope="col"
                     className="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant"
                   >
-                    Last Updated
+                    Review Notes
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {records.map((row) => (
-                  <tr
-                    key={row.ref}
-                    className="hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
-                  >
-                    <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">
-                      {row.ref}
-                    </td>
-                    <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface">
-                      {row.category}
-                    </td>
-                    <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                      {row.submitted}
+                  <tr key={row.id} className="hover:bg-surface-container-low dark:hover:bg-surface-container">
+                    <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-primary tabular-nums">
+                      {row.id.slice(0, 8).toUpperCase()}
                     </td>
                     <td className="px-gutter-md py-gutter-sm">
-                      <PermitStatusBadge
-                        label={row.statusLabel}
-                        tone={row.tone}
-                        compact
-                      />
+                      <span className="font-body text-body-sm text-on-surface block">
+                        {row.category_name}
+                      </span>
+                      <span className="font-mono text-mono-sm text-on-surface-variant">
+                        {row.vehicle_registration}
+                      </span>
                     </td>
                     <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                      {row.updated}
+                      {formatDate(row.submitted_at)}
+                    </td>
+                    <td className="px-gutter-md py-gutter-sm">
+                      <PermitStatusBadge label={row.status} tone={row.tone} />
+                    </td>
+                    <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">
+                      {row.review_notes || row.supporting_notes || 'Pending municipal review'}
                     </td>
                   </tr>
                 ))}

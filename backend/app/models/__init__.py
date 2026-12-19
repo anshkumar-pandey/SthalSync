@@ -12,7 +12,12 @@ from app.models.enums import (
     UserRole,
     VehicleType,
 )
-from app.models.parking import AvailabilityObservation, ParkingLocation, ParkingSpace
+from app.models.parking import (
+    AvailabilityObservation,
+    ParkingLocation,
+    ParkingSpace,
+    SavedLocation,
+)
 from app.models.permit import PermitApplication, PermitCategoryModel, PermitRecord
 from app.models.report import AdminReview, DriverReport
 from app.models.user import EmployeeInviteCode, EmployeeOnboardingVerification, User
@@ -36,6 +41,7 @@ __all__ = [
     "PermitRecord",
     "PermitStatus",
     "ReportStatus",
+    "SavedLocation",
     "User",
     "UserRole",
     "VehicleType",

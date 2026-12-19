@@ -12,13 +12,25 @@ import type {
   AdminParkingZone,
 } from '@/types/admin';
 
+function sanitizeCsvCell(value: string | number | boolean | null | undefined): string {
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function AdminInventoryPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const {
     zones,
+    loading,
+    wardFilter,
     selectedZoneId,
     setSelectedZoneId,
-    saveDemoZone,
+    createZone,
+    updateZoneMetadata,
+    updateLegalVerification,
+    addParkingSpace,
+    recordObservation,
     showAdminToast,
   } = useAdmin();
 
@@ -29,7 +41,6 @@ export function AdminInventoryPage() {
   const [categoryFilter, setCategoryFilter] = useState<
     'ALL' | AdminParkingCategory
   >('ALL');
-  const [forceEmpty, setForceEmpty] = useState(false);
 
   const [editorMode, setEditorMode] = useState<'add' | 'edit'>('edit');
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -37,21 +48,28 @@ export function AdminInventoryPage() {
   const filteredZones = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return zones.filter((z) => {
+      const matchWard = wardFilter === 'ALL' || z.localityShort === wardFilter;
       const matchQuery =
         !q ||
         z.id.toLowerCase().includes(q) ||
+        z.slug.toLowerCase().includes(q) ||
         z.name.toLowerCase().includes(q) ||
-        z.location.toLowerCase().includes(q);
+        z.localityShort.toLowerCase().includes(q) ||
+        z.address.toLowerCase().includes(q);
       const matchStatus = statusFilter === 'ALL' || z.status === statusFilter;
       const matchCategory =
         categoryFilter === 'ALL' || z.category === categoryFilter;
-      return matchQuery && matchStatus && matchCategory;
+      return matchWard && matchQuery && matchStatus && matchCategory;
     });
-  }, [zones, searchQuery, statusFilter, categoryFilter]);
+  }, [zones, wardFilter, searchQuery, statusFilter, categoryFilter]);
 
   const selectedZone = useMemo(
-    () => zones.find((z) => z.id === selectedZoneId) ?? zones[0],
-    [zones, selectedZoneId]
+    () =>
+      filteredZones.find((z) => z.id === selectedZoneId) ??
+      zones.find((z) => z.id === selectedZoneId) ??
+      filteredZones[0] ??
+      null,
+    [filteredZones, zones, selectedZoneId]
   );
 
   const handleOpenAdd = () => {
@@ -77,25 +95,80 @@ export function AdminInventoryPage() {
     }
   };
 
-  const handleExportDemoCsv = () => {
-    showAdminToast(
-      `DEMO export prepared (${filteredZones.length} zones). Prototype simulation only — no file download triggered.`
+  const handleExportCsv = () => {
+    if (filteredZones.length === 0) {
+      showAdminToast('No Nagpur zones in current view to export.');
+      return;
+    }
+
+    const headers = [
+      'ID',
+      'Slug',
+      'Name',
+      'Ward',
+      'Address',
+      'PostalCode',
+      'Category',
+      'LegalVerification',
+      'EffectiveStatus',
+      'IsStale',
+      'TotalCapacity',
+      'AvailableSpaces',
+      'ConfidencePercent',
+      'Latitude',
+      'Longitude',
+      'LastObservedAt',
+    ];
+
+    const rows = filteredZones.map((z) =>
+      [
+        z.id,
+        z.slug,
+        z.name,
+        z.localityShort,
+        z.address,
+        z.postalCode,
+        z.category,
+        z.verificationStatus,
+        z.status,
+        z.isStale,
+        z.totalCapacity,
+        z.availableSpaces ?? '',
+        z.confidencePercent ?? '',
+        z.latitude,
+        z.longitude,
+        z.lastObservedAt ?? '',
+      ]
+        .map(sanitizeCsvCell)
+        .join(',')
     );
+
+    const csvContent = [headers.map(sanitizeCsvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `sthalsync-nagpur-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+
+    showAdminToast(`Exported ${filteredZones.length} Nagpur parking location(s) to CSV.`);
   };
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setStatusFilter('ALL');
     setCategoryFilter('ALL');
-    setForceEmpty(false);
   };
 
   return (
     <AdminLayout
       activeSection="inventory"
-      title="Parking Inventory"
-      subtitle="Manage registered parking zones, capacity, and verification metadata (Demo)."
-      mobileSubtitle={`${zones.length} Demo Zones · Prototype Only`}
+      title="Nagpur Parking Inventory"
+      subtitle="Register Nagpur locations (UNVERIFIED / UNKNOWN), configure vehicle spaces, verify legal authority, and record observations."
+      mobileSubtitle={`${zones.length} Nagpur Location(s)`}
       hideNotificationsOnMobile
       mobileHeaderAction={
         <button
@@ -126,8 +199,8 @@ export function AdminInventoryPage() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search zone ID or name..."
-                  aria-label="Search zone ID or name"
+                  placeholder="Search slug, name, or ward..."
+                  aria-label="Search zone slug, name, or ward"
                   className="w-full min-h-10 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface placeholder:text-on-surface-variant font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
@@ -159,29 +232,22 @@ export function AdminInventoryPage() {
                 className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="ALL">Category: All</option>
-                <option value="Multi-Bay">Multi-Bay</option>
-                <option value="Curbside">Curbside</option>
-                <option value="Surface Lot">Surface Lot</option>
-                <option value="EV Hub">EV Hub</option>
+                <option value="ON_STREET_CURB">On-Street Curb</option>
+                <option value="OFF_STREET_LOT">Off-Street Lot</option>
+                <option value="MULTI_LEVEL">Multi-Level</option>
+                <option value="METRO_PARK_AND_RIDE">Metro Park &amp; Ride</option>
+                <option value="EV_HUB">EV Hub</option>
               </select>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-pressed={forceEmpty}
-                onClick={() => setForceEmpty((prev) => !prev)}
-                className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-sm"
-              >
-                {forceEmpty ? 'Show Inventory' : 'Empty State'}
-              </button>
-              <button
-                type="button"
-                onClick={handleExportDemoCsv}
+                onClick={handleExportCsv}
                 className="min-h-10 px-3.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-lg flex items-center gap-1.5 hover:border-primary"
               >
                 <MaterialIcon name="download" size={18} />
-                <span>Export Inventory</span>
+                <span>Export CSV</span>
               </button>
               <button
                 type="button"
@@ -189,7 +255,7 @@ export function AdminInventoryPage() {
                 className="min-h-10 px-4 rounded bg-primary text-on-primary font-label text-label-lg flex items-center gap-1.5 hover:bg-primary-container dark:hover:text-on-primary-container"
               >
                 <MaterialIcon name="add" size={18} />
-                <span>Add Parking Zone</span>
+                <span>Add Nagpur Zone</span>
               </button>
             </div>
           </section>
@@ -201,8 +267,9 @@ export function AdminInventoryPage() {
           >
             <AdminInventoryTable
               zones={filteredZones}
-              selectedZoneId={selectedZone.id}
-              forceEmpty={forceEmpty}
+              totalCount={zones.length}
+              selectedZoneId={selectedZone?.id ?? ''}
+              loading={loading}
               variant="desktop"
               onSelectZone={setSelectedZoneId}
               onEditZone={handleOpenEdit}
@@ -213,18 +280,27 @@ export function AdminInventoryPage() {
               <AdminZoneInspector
                 mode="inventory"
                 zone={selectedZone}
-                onEditZone={() => handleOpenEdit(selectedZone)}
+                onEditZone={() => selectedZone && handleOpenEdit(selectedZone)}
+                onUpdateVerification={async (zoneId, payload) => {
+                  await updateLegalVerification(zoneId, payload);
+                }}
+                onAddSpace={addParkingSpace}
+                onRecordObservation={recordObservation}
               />
             </div>
           </section>
 
-          {/* Inline Prototype Zone Editor */}
           <AdminZoneEditor
             mode={editorMode}
             zone={selectedZone}
             variant="desktop"
             onModeChange={setEditorMode}
-            onSave={saveDemoZone}
+            onCreateZone={async (draft) => {
+              await createZone(draft);
+            }}
+            onUpdateZoneMetadata={async (zoneId, draft) => {
+              await updateZoneMetadata(zoneId, draft);
+            }}
           />
         </>
       ) : (
@@ -241,8 +317,8 @@ export function AdminInventoryPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search zone ID or name..."
-                aria-label="Search zone ID or name"
+                placeholder="Search slug, name, or ward..."
+                aria-label="Search zone slug, name, or ward"
                 className="w-full min-h-11 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -275,22 +351,35 @@ export function AdminInventoryPage() {
                 className="min-h-10 px-2.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-label text-label-sm focus:outline-none focus:border-primary"
               >
                 <option value="ALL">Category: All</option>
-                <option value="Multi-Bay">Multi-Bay</option>
-                <option value="Curbside">Curbside</option>
-                <option value="Surface Lot">Surface Lot</option>
-                <option value="EV Hub">EV Hub</option>
+                <option value="ON_STREET_CURB">On-Street Curb</option>
+                <option value="OFF_STREET_LOT">Off-Street Lot</option>
+                <option value="MULTI_LEVEL">Multi-Level</option>
+                <option value="METRO_PARK_AND_RIDE">Metro Park &amp; Ride</option>
+                <option value="EV_HUB">EV Hub</option>
               </select>
             </div>
           </div>
 
           <AdminInventoryTable
             zones={filteredZones}
-            selectedZoneId={selectedZone.id}
-            forceEmpty={forceEmpty}
+            totalCount={zones.length}
+            selectedZoneId={selectedZone?.id ?? ''}
+            loading={loading}
             variant="mobile"
             onSelectZone={setSelectedZoneId}
             onEditZone={handleOpenEdit}
             onResetFilters={handleResetFilters}
+          />
+
+          <AdminZoneInspector
+            mode="inventory"
+            zone={selectedZone}
+            onEditZone={() => selectedZone && handleOpenEdit(selectedZone)}
+            onUpdateVerification={async (zoneId, payload) => {
+              await updateLegalVerification(zoneId, payload);
+            }}
+            onAddSpace={addParkingSpace}
+            onRecordObservation={recordObservation}
           />
 
           <AdminZoneEditor
@@ -300,7 +389,12 @@ export function AdminInventoryPage() {
             openOnMobile={mobileEditorOpen}
             onCloseMobile={() => setMobileEditorOpen(false)}
             onModeChange={setEditorMode}
-            onSave={saveDemoZone}
+            onCreateZone={async (draft) => {
+              await createZone(draft);
+            }}
+            onUpdateZoneMetadata={async (zoneId, draft) => {
+              await updateZoneMetadata(zoneId, draft);
+            }}
           />
         </>
       )}

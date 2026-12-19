@@ -1,0 +1,214 @@
+import type { ReactNode } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { MaterialIcon } from '@/components/MaterialIcon';
+import { AuthButton } from '@/components/auth/AuthButton';
+import { useAuth } from '@/context/AuthContext';
+import type { UserRole } from '@/types/auth';
+
+function AuthGateCard({
+  tag,
+  title,
+  message,
+  iconName,
+  primaryAction,
+  secondaryLink,
+}: {
+  tag: string;
+  title: string;
+  message: string;
+  iconName: string;
+  primaryAction?: { label: string; onClick: () => void };
+  secondaryLink?: { label: string; to: string };
+}) {
+  return (
+    <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-6 flex flex-col gap-5 animate-surface-enter">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <MaterialIcon name={iconName} size={22} />
+          </div>
+          <div>
+            <span className="font-mono text-mono-sm text-primary block">
+              {tag}
+            </span>
+            <h1 className="font-headline text-headline-md text-on-surface">
+              {title}
+            </h1>
+          </div>
+        </div>
+
+        <p className="font-body text-body-sm text-on-surface-variant">
+          {message}
+        </p>
+
+        <div className="flex flex-col gap-2.5">
+          {primaryAction ? (
+            <AuthButton variant="primary" onClick={primaryAction.onClick}>
+              {primaryAction.label}
+            </AuthButton>
+          ) : null}
+          {secondaryLink ? (
+            <Link
+              to={secondaryLink.to}
+              className="w-full min-h-11 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container hover:border-primary transition-colors duration-state-change"
+            >
+              <MaterialIcon name="arrow_back" size={18} />
+              <span>{secondaryLink.label}</span>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AuthLoadingScreen() {
+  return (
+    <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
+      <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-6 py-5 flex items-center gap-3.5">
+        <div className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <SthalSyncBrandMark size={18} variant="desktop" />
+        </div>
+        <div className="flex items-center gap-2.5">
+          <MaterialIcon name="progress_activity" size={18} className="spin-icon text-primary" />
+          <span className="font-mono text-mono-sm text-on-surface">
+            VERIFYING AUTHENTICATION SESSION...
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ProtectedRouteProps {
+  children: ReactNode;
+  allowedRoles?: UserRole[];
+  requireVerifiedEmployee?: boolean;
+  requireRegisteredProfile?: boolean;
+}
+
+export function ProtectedRoute({
+  children,
+  allowedRoles,
+  requireVerifiedEmployee = true,
+  requireRegisteredProfile = true,
+}: ProtectedRouteProps) {
+  const location = useLocation();
+  const {
+    loading,
+    isAuthenticated,
+    backendUser,
+    profileStatus,
+    authError,
+    refreshProfile,
+    logout,
+  } = useAuth();
+
+  if (loading || (isAuthenticated && profileStatus === 'loading')) {
+    return <AuthLoadingScreen />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (requireRegisteredProfile && profileStatus === 'missing_profile') {
+    return (
+      <Navigate
+        to="/register"
+        state={{ from: location, completeProfile: true }}
+        replace
+      />
+    );
+  }
+
+  if (requireRegisteredProfile && !backendUser) {
+    return (
+      <AuthGateCard
+        tag="BACKEND VERIFICATION REQUIRED"
+        title="Profile Synchronization Unavailable"
+        iconName="cloud_off"
+        message={
+          authError ||
+          'Your Firebase session could not be verified with the SthalSync backend API. Restricted routes remain locked until server-side role verification succeeds.'
+        }
+        primaryAction={{
+          label: 'Retry Verification',
+          onClick: () => {
+            void refreshProfile();
+          },
+        }}
+        secondaryLink={{ label: 'Return to Explore', to: '/explore' }}
+      />
+    );
+  }
+
+  if (allowedRoles && backendUser && !allowedRoles.includes(backendUser.role)) {
+    return (
+      <AuthGateCard
+        tag="HTTP 403 · ACCESS RESTRICTED"
+        title="Administrator Privileges Required"
+        iconName="gpp_bad"
+        message="This console is restricted to verified Nagpur municipal personnel and administrators. Role checks are enforced by the backend API."
+        primaryAction={{
+          label: 'Sign Out',
+          onClick: () => {
+            void logout();
+          },
+        }}
+        secondaryLink={{ label: 'Return to Explore', to: '/explore' }}
+      />
+    );
+  }
+
+  if (
+    requireVerifiedEmployee &&
+    backendUser?.role === 'GOV_EMPLOYEE' &&
+    backendUser.employee_verification_status !== 'VERIFIED'
+  ) {
+    return (
+      <AuthGateCard
+        tag={`EMPLOYEE STATUS · ${backendUser.employee_verification_status}`}
+        title="Identity Verification Pending"
+        iconName="hourglass_top"
+        message="Your government employee onboarding request is awaiting administrator approval before operational and administrative consoles can be unlocked."
+        primaryAction={{
+          label: 'Check Approval Status',
+          onClick: () => {
+            void refreshProfile();
+          },
+        }}
+        secondaryLink={{ label: 'Return to Explore', to: '/explore' }}
+      />
+    );
+  }
+
+  return <>{children}</>;
+}
+
+export function GuestRoute({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const { loading, isAuthenticated, isProfileRegistered, backendUser, profileStatus } =
+    useAuth();
+
+  if (loading || (isAuthenticated && profileStatus === 'loading')) {
+    return <AuthLoadingScreen />;
+  }
+
+  // Only redirect away from auth screens when BOTH Firebase session and SthalSync DB profile exist.
+  if (isAuthenticated && isProfileRegistered && backendUser) {
+    const state = location.state as { from?: { pathname?: string } } | null;
+    const requestedPath = state?.from?.pathname;
+    if (requestedPath && !['/login', '/register', '/forgot-password'].includes(requestedPath)) {
+      return <Navigate to={requestedPath} replace />;
+    }
+    const isOpsAllowed =
+      backendUser.role === 'ADMIN' ||
+      (backendUser.role === 'GOV_EMPLOYEE' &&
+        backendUser.employee_verification_status === 'VERIFIED');
+    return <Navigate to={isOpsAllowed ? '/admin/overview' : '/explore'} replace />;
+  }
+
+  return <>{children}</>;
+}

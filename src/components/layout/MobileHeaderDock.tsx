@@ -17,6 +17,7 @@ interface MobileHeaderDockProps {
   onFilterChange: (next: ZoneFilterId) => void;
   unreadAlerts: boolean;
   onToggleNotifications: () => void;
+  onOpenAccount?: () => void;
 }
 
 const MOBILE_FILTERS: Array<{ id: ZoneFilterId; label: string }> = [
@@ -39,6 +40,7 @@ export function MobileHeaderDock({
   onFilterChange,
   unreadAlerts,
   onToggleNotifications,
+  onOpenAccount,
 }: MobileHeaderDockProps) {
   const { isDark, toggleTheme } = useTheme();
   const vehicleIconName =
@@ -62,7 +64,7 @@ export function MobileHeaderDock({
               SthalSync
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant truncate block mt-0.5">
-              BENGALURU CENTRAL
+              NAGPUR · MAHARASHTRA
             </span>
           </div>
         </div>
@@ -99,6 +101,17 @@ export function MobileHeaderDock({
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-available" />
             ) : null}
           </button>
+
+          {onOpenAccount ? (
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              aria-label="Driver account and reports"
+              className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary flex items-center justify-center"
+            >
+              <MaterialIcon name="person" size={18} />
+            </button>
+          ) : null}
         </div>
       </div>
 

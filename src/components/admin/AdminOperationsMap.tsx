@@ -1,25 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import {
-  ImageOverlay,
-  MapContainer,
-  Marker,
-  Pane,
-  Polygon,
-  useMap,
-} from 'react-leaflet';
-import satDarkJadeUrl from '@/assets/map_satellite_dark_jade.jpg';
-import satLightTealUrl from '@/assets/map_satellite_teal.jpg';
+import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
 import {
+  DEFAULT_DESKTOP_ZOOM,
+  DEFAULT_MOBILE_ZOOM,
   DESKTOP_MAP_CENTER,
   MAP_BOUNDS,
   MOBILE_MAP_CENTER,
-  SATELLITE_IMAGE_BOUNDS,
-} from '@/data/bengaluruCartography';
+} from '@/data/nagpurCartography';
 import type { AdminCitizenReport, AdminParkingZone } from '@/types/admin';
-import type { LatLngTuple } from '@/types/parking';
 
 interface AdminOperationsMapProps {
   zones: AdminParkingZone[];
@@ -28,13 +19,6 @@ interface AdminOperationsMapProps {
   onSelectTarget: (targetId: string) => void;
   isMobile: boolean;
 }
-
-const WASH_POLYGON: LatLngTuple[] = [
-  [SATELLITE_IMAGE_BOUNDS[0][0], SATELLITE_IMAGE_BOUNDS[0][1]],
-  [SATELLITE_IMAGE_BOUNDS[1][0], SATELLITE_IMAGE_BOUNDS[0][1]],
-  [SATELLITE_IMAGE_BOUNDS[1][0], SATELLITE_IMAGE_BOUNDS[1][1]],
-  [SATELLITE_IMAGE_BOUNDS[0][0], SATELLITE_IMAGE_BOUNDS[1][1]],
-];
 
 function MapResizeSync({
   isMobile,
@@ -51,7 +35,7 @@ function MapResizeSync({
       map.invalidateSize({ animate: false });
       map.setView(
         isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER,
-        isMobile ? 15.0 : 15.65,
+        isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM,
         { animate: false }
       );
     }, 60);
@@ -81,13 +65,14 @@ function makeAdminZoneIcon(
             ? '#5EEAD4'
             : '#00433C'
           : isDark
-            ? '#9DBAB2'
-            : '#6F7977';
+            ? '#FBBF24'
+            : '#B45309';
 
+  const shortName = zone.name.length > 18 ? `${zone.name.slice(0, 16)}…` : zone.name;
   const label =
-    zone.status === 'AVAILABLE'
-      ? `${zone.id} · ${zone.availableSpaces ?? 0} FREE`
-      : `${zone.id} · ${zone.status}`;
+    zone.status === 'AVAILABLE' && zone.availableSpaces !== null
+      ? `${shortName} · ${zone.availableSpaces} FREE`
+      : `${shortName} · ${zone.status}`;
 
   const bg = selected
     ? isDark
@@ -148,7 +133,7 @@ function makeIssueIcon(
     html: `
       <div style="transform: translate(-50%, -50%) ${selected ? 'scale(1.07)' : 'scale(1)'}; display:inline-flex; align-items:center; gap:5px; padding:${isMobile ? '3px 8px' : '4px 10px'}; border-radius:4px; background:${bg}; color:${fg}; border:${selected ? '2px' : '1px'} solid ${border}; box-shadow:0 4px 10px rgba(0,0,0,0.24); font-family:'Spline Sans Mono', monospace; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer;">
         <span class="material-symbols-outlined" style="font-size:14px; line-height:1;">flag</span>
-        <span>${isMobile ? report.id : `ISSUE · ${report.id}`}</span>
+        <span>${isMobile ? 'ISSUE' : `ISSUE · ${report.zoneShort}`}</span>
       </div>
     `,
   });
@@ -164,37 +149,27 @@ export function AdminOperationsMap({
   const { isDark } = useTheme();
   const mapRef = useRef<L.Map | null>(null);
 
-  const visibleZones = useMemo(
-    () => (isMobile ? zones.slice(0, 2) : zones.slice(0, 4)),
-    [zones, isMobile]
-  );
-
-  const pinnedIssues = useMemo(
-    () => issueReports.filter((r) => Boolean(r.mapPosition)).slice(0, 1),
-    [issueReports]
-  );
-
-  const handleResetView = () => {
-    mapRef.current?.setView(
+  const handleRecenter = () => {
+    mapRef.current?.flyTo(
       isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER,
-      isMobile ? 15.0 : 15.65,
-      { animate: true }
+      isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM,
+      { duration: 0.24 }
     );
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-surface-container">
+    <div className="relative w-full h-full overflow-hidden rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest">
       <MapContainer
         center={isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER}
-        zoom={isMobile ? 15.0 : 15.65}
-        minZoom={14.5}
-        maxZoom={18}
+        zoom={isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM}
+        minZoom={11}
+        maxZoom={19}
         zoomSnap={0.25}
         maxBounds={MAP_BOUNDS}
         maxBoundsViscosity={0.85}
         zoomControl={false}
-        attributionControl={false}
-        className="w-full h-full z-0"
+        attributionControl
+        className={`w-full h-full z-0 ${isDark ? 'ss-osm-dark' : ''}`}
       >
         <MapResizeSync
           isMobile={isMobile}
@@ -203,83 +178,85 @@ export function AdminOperationsMap({
           }}
         />
 
-        <Pane name="admin-sat-base" style={{ zIndex: 210 }}>
-          <ImageOverlay
-            url={isDark ? satDarkJadeUrl : satLightTealUrl}
-            bounds={SATELLITE_IMAGE_BOUNDS}
-            opacity={1}
-          />
-        </Pane>
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
+        />
 
-        <Pane name="admin-sat-wash" style={{ zIndex: 220 }}>
-          <Polygon
-            positions={WASH_POLYGON}
-            pathOptions={{
-              stroke: false,
-              fillColor: isDark ? '#040C0B' : '#F2FBF7',
-              fillOpacity: isDark ? 0.16 : 0.14,
-              interactive: false,
+        {zones.map((zone) => (
+          <Marker
+            key={`${zone.id}-${zone.status}-${zone.availableSpaces ?? 'na'}-${selectedTargetId === zone.id}-${isDark}`}
+            position={zone.mapPosition}
+            icon={makeAdminZoneIcon(
+              zone,
+              selectedTargetId === zone.id,
+              isDark,
+              isMobile
+            )}
+            zIndexOffset={selectedTargetId === zone.id ? 400 : 120}
+            eventHandlers={{
+              click: () => onSelectTarget(zone.id),
             }}
           />
-        </Pane>
+        ))}
 
-        {visibleZones.map((zone) => {
-          const isSelected = selectedTargetId === zone.id;
-          return (
+        {issueReports
+          .filter(
+            (rpt) =>
+              rpt.mapPosition &&
+              (rpt.status === 'PENDING' || rpt.status === 'UNDER_REVIEW')
+          )
+          .map((rpt) => (
             <Marker
-              key={`${zone.id}-${zone.status}-${isSelected}-${isDark}-${isMobile}`}
-              position={zone.mapPosition}
-              icon={makeAdminZoneIcon(zone, isSelected, isDark, isMobile)}
-              zIndexOffset={isSelected ? 500 : 300}
-              eventHandlers={{
-                click: () => onSelectTarget(zone.id),
-              }}
-            />
-          );
-        })}
-
-        {pinnedIssues.map((rpt) => {
-          if (!rpt.mapPosition) return null;
-          const isSelected = selectedTargetId === rpt.id;
-          return (
-            <Marker
-              key={`${rpt.id}-${isSelected}-${isDark}-${isMobile}`}
-              position={rpt.mapPosition}
-              icon={makeIssueIcon(rpt, isSelected, isDark, isMobile)}
-              zIndexOffset={isSelected ? 600 : 400}
+              key={`${rpt.id}-${selectedTargetId === rpt.id}-${isDark}`}
+              position={rpt.mapPosition!}
+              icon={makeIssueIcon(
+                rpt,
+                selectedTargetId === rpt.id,
+                isDark,
+                isMobile
+              )}
+              zIndexOffset={selectedTargetId === rpt.id ? 450 : 220}
               eventHandlers={{
                 click: () => onSelectTarget(rpt.id),
               }}
             />
-          );
-        })}
+          ))}
       </MapContainer>
 
-      {/* Lightweight Map Controls positioned over open park left corner */}
-      <div className="absolute left-3 bottom-3 z-[400] flex flex-col gap-1">
+      {zones.length === 0 ? (
+        <div className="absolute top-3 left-3 z-20 rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container/95 px-3 py-2 pointer-events-none">
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            NAGPUR · 0 REGISTERED LOCATIONS
+          </span>
+        </div>
+      ) : null}
+
+      <div className="absolute right-3 bottom-3 z-20 flex flex-col gap-1.5">
         <button
           type="button"
-          onClick={() => mapRef.current?.zoomIn(0.5)}
-          aria-label="Zoom in operations map"
-          className="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container-low/95 text-on-surface flex items-center justify-center shadow hover:border-primary"
+          onClick={() => mapRef.current?.zoomIn()}
+          aria-label="Zoom in map"
+          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
         >
-          <MaterialIcon name="add" size={16} />
+          <MaterialIcon name="add" size={18} />
         </button>
         <button
           type="button"
-          onClick={() => mapRef.current?.zoomOut(0.5)}
-          aria-label="Zoom out operations map"
-          className="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container-low/95 text-on-surface flex items-center justify-center shadow hover:border-primary"
+          onClick={() => mapRef.current?.zoomOut()}
+          aria-label="Zoom out map"
+          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
         >
-          <MaterialIcon name="remove" size={16} />
+          <MaterialIcon name="remove" size={18} />
         </button>
         <button
           type="button"
-          onClick={handleResetView}
-          aria-label="Recenter operations map"
-          className="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container-low/95 text-on-surface flex items-center justify-center shadow hover:border-primary"
+          onClick={handleRecenter}
+          aria-label="Recenter operations map on Nagpur"
+          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary hover:border-primary flex items-center justify-center transition-colors duration-state-change"
         >
-          <MaterialIcon name="my_location" size={16} />
+          <MaterialIcon name="my_location" size={18} />
         </button>
       </div>
     </div>

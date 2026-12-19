@@ -11,67 +11,69 @@ import { cn } from '@/utils/cn';
 
 export function AdminReportsPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const { reports, selectedReportId, setSelectedReportId, updateReportReview } =
-    useAdmin();
+  const {
+    reports,
+    loading,
+    wardFilter,
+    selectedReportId,
+    setSelectedReportId,
+    updateReportReview,
+  } = useAdmin();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | AdminReportStatus>(
     'ALL'
   );
-  const [forceEmpty, setForceEmpty] = useState(false);
+
+  const wardReports = useMemo(() => {
+    if (wardFilter === 'ALL') return reports;
+    return reports.filter((r) => r.zoneShort === wardFilter);
+  }, [reports, wardFilter]);
 
   const filteredReports = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return reports.filter((r) => {
+    return wardReports.filter((r) => {
       const matchQ =
         !q ||
         r.id.toLowerCase().includes(q) ||
         r.zoneName.toLowerCase().includes(q) ||
+        r.zoneShort.toLowerCase().includes(q) ||
         r.category.toLowerCase().includes(q);
       const matchSt = statusFilter === 'ALL' || r.status === statusFilter;
       return matchQ && matchSt;
     });
-  }, [reports, searchQuery, statusFilter]);
+  }, [wardReports, searchQuery, statusFilter]);
 
   const selectedReport = useMemo(
-    () => reports.find((r) => r.id === selectedReportId) ?? reports[0],
-    [reports, selectedReportId]
+    () =>
+      filteredReports.find((r) => r.id === selectedReportId) ??
+      wardReports.find((r) => r.id === selectedReportId) ??
+      filteredReports[0] ??
+      null,
+    [filteredReports, wardReports, selectedReportId]
   );
 
-  // KPI metrics reflect simulated admin review transitions dynamically
   const counts = useMemo(() => {
-    const baseTotal = 36 + reports.length;
-    const pendingDelta =
-      reports.filter((r) => r.status === 'PENDING').length - 1;
-    const verifiedDelta =
-      reports.filter((r) => r.status === 'VERIFIED').length - 1;
-    const resolvedDelta =
-      reports.filter((r) => r.status === 'RESOLVED').length - 2;
+    const open = wardReports.filter(
+      (r) => r.status === 'PENDING' || r.status === 'UNDER_REVIEW'
+    ).length;
+    const verified = wardReports.filter((r) => r.status === 'VERIFIED').length;
+    const resolved = wardReports.filter((r) => r.status === 'RESOLVED').length;
     return {
-      total: baseTotal,
-      pending: Math.max(0, 9 + pendingDelta),
-      verified: Math.max(0, 18 + verifiedDelta),
-      resolved: Math.max(0, 15 + resolvedDelta),
+      total: wardReports.length,
+      open,
+      verified,
+      resolved,
     };
-  }, [reports]);
+  }, [wardReports]);
 
   return (
     <AdminLayout
       activeSection="reports"
       title="Reports & Issues"
-      subtitle="Review citizen-submitted parking reports. Verification requires administrator review."
-      mobileSubtitle="Requires admin review · Does not auto-update zones"
+      subtitle="Review citizen-submitted Nagpur reports. Verification requires authorized operator decision."
+      mobileSubtitle="Citizen submissions · Never auto-updates zones"
       hideNotificationsOnMobile
-      desktopHeaderExtra={
-        <button
-          type="button"
-          aria-pressed={forceEmpty}
-          onClick={() => setForceEmpty((prev) => !prev)}
-          className="px-3 py-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-sm"
-        >
-          {forceEmpty ? 'Show Queue' : 'Empty State'}
-        </button>
-      }
     >
       {isDesktop ? (
         <>
@@ -81,23 +83,28 @@ export function AdminReportsPage() {
             className="grid grid-cols-4 gap-4"
           >
             <AdminKpiCard
-              label="Total Reports (Demo)"
-              value={String(counts.total)}
+              label="Total Reports"
+              value={loading ? '—' : String(counts.total)}
+              tagLabel="LIVE"
             />
             <AdminKpiCard
-              label="Pending Review (Demo)"
-              value={String(counts.pending)}
-              valueTone="restricted"
-              demoTagTone="restricted"
+              label="Open Review Queue"
+              value={loading ? '—' : String(counts.open)}
+              sublabel="PENDING + UNDER_REVIEW"
+              tagLabel="LIVE"
+              valueTone={counts.open > 0 ? 'restricted' : 'default'}
+              demoTagTone={counts.open > 0 ? 'restricted' : undefined}
             />
             <AdminKpiCard
-              label="Verified Reports (Demo)"
-              value={String(counts.verified)}
+              label="Verified Reports"
+              value={loading ? '—' : String(counts.verified)}
+              tagLabel="LIVE"
               valueTone="primary"
             />
             <AdminKpiCard
-              label="Resolved Issues (Demo)"
-              value={String(counts.resolved)}
+              label="Resolved Issues"
+              value={loading ? '—' : String(counts.resolved)}
+              tagLabel="LIVE"
               valueTone="available"
               demoTagTone="available"
             />
@@ -108,11 +115,11 @@ export function AdminReportsPage() {
             <div className="flex items-center gap-2">
               <MaterialIcon name="policy" size={18} className="text-primary" />
               <span className="font-body text-body-sm text-on-surface">
-                Citizen reports are not independent proof of parking availability and never auto-update a zone&apos;s status without administrator verification.
+                Citizen reports are never independent proof of parking availability and cannot auto-update any zone&apos;s availability or legal status.
               </span>
             </div>
             <span className="font-mono text-mono-sm text-on-surface-variant shrink-0">
-              DEMO DATA · UNVERIFIED
+              INVARIANT · ADMIN AUDIT
             </span>
           </div>
 
@@ -128,7 +135,7 @@ export function AdminReportsPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by report ID, zone, or category..."
+                placeholder="Filter by ID, Nagpur zone, or category..."
                 aria-label="Search citizen reports"
                 className="w-full min-h-9 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
@@ -136,7 +143,7 @@ export function AdminReportsPage() {
 
             <div className="flex items-center gap-1.5 flex-wrap">
               {(
-                ['ALL', 'PENDING', 'UNDER REVIEW', 'VERIFIED', 'REJECTED', 'RESOLVED'] as const
+                ['ALL', 'PENDING', 'UNDER_REVIEW', 'VERIFIED', 'REJECTED', 'RESOLVED'] as const
               ).map((st) => (
                 <button
                   key={st}
@@ -164,14 +171,14 @@ export function AdminReportsPage() {
             <div className="col-span-7 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden">
               <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
                 <span className="font-label text-label-lg text-on-surface">
-                  Citizen Issue Queue (Demo)
+                  Citizen Issue Queue
                 </span>
                 <span className="font-mono text-mono-sm text-on-surface-variant">
-                  {forceEmpty ? 0 : filteredReports.length} SAMPLE CATEGORIES
+                  {filteredReports.length} REPORT{filteredReports.length === 1 ? '' : 'S'}
                 </span>
               </div>
 
-              {forceEmpty || filteredReports.length === 0 ? (
+              {filteredReports.length === 0 ? (
                 <div className="p-10 flex flex-col items-center justify-center text-center gap-2">
                   <MaterialIcon
                     name="flag"
@@ -182,19 +189,22 @@ export function AdminReportsPage() {
                     No Citizen Reports
                   </h2>
                   <p className="font-body text-body-sm text-on-surface-variant">
-                    The demo report queue has no items matching this filter.
+                    {wardReports.length === 0
+                      ? 'No driver reports have been submitted for Nagpur locations yet.'
+                      : 'No submitted reports match your active search or status filter.'}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setStatusFilter('ALL');
-                      setForceEmpty(false);
-                    }}
-                    className="mt-1 px-4 min-h-9 rounded bg-primary text-on-primary font-label text-label-sm"
-                  >
-                    Restore Queue
-                  </button>
+                  {searchQuery || statusFilter !== 'ALL' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setStatusFilter('ALL');
+                      }}
+                      className="mt-1 px-4 min-h-9 rounded bg-primary text-on-primary font-label text-label-sm"
+                    >
+                      Clear Filters
+                    </button>
+                  ) : null}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -208,22 +218,19 @@ export function AdminReportsPage() {
                           Zone &amp; Category
                         </th>
                         <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
-                          DATE
+                          SUBMITTED
                         </th>
                         <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
-                          Evid.
+                          Claimed
                         </th>
                         <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
                           Status
-                        </th>
-                        <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
-                          Admin
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-outline-variant">
                       {filteredReports.map((rpt) => {
-                        const selected = rpt.id === selectedReport.id;
+                        const selected = rpt.id === selectedReport?.id;
                         return (
                           <tr
                             key={rpt.id}
@@ -237,33 +244,24 @@ export function AdminReportsPage() {
                             )}
                           >
                             <td className="px-3 py-3 font-mono text-mono-sm text-primary tabular-nums">
-                              {rpt.id}
+                              {rpt.id.slice(0, 8)}
                             </td>
                             <td className="px-3 py-3">
                               <span className="font-body text-body-sm text-on-surface block">
                                 {rpt.zoneName}
                               </span>
                               <span className="font-mono text-mono-sm text-on-surface-variant">
-                                {rpt.category}
+                                {rpt.zoneShort} · {rpt.category}
                               </span>
                             </td>
                             <td className="px-3 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                               {rpt.submittedDate}
                             </td>
-                            <td className="px-3 py-3">
-                              <span className="inline-flex w-7 h-7 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container items-center justify-center">
-                                <MaterialIcon
-                                  name="photo_camera"
-                                  size={16}
-                                  className="text-on-surface-variant"
-                                />
-                              </span>
+                            <td className="px-3 py-3 font-mono text-mono-sm text-on-surface-variant">
+                              {rpt.claimedCondition || '—'}
                             </td>
                             <td className="px-3 py-3">
                               <AdminStatusBadge status={rpt.status} />
-                            </td>
-                            <td className="px-3 py-3 font-body text-body-sm text-on-surface">
-                              {rpt.assignedAdmin}
                             </td>
                           </tr>
                         );
@@ -286,25 +284,29 @@ export function AdminReportsPage() {
         <>
           <div className="grid grid-cols-2 gap-2.5">
             <AdminKpiCard
-              label="Total (Demo)"
-              value={String(counts.total)}
+              label="Total Reports"
+              value={loading ? '—' : String(counts.total)}
+              tagLabel="LIVE"
               compact
             />
             <AdminKpiCard
-              label="Pending (Demo)"
-              value={String(counts.pending)}
-              valueTone="restricted"
+              label="Open Queue"
+              value={loading ? '—' : String(counts.open)}
+              tagLabel="LIVE"
+              valueTone={counts.open > 0 ? 'restricted' : 'default'}
               compact
             />
             <AdminKpiCard
-              label="Verified (Demo)"
-              value={String(counts.verified)}
+              label="Verified"
+              value={loading ? '—' : String(counts.verified)}
+              tagLabel="LIVE"
               valueTone="primary"
               compact
             />
             <AdminKpiCard
-              label="Resolved (Demo)"
-              value={String(counts.resolved)}
+              label="Resolved"
+              value={loading ? '—' : String(counts.resolved)}
+              tagLabel="LIVE"
               valueTone="available"
               compact
             />
@@ -316,28 +318,36 @@ export function AdminReportsPage() {
             onUpdateStatus={updateReportReview}
           />
 
-          <div className="flex flex-col gap-2.5">
-            {filteredReports
-              .filter((r) => r.id !== selectedReport.id)
-              .map((rpt) => (
-                <button
-                  key={rpt.id}
-                  type="button"
-                  onClick={() => setSelectedReportId(rpt.id)}
-                  className="w-full text-left rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <span className="font-mono text-mono-sm text-primary">
-                      {rpt.id} · {rpt.submittedDate.toUpperCase()}
-                    </span>
-                    <span className="font-body text-body-sm text-on-surface block truncate">
-                      {rpt.category} · {rpt.zoneShort}
-                    </span>
-                  </div>
-                  <AdminStatusBadge status={rpt.status} withBorder={false} />
-                </button>
-              ))}
-          </div>
+          {filteredReports.length === 0 ? (
+            <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-6 text-center">
+              <p className="font-body text-body-sm text-on-surface-variant">
+                No Nagpur citizen reports match this filter.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {filteredReports
+                .filter((r) => r.id !== selectedReport?.id)
+                .map((rpt) => (
+                  <button
+                    key={rpt.id}
+                    type="button"
+                    onClick={() => setSelectedReportId(rpt.id)}
+                    className="w-full text-left rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono text-mono-sm text-primary">
+                        {rpt.id.slice(0, 8)} · {rpt.submittedDate}
+                      </span>
+                      <span className="font-body text-body-sm text-on-surface block truncate">
+                        {rpt.category} · {rpt.zoneName}
+                      </span>
+                    </div>
+                    <AdminStatusBadge status={rpt.status} withBorder={false} />
+                  </button>
+                ))}
+            </div>
+          )}
         </>
       )}
     </AdminLayout>

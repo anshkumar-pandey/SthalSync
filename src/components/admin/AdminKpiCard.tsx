@@ -4,6 +4,7 @@ interface AdminKpiCardProps {
   label: string;
   value: string;
   sublabel?: string;
+  tagLabel?: string;
   demoTagTone?: 'primary' | 'available' | 'restricted';
   valueTone?: 'default' | 'available' | 'restricted' | 'primary';
   sublabelTone?: 'default' | 'available';
@@ -15,6 +16,7 @@ export function AdminKpiCard({
   label,
   value,
   sublabel,
+  tagLabel = 'LIVE',
   demoTagTone = 'primary',
   valueTone = 'default',
   sublabelTone = 'default',
@@ -78,8 +80,8 @@ export function AdminKpiCard({
         <span className="font-label text-label-sm text-on-surface-variant">
           {label}
         </span>
-        {!compact ? (
-          <span className={cn('font-mono text-mono-sm', demoClass)}>DEMO</span>
+        {!compact && tagLabel ? (
+          <span className={cn('font-mono text-mono-sm', demoClass)}>{tagLabel}</span>
         ) : null}
       </div>
 

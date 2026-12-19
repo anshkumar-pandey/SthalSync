@@ -1,0 +1,678 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { MaterialIcon } from '@/components/MaterialIcon';
+import { AdminKpiCard } from '@/components/admin/AdminKpiCard';
+import { useAdmin } from '@/context/AdminContext';
+import { useAuth } from '@/context/AuthContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { cn } from '@/utils/cn';
+
+function formatAuditTime(iso: string | null): string {
+  if (!iso) return 'Not recorded';
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso;
+  return new Date(parsed).toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function AdminGovernancePage() {
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const { backendUser } = useAuth();
+  const {
+    verifications,
+    invites,
+    auditLogs,
+    adminOnlyError,
+    loading,
+    issueEmployeeInvite,
+    decideEmployeeVerification,
+    showAdminToast,
+  } = useAdmin();
+
+  const [deptName, setDeptName] = useState('Nagpur Municipal Traffic Cell');
+  const [assignedWard, setAssignedWard] = useState('');
+  const [targetEmail, setTargetEmail] = useState('');
+  const [expiresHours, setExpiresHours] = useState('72');
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [generatedInvite, setGeneratedInvite] = useState<{
+    invite_id: string;
+    invite_code: string;
+    expires_at: string;
+  } | null>(null);
+
+  const [empStatusFilter, setEmpStatusFilter] = useState<
+    'ALL' | 'PENDING_APPROVAL' | 'VERIFIED' | 'REJECTED'
+  >('ALL');
+  const [decisionNotesByUser, setDecisionNotesByUser] = useState<
+    Record<string, string>
+  >({});
+  const [decisionBusyUser, setDecisionBusyUser] = useState<string | null>(null);
+  const [decisionError, setDecisionError] = useState<string | null>(null);
+
+  const [auditQuery, setAuditQuery] = useState('');
+
+  const pendingVerifications = useMemo(
+    () => verifications.filter((v) => v.status === 'PENDING_APPROVAL'),
+    [verifications]
+  );
+
+  const filteredVerifications = useMemo(() => {
+    if (empStatusFilter === 'ALL') return verifications;
+    return verifications.filter((v) => v.status === empStatusFilter);
+  }, [verifications, empStatusFilter]);
+
+  const activeInvitesCount = useMemo(() => {
+    const now = Date.now();
+    return invites.filter((inv) => {
+      if (inv.used_at) return false;
+      const exp = Date.parse(inv.expires_at);
+      return Number.isNaN(exp) ? true : exp > now;
+    }).length;
+  }, [invites]);
+
+  const filteredAuditLogs = useMemo(() => {
+    const q = auditQuery.trim().toLowerCase();
+    if (!q) return auditLogs;
+    return auditLogs.filter(
+      (log) =>
+        log.action.toLowerCase().includes(q) ||
+        log.target_type.toLowerCase().includes(q) ||
+        log.target_id.toLowerCase().includes(q) ||
+        log.summary.toLowerCase().includes(q) ||
+        (log.actor_name ?? '').toLowerCase().includes(q) ||
+        (log.actor_email ?? '').toLowerCase().includes(q)
+    );
+  }, [auditLogs, auditQuery]);
+
+  const handleIssueInvite = async (e: FormEvent) => {
+    e.preventDefault();
+    if (deptName.trim().length < 2) {
+      setInviteError('Department name must be at least 2 characters.');
+      return;
+    }
+    const hrs = Number.parseInt(expiresHours, 10);
+    if (Number.isNaN(hrs) || hrs < 1 || hrs > 720) {
+      setInviteError('Expiry must be between 1 and 720 hours.');
+      return;
+    }
+    setInviteError(null);
+    setInviteBusy(true);
+    try {
+      const created = await issueEmployeeInvite({
+        department_name: deptName.trim(),
+        assigned_ward: assignedWard.trim() || undefined,
+        target_email: targetEmail.trim() || undefined,
+        expires_in_hours: hrs,
+      });
+      setGeneratedInvite(created);
+      setAssignedWard('');
+      setTargetEmail('');
+    } catch (err) {
+      setInviteError(
+        err instanceof Error ? err.message : 'Unable to issue employee invite.'
+      );
+    } finally {
+      setInviteBusy(false);
+    }
+  };
+
+  const handleCopyInviteCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      showAdminToast('One-time invite code copied to clipboard.');
+    } catch {
+      showAdminToast(`Copy manually: ${code}`);
+    }
+  };
+
+  const handleDecideEmployee = async (
+    userId: string,
+    decision: 'VERIFIED' | 'REJECTED'
+  ) => {
+    const note = (decisionNotesByUser[userId] ?? '').trim();
+    if (note.length < 3) {
+      setDecisionError(
+        'Enter review notes (at least 3 characters) before recording an employee decision.'
+      );
+      return;
+    }
+    setDecisionError(null);
+    setDecisionBusyUser(userId);
+    try {
+      await decideEmployeeVerification(userId, decision, note);
+    } catch (err) {
+      setDecisionError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to record employee verification decision.'
+      );
+    } finally {
+      setDecisionBusyUser(null);
+    }
+  };
+
+  return (
+    <AdminLayout
+      activeSection="governance"
+      title="Employees & Audit Governance"
+      subtitle="ADMIN-only government employee verification queue, single-use onboarding invites, and audit trail."
+      mobileSubtitle="ADMIN-only onboarding, verification & audit logs"
+      hideRegionSelectorOnDesktop
+    >
+      {adminOnlyError ? (
+        <div
+          role="alert"
+          className="rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-4 py-3 flex items-center gap-2.5"
+        >
+          <MaterialIcon name="gpp_bad" size={18} />
+          <span className="font-body text-body-sm">{adminOnlyError}</span>
+        </div>
+      ) : null}
+
+      {/* Summary KPIs */}
+      <section
+        aria-label="Governance summary KPIs"
+        className={cn(
+          'grid gap-4',
+          isDesktop ? 'grid-cols-4' : 'grid-cols-2 gap-2.5'
+        )}
+      >
+        <AdminKpiCard
+          label="Pending Employee Approvals"
+          value={loading ? '—' : String(pendingVerifications.length)}
+          sublabel="AWAITING ADMIN DECISION"
+          tagLabel="LIVE"
+          demoTagTone={pendingVerifications.length > 0 ? 'restricted' : undefined}
+          valueTone={pendingVerifications.length > 0 ? 'restricted' : 'default'}
+          compact={!isDesktop}
+        />
+        <AdminKpiCard
+          label="Total Employee Records"
+          value={loading ? '—' : String(verifications.length)}
+          sublabel="ONBOARDED APPLICATIONS"
+          tagLabel="LIVE"
+          compact={!isDesktop}
+        />
+        <AdminKpiCard
+          label="Active Unused Invites"
+          value={loading ? '—' : String(activeInvitesCount)}
+          sublabel={`${invites.length} TOTAL ISSUED`}
+          tagLabel="LIVE"
+          demoTagTone="primary"
+          compact={!isDesktop}
+        />
+        <AdminKpiCard
+          label="Recorded Audit Events"
+          value={loading ? '—' : String(auditLogs.length)}
+          sublabel="LATEST 40 EVENTS"
+          tagLabel="LIVE"
+          demoTagTone="available"
+          compact={!isDesktop}
+        />
+      </section>
+
+      {/* Invite Form + Employee Verification Queue */}
+      <section
+        aria-label="Employee onboarding and verification"
+        className={cn(
+          'grid gap-5 items-start',
+          isDesktop ? 'grid-cols-12' : 'grid-cols-1'
+        )}
+      >
+        {/* Issue Single-Use Invite (4 cols on desktop) */}
+        <div
+          className={cn(
+            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3',
+            isDesktop ? 'col-span-4' : ''
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="font-mono text-mono-sm text-primary">
+                INVITE ISSUANCE · ADMIN ONLY
+              </span>
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Issue Employee Invite
+              </h2>
+            </div>
+            <MaterialIcon name="key" size={20} className="text-primary" />
+          </div>
+
+          <p className="font-body text-body-sm text-on-surface-variant">
+            Public employee self-registration is disabled. Issue a single-use invite code for verified municipal personnel.
+          </p>
+
+          {inviteError ? (
+            <div
+              role="alert"
+              className="rounded border border-restricted bg-restricted-container/60 text-on-restricted-container px-3 py-2 font-body text-body-sm"
+            >
+              {inviteError}
+            </div>
+          ) : null}
+
+          {generatedInvite ? (
+            <div className="rounded border border-available bg-available-container/60 text-on-available-container p-3 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm font-semibold">
+                  ONE-TIME INVITE CODE (SHOWN ONCE)
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopyInviteCode(generatedInvite.invite_code)
+                  }
+                  className="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm"
+                >
+                  Copy
+                </button>
+              </div>
+              <code className="font-mono text-body-sm break-all select-all">
+                {generatedInvite.invite_code}
+              </code>
+              <span className="font-mono text-mono-sm">
+                Expires: {formatAuditTime(generatedInvite.expires_at)}
+              </span>
+            </div>
+          ) : null}
+
+          <form onSubmit={handleIssueInvite} className="flex flex-col gap-3">
+            <div>
+              <label
+                htmlFor="invite-dept"
+                className="font-mono text-mono-sm text-on-surface-variant block mb-1"
+              >
+                DEPARTMENT NAME *
+              </label>
+              <input
+                id="invite-dept"
+                type="text"
+                required
+                value={deptName}
+                onChange={(e) => setDeptName(e.target.value)}
+                className="w-full min-h-9 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="invite-ward"
+                className="font-mono text-mono-sm text-on-surface-variant block mb-1"
+              >
+                ASSIGNED NAGPUR WARD (OPTIONAL)
+              </label>
+              <input
+                id="invite-ward"
+                type="text"
+                value={assignedWard}
+                onChange={(e) => setAssignedWard(e.target.value)}
+                placeholder="e.g. Sitabuldi / Dharampeth"
+                className="w-full min-h-9 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="invite-email"
+                className="font-mono text-mono-sm text-on-surface-variant block mb-1"
+              >
+                TARGET EMAIL RESTRICTION (OPTIONAL)
+              </label>
+              <input
+                id="invite-email"
+                type="email"
+                value={targetEmail}
+                onChange={(e) => setTargetEmail(e.target.value)}
+                placeholder="officer@nmcnagpur.gov.in"
+                className="w-full min-h-9 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="invite-hours"
+                className="font-mono text-mono-sm text-on-surface-variant block mb-1"
+              >
+                EXPIRY (HOURS, 1–720)
+              </label>
+              <input
+                id="invite-hours"
+                type="number"
+                min={1}
+                max={720}
+                required
+                value={expiresHours}
+                onChange={(e) => setExpiresHours(e.target.value)}
+                className="w-full min-h-9 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={inviteBusy}
+              className="min-h-10 px-4 rounded bg-primary text-on-primary font-label text-label-lg disabled:opacity-60"
+            >
+              {inviteBusy ? 'Issuing Invite...' : 'Generate Single-Use Invite'}
+            </button>
+          </form>
+
+          {/* Issued Invites Metadata */}
+          <div className="pt-2 border-t border-outline-variant flex flex-col gap-2">
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              RECENTLY ISSUED INVITES ({invites.length})
+            </span>
+            {invites.length === 0 ? (
+              <p className="font-body text-body-sm text-on-surface-variant">
+                No employee invites issued yet.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto">
+                {invites.slice(0, 10).map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="p-2 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-body text-body-sm text-on-surface block truncate">
+                        {inv.department_name}
+                      </span>
+                      <span className="font-mono text-mono-sm text-on-surface-variant block truncate">
+                        {inv.target_email || 'Any invited email'} · Exp{' '}
+                        {formatAuditTime(inv.expires_at)}
+                      </span>
+                    </div>
+                    <span
+                      className={cn(
+                        'font-mono text-mono-sm px-2 py-0.5 rounded-sm shrink-0',
+                        inv.used_at
+                          ? 'bg-surface-container text-on-surface-variant'
+                          : 'bg-available-container text-on-available-container'
+                      )}
+                    >
+                      {inv.used_at ? 'USED' : 'ACTIVE'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Employee Verification Queue (8 cols on desktop) */}
+        <div
+          className={cn(
+            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3',
+            isDesktop ? 'col-span-8' : ''
+          )}
+        >
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <span className="font-mono text-mono-sm text-primary">
+                IDENTITY VERIFICATION QUEUE
+              </span>
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Government Employee Onboarding Applications
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(
+                ['ALL', 'PENDING_APPROVAL', 'VERIFIED', 'REJECTED'] as const
+              ).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  aria-pressed={empStatusFilter === st}
+                  onClick={() => setEmpStatusFilter(st)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-sm font-mono text-mono-sm',
+                    empStatusFilter === st
+                      ? 'bg-primary text-on-primary'
+                      : 'border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant'
+                  )}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {decisionError ? (
+            <div
+              role="alert"
+              className="rounded border border-restricted bg-restricted-container/60 text-on-restricted-container px-3 py-2 font-body text-body-sm"
+            >
+              {decisionError}
+            </div>
+          ) : null}
+
+          {filteredVerifications.length === 0 ? (
+            <div className="p-8 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container flex flex-col items-center text-center gap-2">
+              <MaterialIcon
+                name="badge"
+                size={28}
+                className="text-on-surface-variant"
+              />
+              <span className="font-label text-label-lg text-on-surface">
+                No Employee Verification Records
+              </span>
+              <p className="font-body text-body-sm text-on-surface-variant max-w-md">
+                {verifications.length === 0
+                  ? 'No government employee onboarding submissions exist yet.'
+                  : 'No employee onboarding records match the selected status filter.'}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {filteredVerifications.map((emp) => {
+                const isSelf = backendUser?.user_id === emp.user_id;
+                const isBusy = decisionBusyUser === emp.user_id;
+                const draftNotes =
+                  decisionNotesByUser[emp.user_id] ?? emp.review_notes ?? '';
+
+                return (
+                  <div
+                    key={emp.verification_id}
+                    className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-3.5 flex flex-col gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-label text-label-lg text-on-surface">
+                            {emp.full_name}
+                          </span>
+                          <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container-lowest dark:bg-surface-container-low border border-outline-variant text-primary">
+                            {emp.employee_code}
+                          </span>
+                        </div>
+                        <span className="font-body text-body-sm text-on-surface-variant block">
+                          {emp.department_name}
+                          {emp.designation ? ` · ${emp.designation}` : ''}
+                        </span>
+                        <span className="font-mono text-mono-sm text-on-surface-variant block">
+                          {emp.email || 'No email'} · Consent:{' '}
+                          {emp.consent_recorded_at
+                            ? formatAuditTime(emp.consent_recorded_at)
+                            : 'Not recorded'}
+                        </span>
+                      </div>
+
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          emp.status === 'VERIFIED'
+                            ? 'border-available text-available'
+                            : emp.status === 'REJECTED'
+                              ? 'border-restricted text-restricted'
+                              : 'border-primary text-primary'
+                        )}
+                      >
+                        {emp.status}
+                      </span>
+                    </div>
+
+                    {isSelf ? (
+                      <p className="font-mono text-mono-sm text-on-surface-variant">
+                        SELF-APPROVAL BLOCKED: Another administrator must decide your own verification record.
+                      </p>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        <input
+                          type="text"
+                          value={draftNotes}
+                          onChange={(e) =>
+                            setDecisionNotesByUser((prev) => ({
+                              ...prev,
+                              [emp.user_id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Verification review notes (min 3 chars)..."
+                          aria-label={`Verification review notes for ${emp.full_name}`}
+                          className="w-full min-h-9 px-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+                        />
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              void handleDecideEmployee(emp.user_id, 'VERIFIED')
+                            }
+                            className="px-3 min-h-9 rounded bg-available text-on-primary font-label text-label-sm disabled:opacity-60"
+                          >
+                            Approve (VERIFIED)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              void handleDecideEmployee(emp.user_id, 'REJECTED')
+                            }
+                            className="px-3 min-h-9 rounded border border-restricted text-restricted hover:bg-restricted-container/40 font-label text-label-sm disabled:opacity-60"
+                          >
+                            Reject
+                          </button>
+                          {emp.reviewed_at ? (
+                            <span className="font-mono text-mono-sm text-on-surface-variant">
+                              Last decided {formatAuditTime(emp.reviewed_at)}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Append-Only Audit Log Trail */}
+      <section
+        aria-label="Administrative audit trail"
+        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden flex flex-col"
+      >
+        <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <span className="font-mono text-mono-sm text-primary">
+              APPEND-ONLY AUDIT TRAIL
+            </span>
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Recorded Authority Actions ({filteredAuditLogs.length})
+            </h2>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <MaterialIcon
+              name="search"
+              size={18}
+              className="text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <input
+              type="search"
+              value={auditQuery}
+              onChange={(e) => setAuditQuery(e.target.value)}
+              placeholder="Filter by action, actor, or target..."
+              aria-label="Filter audit logs"
+              className="w-full min-h-9 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        {filteredAuditLogs.length === 0 ? (
+          <div className="p-8 flex flex-col items-center text-center gap-2">
+            <MaterialIcon
+              name="history"
+              size={28}
+              className="text-on-surface-variant"
+            />
+            <span className="font-label text-label-lg text-on-surface">
+              No Recorded Audit Events
+            </span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Administrative mutations will appear here automatically once recorded by the backend.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container">
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    TIME
+                  </th>
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    ACTION
+                  </th>
+                  <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
+                    Actor
+                  </th>
+                  <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
+                    Resource
+                  </th>
+                  <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
+                    Summary
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {filteredAuditLogs.map((log) => (
+                  <tr
+                    key={log.id}
+                    className="hover:bg-surface-container-low dark:hover:bg-surface-container"
+                  >
+                    <td className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
+                      {formatAuditTime(log.created_at)}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-mono-sm text-primary whitespace-nowrap">
+                      {log.action}
+                    </td>
+                    <td className="px-3 py-2.5 font-body text-body-sm text-on-surface">
+                      <span>{log.actor_name || log.actor_email || 'System'}</span>
+                      {log.actor_role ? (
+                        <span className="font-mono text-mono-sm text-on-surface-variant block">
+                          {log.actor_role}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
+                      {log.target_type} · {log.target_id.slice(0, 8)}
+                    </td>
+                    <td className="px-3 py-2.5 font-body text-body-sm text-on-surface">
+                      {log.summary}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </AdminLayout>
+  );
+}

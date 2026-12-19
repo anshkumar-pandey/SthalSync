@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import type { ParkingZone, TelemetryAlert } from '@/types/parking';
+import { isWithinNagpurBounds } from '@/data/nagpurCartography';
+import type { LatLngTuple, ParkingZone, TelemetryAlert } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
 export function ToastBanner({
@@ -164,7 +167,7 @@ export function PermitWalletModal({
                 Permit Wallet &amp; Authority
               </h2>
               <p className="font-mono text-mono-sm text-on-surface-variant">
-                DRIVER AK · KA-03-MN-4821
+                NAGPUR VERIFIED ZONES · SESSION CHECK
               </p>
             </div>
           </div>
@@ -181,14 +184,14 @@ export function PermitWalletModal({
         <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md flex items-center justify-between">
           <div>
             <span className="font-mono text-mono-sm text-primary block">
-              FASTAG + BBMP PASS ACTIVE
+              NAGPUR MUNICIPAL PERMIT STATUS
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              Auto-cleared for verified municipal &amp; annex lots
+              Verified municipal zones loaded: {legalZones.length}
             </span>
           </div>
-          <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-available-container text-on-available-container">
-            ACTIVE
+          <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface">
+            VERIFIED
           </span>
         </div>
 
@@ -283,28 +286,72 @@ export function ReportIssueModal({
   open,
   onClose,
   onSubmitReport,
+  userLocation,
 }: {
   zone: ParkingZone | null;
   open: boolean;
   onClose: () => void;
-  onSubmitReport: (zoneTitle: string, issueType: string) => void;
+  onSubmitReport: (
+    zoneTitle: string,
+    issueType: string,
+    notes?: string,
+    reporterCoords?: LatLngTuple | null
+  ) => Promise<void>;
+  userLocation?: LatLngTuple | null;
 }) {
+  const { isAuthenticated, isProfileRegistered } = useAuth();
   const [issueType, setIssueType] = useState('Bay count mismatch');
   const [notes, setNotes] = useState('');
+  const [attachGps, setAttachGps] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setError('');
+      setSubmitting(false);
+      setAttachGps(false);
+    }
+  }, [open, zone?.id]);
 
   if (!open || !zone) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const validNagpurGps =
+    userLocation && isWithinNagpurBounds(userLocation[0], userLocation[1])
+      ? userLocation
+      : null;
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (notes.trim().length > 0 && notes.trim().length < 5) {
+    if (!isAuthenticated || !isProfileRegistered) {
+      setError('Sign in with a registered SthalSync account to submit an official report.');
+      return;
+    }
+    const trimmedNotes = notes.trim();
+    if (trimmedNotes.length > 0 && trimmedNotes.length < 5) {
       setError('Please enter at least 5 characters or leave notes blank.');
       return;
     }
     setError('');
-    onSubmitReport(zone.title, issueType);
-    setNotes('');
-    onClose();
+    setSubmitting(true);
+    try {
+      await onSubmitReport(
+        zone.title,
+        issueType,
+        trimmedNotes || undefined,
+        attachGps ? validNagpurGps : null
+      );
+      setNotes('');
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit discrepancy report. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -338,6 +385,25 @@ export function ReportIssueModal({
             <MaterialIcon name="close" size={18} />
           </button>
         </div>
+
+        {!isAuthenticated || !isProfileRegistered ? (
+          <div className="rounded border border-unknown bg-unknown-container p-gutter-md flex flex-col gap-gutter-xs text-on-unknown-container">
+            <span className="font-mono text-mono-sm">AUTHENTICATION REQUIRED</span>
+            <p className="font-body text-body-sm">
+              {!isAuthenticated
+                ? 'Sign in with a SthalSync driver account to queue an official report for municipal review.'
+                : 'Complete your driver profile registration before submitting reports.'}
+            </p>
+            <Link
+              to={!isAuthenticated ? '/login' : '/register'}
+              state={!isAuthenticated ? undefined : { completeProfile: true }}
+              onClick={onClose}
+              className="mt-1 inline-flex items-center justify-center px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm w-fit"
+            >
+              {!isAuthenticated ? 'Go to Sign In' : 'Complete Registration'}
+            </Link>
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-gutter-xs">
           <label
@@ -374,10 +440,31 @@ export function ReportIssueModal({
             placeholder="Describe curb blockage, warden update, or signage change..."
             className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
           />
-          {error ? (
-            <span className="font-body text-body-sm text-error">{error}</span>
-          ) : null}
         </div>
+
+        {validNagpurGps ? (
+          <label className="flex items-center gap-2 font-body text-body-sm text-on-surface cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={attachGps}
+              onChange={(e) => setAttachGps(e.target.checked)}
+              className="w-4 h-4 rounded-sm border border-outline-variant accent-primary"
+            />
+            <span>
+              Attach my current Nagpur GPS ({validNagpurGps[0].toFixed(4)}° N, {validNagpurGps[1].toFixed(4)}° E)
+            </span>
+          </label>
+        ) : null}
+
+        <p className="font-mono text-mono-sm text-on-surface-variant">
+          NOTE: Citizen reports queue for municipal verification and never automatically mark a zone AVAILABLE.
+        </p>
+
+        {error ? (
+          <span role="alert" className="font-body text-body-sm text-restricted">
+            {error}
+          </span>
+        ) : null}
 
         <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
           <button
@@ -389,9 +476,10 @@ export function ReportIssueModal({
           </button>
           <button
             type="submit"
-            className="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change"
+            disabled={submitting || !isAuthenticated || !isProfileRegistered}
+            className="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change disabled:opacity-60"
           >
-            Submit Report
+            {submitting ? 'Submitting...' : 'Submit Report'}
           </button>
         </div>
       </form>

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthButton } from '@/components/auth/AuthButton';
 import {
   AuthConfirmationPanel,
@@ -8,7 +8,9 @@ import {
 import { AuthInput } from '@/components/auth/AuthInput';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { PasswordInput } from '@/components/auth/PasswordInput';
+import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import type { BackendPrincipal } from '@/types/auth';
 import {
   validateEmail,
   validatePasswordRequirement,
@@ -19,9 +21,39 @@ interface LoginErrors {
   password: string | null;
 }
 
+function resolvePostLoginDestination(
+  principal: BackendPrincipal,
+  fromPath?: string
+): string {
+  if (fromPath && !['/login', '/register', '/forgot-password'].includes(fromPath)) {
+    return fromPath;
+  }
+  const canAccessAdmin =
+    principal.role === 'ADMIN' ||
+    (principal.role === 'GOV_EMPLOYEE' &&
+      principal.employee_verification_status === 'VERIFIED');
+  return canAccessAdmin ? '/admin/overview' : '/explore';
+}
+
 export function LoginPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const timerRef = useRef<number | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from
+    ?.pathname;
+
+  const {
+    firebaseUser,
+    isAuthenticated,
+    isFirebaseConfigured,
+    profileStatus,
+    authError,
+    login,
+    loginWithGoogle,
+    logout,
+    refreshProfile,
+    clearAuthError,
+  } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,21 +63,14 @@ export function LoginPage() {
     email: null,
     password: null,
   });
-  const [loading, setLoading] = useState(false);
-  const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setNotice(null);
+    setLocalError(null);
+    clearAuthError();
 
     const nextErrors: LoginErrors = {
       email: validateEmail(email),
@@ -54,32 +79,60 @@ export function LoginPage() {
     setErrors(nextErrors);
     if (nextErrors.email || nextErrors.password) return;
 
-    setLoading(true);
-    const submittedEmail = email.trim();
-    timerRef.current = window.setTimeout(() => {
-      setLoading(false);
-      // Do not persist credentials or grant any authenticated session
+    setSubmitting(true);
+    try {
+      const principal = await login(email.trim(), password, rememberMe);
       setPassword('');
-      setConfirmedEmail(submittedEmail);
-    }, 550);
+      if (principal) {
+        navigate(resolvePostLoginDestination(principal, fromPath), { replace: true });
+      }
+    } catch (err) {
+      setPassword('');
+      setLocalError(
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleReset = () => {
-    setConfirmedEmail(null);
-    setErrors({ email: null, password: null });
-    setNotice(null);
+  const handleGoogleSignIn = async () => {
+    setLocalError(null);
+    clearAuthError();
+    setGoogleLoading(true);
+    try {
+      const { hasProfile, backendUser } = await loginWithGoogle(rememberMe);
+      if (hasProfile && backendUser) {
+        navigate(resolvePostLoginDestination(backendUser, fromPath), { replace: true });
+      } else {
+        navigate('/register', {
+          replace: true,
+          state: { from: location.state, completeProfile: true },
+        });
+      }
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : 'Google sign-in failed. Please try again.'
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
-  const handleGooglePlaceholder = () => {
-    setNotice(
-      'Continue with Google is a UI placeholder only. No Google OAuth authentication is connected or active.'
-    );
-  };
+  const visibleError =
+    localError ||
+    authError ||
+    (!isFirebaseConfigured
+      ? 'Firebase client configuration is missing in .env.local.'
+      : null);
+
+  const showMissingProfilePanel =
+    isAuthenticated && profileStatus === 'missing_profile';
 
   return (
     <AuthLayout
       variant="gateway"
-      gatewayTag="AUTH GATEWAY · DEMO"
+      gatewayTag="AUTH GATEWAY · FIREBASE"
       mobileTitle="Welcome Back"
       mobileSubtitle="Sign in to access your saved parking, routes, and permits."
     >
@@ -90,7 +143,7 @@ export function LoginPage() {
               Welcome Back
             </h1>
             <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
-              DEMO
+              NAGPUR
             </span>
           </div>
           <p className="font-body text-body-sm text-on-surface-variant">
@@ -99,29 +152,58 @@ export function LoginPage() {
         </div>
       ) : null}
 
-      {notice ? (
+      {visibleError ? (
         <AuthInlineNotice
-          tone="info"
-          message={notice}
-          onDismiss={() => setNotice(null)}
+          tone="error"
+          message={visibleError}
+          onDismiss={() => {
+            setLocalError(null);
+            clearAuthError();
+          }}
         />
       ) : null}
 
-      {confirmedEmail ? (
+      {showMissingProfilePanel ? (
         <AuthConfirmationPanel
-          tag="DEMO SIGN-IN CONFIRMED"
-          title="Session Simulated"
-          iconName="verified_user"
-          description={
-            rememberMe
-              ? 'Authentication is simulated for demonstration only. No real session was created, no protected routes were unlocked, and Remember Me does not store credentials.'
-              : 'Authentication is simulated for demonstration only. No real session has been created and no protected capabilities are unlocked.'
+          tag="PROFILE REGISTRATION REQUIRED"
+          title="Complete SthalSync Account"
+          iconName="badge"
+          description="Your Firebase authentication succeeded, but no SthalSync database profile exists yet. Signing in does not automatically create a driver or employee profile — complete registration to continue."
+          profileLabel="Signed-In Email"
+          profileValue={firebaseUser?.email ?? firebaseUser?.uid ?? undefined}
+          primaryActionLabel="Complete Registration"
+          onPrimaryAction={() =>
+            navigate('/register', { state: { completeProfile: true } })
           }
-          profileLabel="Simulated Account"
-          profileValue={confirmedEmail}
-          primaryActionLabel="Return to Sign In"
-          onPrimaryAction={handleReset}
         />
+      ) : isAuthenticated && (profileStatus === 'error' || profileStatus === 'disabled') ? (
+        <div className="flex flex-col gap-3 rounded border border-outline-variant bg-surface-container-low p-4">
+          <p className="font-body text-body-sm text-on-surface">
+            Signed in as{' '}
+            <span className="font-mono text-mono-sm text-primary">
+              {firebaseUser?.email || firebaseUser?.uid}
+            </span>
+            , but backend profile verification did not succeed.
+          </p>
+          <div className="flex flex-col gap-2">
+            <AuthButton
+              variant="primary"
+              onClick={() => {
+                void refreshProfile();
+              }}
+            >
+              Retry Backend Verification
+            </AuthButton>
+            <AuthButton
+              variant="secondary"
+              onClick={() => {
+                void logout();
+              }}
+            >
+              Sign Out
+            </AuthButton>
+          </div>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           <AuthInput
@@ -184,8 +266,9 @@ export function LoginPage() {
           <AuthButton
             type="submit"
             variant="primary"
-            loading={loading}
-            loadingLabel="Simulating Sign In..."
+            loading={submitting}
+            loadingLabel="Signing In..."
+            disabled={!isFirebaseConfigured || googleLoading}
           >
             Sign In
           </AuthButton>
@@ -200,7 +283,12 @@ export function LoginPage() {
 
           <AuthButton
             variant="google"
-            onClick={handleGooglePlaceholder}
+            loading={googleLoading}
+            loadingLabel="Connecting Google..."
+            disabled={!isFirebaseConfigured || submitting}
+            onClick={() => {
+              void handleGoogleSignIn();
+            }}
           >
             Continue with Google
           </AuthButton>

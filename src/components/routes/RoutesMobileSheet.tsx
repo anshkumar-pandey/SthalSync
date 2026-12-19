@@ -9,9 +9,8 @@ interface RoutesMobileSheetProps {
   routeOptions: DemoRouteOption[];
   selectedRoute: DemoRouteOption | null;
   onSelectRoute: (routeId: DemoRouteOption['id']) => void;
-  navActive: boolean;
-  onToggleNavigation: () => void;
-  onOpenExternalMaps: (zone: ParkingZone) => void;
+  onOpenGoogleMaps: (zone: ParkingZone) => void;
+  onOpenOsmDirections: (zone: ParkingZone) => void;
 }
 
 export function RoutesMobileSheet({
@@ -19,14 +18,13 @@ export function RoutesMobileSheet({
   routeOptions,
   selectedRoute,
   onSelectRoute,
-  navActive,
-  onToggleNavigation,
-  onOpenExternalMaps,
+  onOpenGoogleMaps,
+  onOpenOsmDirections,
 }: RoutesMobileSheetProps) {
   const [expanded, setExpanded] = useState(false);
   const styles = getSavedStatusStyles(zone.status);
   const confidenceText =
-    zone.savedConfidence !== null ? `${zone.savedConfidence}% CONF` : 'UNVERIFIED';
+    zone.savedConfidence !== null ? `${zone.savedConfidence}% CONF` : 'CONF N/A';
 
   return (
     <section
@@ -51,7 +49,7 @@ export function RoutesMobileSheet({
         </span>
       </button>
 
-      {/* Route Alternatives Quick Pills — natural widths fit cleanly inside 390px without truncation or overflow */}
+      {/* Route Alternatives Quick Pills */}
       {routeOptions.length > 0 ? (
         <div
           className={cn(
@@ -104,7 +102,7 @@ export function RoutesMobileSheet({
               >
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span className="font-label text-label-lg text-on-surface truncate">
-                    {r.shortTitle} · Via {r.shortVia}
+                    {r.shortTitle} · {r.shortVia}
                   </span>
                   <span className="font-mono text-mono-sm text-primary tabular-nums shrink-0">
                     {r.eta} ({r.distance})
@@ -119,7 +117,7 @@ export function RoutesMobileSheet({
         </div>
       ) : null}
 
-      {/* Destination Summary + Primary CTA */}
+      {/* Destination Summary + Primary CTAs */}
       <div className="px-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
         <div className="flex items-start justify-between gap-gutter-sm">
           <div className="min-w-0">
@@ -161,24 +159,21 @@ export function RoutesMobileSheet({
         <div className="flex items-center gap-gutter-xs">
           <button
             type="button"
-            onClick={onToggleNavigation}
+            onClick={() => onOpenGoogleMaps(zone)}
             className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
-            <span>
-              {navActive ? 'Navigation Active (Demo)' : 'Start Navigation'}
-            </span>
+            <span>Google Maps</span>
+            <MaterialIcon name="open_in_new" size={14} />
           </button>
-          {navActive ? (
-            <button
-              type="button"
-              onClick={() => onOpenExternalMaps(zone)}
-              aria-label="Open external Google Maps directions"
-              className="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm shrink-0"
-            >
-              <MaterialIcon name="open_in_new" size={18} />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => onOpenOsmDirections(zone)}
+            aria-label="Open OpenStreetMap directions"
+            className="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm shrink-0"
+          >
+            <span>OSM</span>
+          </button>
         </div>
       </div>
     </section>

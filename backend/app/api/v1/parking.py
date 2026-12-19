@@ -9,12 +9,18 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.rate_limit import enforce_rate_limit
-from app.core.security import require_roles
+from app.core.security import get_current_principal, require_roles
 from app.db.session import get_db
 from app.models.audit import AuditLog
 from app.models.enums import AuditAction, ParkingCategory, ParkingStatus, UserRole
-from app.models.parking import AvailabilityObservation, ParkingLocation, ParkingSpace
+from app.models.parking import (
+    AvailabilityObservation,
+    ParkingLocation,
+    ParkingSpace,
+    SavedLocation,
+)
 from app.schemas.auth import AuthenticatedPrincipal
+from app.schemas.common import MessageResponse
 from app.schemas.parking import (
     ObservationCreate,
     ObservationOut,
@@ -289,3 +295,118 @@ def record_availability_observation(
         expires_at=observation.expires_at,
         is_stale=stale,
     )
+
+
+@router.get(
+    "/saved",
+    response_model=List[ParkingLocationOut],
+    summary="List persistent Nagpur parking locations saved by current user",
+)
+def list_saved_parking_locations(
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> List[ParkingLocationOut]:
+    bookmarks = list(
+        db.scalars(
+            select(SavedLocation)
+            .where(SavedLocation.user_id == principal.user_id)
+            .order_by(SavedLocation.created_at.desc())
+        )
+    )
+    if not bookmarks:
+        return []
+
+    location_ids = [b.location_id for b in bookmarks]
+    locations = list(
+        db.scalars(
+            select(ParkingLocation).where(
+                ParkingLocation.id.in_(location_ids),
+                ParkingLocation.city == "Nagpur",
+            )
+        )
+    )
+    loc_by_id = {loc.id: loc for loc in locations}
+    spaces_by_loc: dict[UUID, List[ParkingSpace]] = {loc_id: [] for loc_id in loc_by_id}
+    if loc_by_id:
+        spaces = list(
+            db.scalars(
+                select(ParkingSpace).where(ParkingSpace.location_id.in_(list(loc_by_id.keys())))
+            )
+        )
+        for space in spaces:
+            spaces_by_loc[space.location_id].append(space)
+
+    ordered_results: List[ParkingLocationOut] = []
+    for bookmark in bookmarks:
+        loc = loc_by_id.get(bookmark.location_id)
+        if loc is not None:
+            ordered_results.append(_to_location_out(loc, spaces_by_loc[loc.id]))
+    return ordered_results
+
+
+@router.post(
+    "/saved/{location_id}",
+    status_code=201,
+    response_model=ParkingLocationOut,
+    dependencies=[Depends(enforce_rate_limit)],
+    summary="Save a Nagpur parking location bookmark for current user",
+)
+def save_parking_location(
+    location_id: UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ParkingLocationOut:
+    location = db.scalar(
+        select(ParkingLocation).where(
+            ParkingLocation.id == location_id,
+            ParkingLocation.city == "Nagpur",
+        )
+    )
+    if location is None:
+        raise AppError(
+            status_code=404,
+            code="ZONE_NOT_FOUND",
+            message="Nagpur parking location not found.",
+        )
+
+    existing = db.scalar(
+        select(SavedLocation).where(
+            SavedLocation.user_id == principal.user_id,
+            SavedLocation.location_id == location.id,
+        )
+    )
+    if existing is None:
+        db.add(SavedLocation(user_id=principal.user_id, location_id=location.id))
+        db.commit()
+
+    spaces = list(db.scalars(select(ParkingSpace).where(ParkingSpace.location_id == location.id)))
+    return _to_location_out(location, spaces)
+
+
+@router.delete(
+    "/saved/{location_id}",
+    response_model=MessageResponse,
+    dependencies=[Depends(enforce_rate_limit)],
+    summary="Remove a saved Nagpur parking location bookmark for current user",
+)
+def remove_saved_parking_location(
+    location_id: UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    existing = db.scalar(
+        select(SavedLocation).where(
+            SavedLocation.user_id == principal.user_id,
+            SavedLocation.location_id == location_id,
+        )
+    )
+    if existing is None:
+        raise AppError(
+            status_code=404,
+            code="SAVED_LOCATION_NOT_FOUND",
+            message="Saved parking location was not found for this account.",
+        )
+
+    db.delete(existing)
+    db.commit()
+    return MessageResponse(message="Removed location from saved Nagpur parking bookmarks.")

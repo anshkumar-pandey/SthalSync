@@ -1,6 +1,7 @@
 """Driver report submission routes (never mutate availability automatically)."""
 
-from typing import List
+from typing import Dict, List
+from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from geoalchemy2.elements import WKTElement
@@ -13,7 +14,7 @@ from app.core.security import get_current_principal
 from app.db.session import get_db
 from app.models.enums import ReportStatus
 from app.models.parking import ParkingLocation
-from app.models.report import DriverReport
+from app.models.report import AdminReview, DriverReport
 from app.schemas.auth import AuthenticatedPrincipal
 from app.schemas.report import DriverReportCreate, DriverReportOut
 from app.services.parking_logic import can_citizen_report_set_available
@@ -62,12 +63,16 @@ def submit_driver_report(
     return DriverReportOut(
         id=report.id,
         location_id=report.location_id,
+        location_name=location.name,
+        ward_or_locality=location.ward_or_locality,
         reporter_user_id=report.reporter_user_id,
         category=report.category,
         claimed_condition=report.claimed_condition,
         description=report.description,
         status=report.status,
         auto_modified_availability=can_citizen_report_set_available(),
+        latest_review_notes=None,
+        reviewed_at=None,
         created_at=report.created_at,
         updated_at=report.updated_at,
     )
@@ -85,16 +90,52 @@ def list_my_reports(
             .order_by(DriverReport.created_at.desc())
         )
     )
+    if not reports:
+        return []
+
+    loc_ids = list({r.location_id for r in reports})
+    report_ids = [r.id for r in reports]
+    locations = list(
+        db.scalars(select(ParkingLocation).where(ParkingLocation.id.in_(loc_ids)))
+    )
+    loc_by_id: Dict[UUID, ParkingLocation] = {loc.id: loc for loc in locations}
+
+    reviews = list(
+        db.scalars(
+            select(AdminReview)
+            .where(AdminReview.report_id.in_(report_ids))
+            .order_by(AdminReview.reviewed_at.desc())
+        )
+    )
+    latest_review_by_report: Dict[UUID, AdminReview] = {}
+    for rev in reviews:
+        if rev.report_id not in latest_review_by_report:
+            latest_review_by_report[rev.report_id] = rev
+
     return [
         DriverReportOut(
             id=r.id,
             location_id=r.location_id,
+            location_name=loc_by_id[r.location_id].name if r.location_id in loc_by_id else None,
+            ward_or_locality=(
+                loc_by_id[r.location_id].ward_or_locality if r.location_id in loc_by_id else None
+            ),
             reporter_user_id=r.reporter_user_id,
             category=r.category,
             claimed_condition=r.claimed_condition,
             description=r.description,
             status=r.status,
             auto_modified_availability=False,
+            latest_review_notes=(
+                latest_review_by_report[r.id].review_notes
+                if r.id in latest_review_by_report
+                else None
+            ),
+            reviewed_at=(
+                latest_review_by_report[r.id].reviewed_at
+                if r.id in latest_review_by_report
+                else None
+            ),
             created_at=r.created_at,
             updated_at=r.updated_at,
         )

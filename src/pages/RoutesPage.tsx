@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type L from 'leaflet';
 import { useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { DriverAccountModal } from '@/components/DriverAccountModal';
 import { LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
-import { BengaluruMap } from '@/components/map/BengaluruMap';
+import { NagpurMap } from '@/components/map/NagpurMap';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import {
   NotificationsPopover,
@@ -19,27 +20,32 @@ import { RoutesPlanningPanel } from '@/components/routes/RoutesPlanningPanel';
 import { useParking } from '@/context/ParkingContext';
 import { useTheme } from '@/context/ThemeContext';
 import {
+  DEFAULT_DESKTOP_ZOOM,
+  DEFAULT_MOBILE_ZOOM,
   DESKTOP_MAP_CENTER,
   MOBILE_MAP_CENTER,
-} from '@/data/bengaluruCartography';
+} from '@/data/nagpurCartography';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import {
+  fetchNagpurOsrmRoutes,
+  requestNagpurGpsLocation,
+  type GpsPermissionState,
+} from '@/services/routingService';
 import type {
   DemoRouteOption,
+  LatLngTuple,
   ParkingZone,
   RoutePlannerState,
   RoutePreferenceId,
   VehicleMode,
 } from '@/types/parking';
 import { cn } from '@/utils/cn';
-import { buildGoogleMapsDirectionsUrl } from '@/utils/parkingFilters';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildOpenStreetMapDirectionsUrl,
+} from '@/utils/parkingFilters';
 
-const DEFAULT_ORIGIN = 'Current GPS · MG Road Metro';
-const STATE_CYCLE: RoutePlannerState[] = [
-  'ready',
-  'calculating',
-  'no-route',
-  'location-unavailable',
-];
+const DEFAULT_ORIGIN_LABEL = 'Nagpur Zero Mile Anchor (21.1458° N, 79.0882° E)';
 
 const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
   { id: 'car', label: '4W', iconName: 'directions_car' },
@@ -53,11 +59,15 @@ export function RoutesPage() {
   const isMobile = !isDesktop;
   const mapRef = useRef<L.Map | null>(null);
   const mobileDestRef = useRef<HTMLDivElement | null>(null);
-  const calcTimerRef = useRef<number | null>(null);
 
   const { isDark, toggleTheme } = useTheme();
   const {
     catalogZones,
+    zonesLoading,
+    zonesError,
+    refreshZones,
+    userLocation,
+    setUserLocation,
     alerts,
     vehicleMode,
     setVehicleMode,
@@ -78,48 +88,118 @@ export function RoutesPage() {
     return matches.length > 0 ? matches : catalogZones;
   }, [catalogZones, vehicleMode]);
 
-  const selectedZone = useMemo<ParkingZone>(() => {
+  const selectedZone = useMemo<ParkingZone | null>(() => {
     return (
       visibleZones.find((z) => z.id === selectedZoneId) ??
       visibleZones[0] ??
-      catalogZones[0]
+      catalogZones[0] ??
+      null
     );
   }, [catalogZones, selectedZoneId, visibleZones]);
 
-  const [originText, setOriginText] = useState(DEFAULT_ORIGIN);
-  const [destQuery, setDestQuery] = useState(selectedZone.title);
+  const [gpsStatus, setGpsStatus] = useState<GpsPermissionState>('idle');
+  const [gpsMessage, setGpsMessage] = useState<string | null>(null);
+  const [originText, setOriginText] = useState(DEFAULT_ORIGIN_LABEL);
+  const [destQuery, setDestQuery] = useState(selectedZone?.title ?? '');
   const [headerQuery, setHeaderQuery] = useState('');
   const [routesReversed, setRoutesReversed] = useState(false);
+
+  const [computedRoutes, setComputedRoutes] = useState<DemoRouteOption[]>([]);
+  const [routeWarning, setRouteWarning] = useState<string | null>(null);
   const [selectedRouteId, setSelectedRouteId] =
     useState<DemoRouteOption['id']>('fastest');
   const [preferences, setPreferences] = useState<
     Record<RoutePreferenceId, boolean>
   >({
-    verified: true,
+    verified: false,
     tolls: false,
     wide: false,
   });
   const [uiState, setUiState] = useState<RoutePlannerState>('ready');
-  const [navActive, setNavActive] = useState(false);
   const [showStreetLabels, setShowStreetLabels] = useState(true);
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [permitsOpen, setPermitsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+
+  const effectiveOrigin: LatLngTuple = useMemo(
+    () => userLocation ?? DESKTOP_MAP_CENTER,
+    [userLocation]
+  );
+
+  const handleRequestGps = useCallback(async () => {
+    setGpsStatus('locating');
+    const result = await requestNagpurGpsLocation();
+    setGpsStatus(result.status);
+    setGpsMessage(result.message);
+    if (result.status === 'granted' && result.coords) {
+      setUserLocation(result.coords);
+      setOriginText(
+        `Your Nagpur GPS (${result.coords[0].toFixed(4)}° N, ${result.coords[1].toFixed(4)}° E)`
+      );
+      mapRef.current?.flyTo(result.coords, 14, { duration: 0.25 });
+    } else if (result.status === 'outside-nagpur') {
+      setUserLocation(null);
+      setOriginText(DEFAULT_ORIGIN_LABEL);
+    } else {
+      setUserLocation(null);
+      setOriginText(DEFAULT_ORIGIN_LABEL);
+    }
+    showToast(result.message);
+  }, [setUserLocation, showToast]);
+
+  // Attempt browser GPS lookup once when entering Routes if not already set
+  useEffect(() => {
+    if (userLocation) {
+      setGpsStatus('granted');
+      setOriginText(
+        `Your Nagpur GPS (${userLocation[0].toFixed(4)}° N, ${userLocation[1].toFixed(4)}° E)`
+      );
+    } else if (gpsStatus === 'idle') {
+      void requestNagpurGpsLocation().then((result) => {
+        setGpsStatus(result.status);
+        setGpsMessage(result.message);
+        if (result.status === 'granted' && result.coords) {
+          setUserLocation(result.coords);
+          setOriginText(
+            `Your Nagpur GPS (${result.coords[0].toFixed(4)}° N, ${result.coords[1].toFixed(4)}° E)`
+          );
+        }
+      });
+    }
+  }, [gpsStatus, setUserLocation, userLocation]);
+
+  const computeRouteForZone = useCallback(
+    async (zone: ParkingZone | null, reversed: boolean) => {
+      if (!zone) {
+        setComputedRoutes([]);
+        setRouteWarning(null);
+        return;
+      }
+      setUiState('calculating');
+      const result = await fetchNagpurOsrmRoutes(effectiveOrigin, zone, reversed);
+      setComputedRoutes(result.routes);
+      setRouteWarning(result.warning);
+      setSelectedRouteId((prev) =>
+        result.routes.some((r) => r.id === prev)
+          ? prev
+          : result.routes[0]?.id ?? 'fastest'
+      );
+      setUiState('ready');
+    },
+    [effectiveOrigin]
+  );
+
+  useEffect(() => {
+    void computeRouteForZone(selectedZone, routesReversed);
+  }, [selectedZone?.id, routesReversed, computeRouteForZone]);
 
   useEffect(() => {
     if (!routesReversed) {
-      setDestQuery(selectedZone.title);
+      setDestQuery(selectedZone?.title ?? '');
     }
-  }, [routesReversed, selectedZone.title]);
-
-  useEffect(() => {
-    return () => {
-      if (calcTimerRef.current !== null) {
-        window.clearTimeout(calcTimerRef.current);
-      }
-    };
-  }, []);
+  }, [routesReversed, selectedZone?.title]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -135,23 +215,19 @@ export function RoutesPage() {
   }, []);
 
   const compatibleRoutes = useMemo(() => {
-    return selectedZone.routeOptions.filter((opt) => {
-      if (preferences.tolls && !opt.avoidTollsCompatible) return false;
+    return computedRoutes.filter((opt) => {
       if (preferences.wide && !opt.wideEntryCompatible) return false;
       return true;
     });
-  }, [preferences.tolls, preferences.wide, selectedZone.routeOptions]);
+  }, [computedRoutes, preferences.wide]);
 
   const activeRoute = useMemo<DemoRouteOption | null>(() => {
-    if (uiState === 'no-route' || uiState === 'location-unavailable') {
-      return null;
-    }
     if (compatibleRoutes.length === 0) return null;
     return (
       compatibleRoutes.find((r) => r.id === selectedRouteId) ??
       compatibleRoutes[0]
     );
-  }, [compatibleRoutes, selectedRouteId, uiState]);
+  }, [compatibleRoutes, selectedRouteId]);
 
   const handleMapReady = useCallback((map: L.Map) => {
     mapRef.current = map;
@@ -166,13 +242,15 @@ export function RoutesPage() {
   }, []);
 
   const handleRecenter = useCallback(() => {
-    mapRef.current?.flyTo(
-      isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER,
-      isMobile ? 15.25 : 16,
-      { duration: 0.25 }
+    const center = userLocation ?? (isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER);
+    const zoom = userLocation ? 14 : isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM;
+    mapRef.current?.flyTo(center, zoom, { duration: 0.25 });
+    showToast(
+      userLocation
+        ? 'Centered route map on your Nagpur GPS location.'
+        : 'Centered route map on Nagpur Zero Mile.'
     );
-    showToast('Centered route corridor on Bengaluru Central.');
-  }, [isMobile, showToast]);
+  }, [isMobile, showToast, userLocation]);
 
   const handleSelectZone = useCallback(
     (zoneId: string) => {
@@ -208,30 +286,10 @@ export function RoutesPage() {
     [handleSelectZone, visibleZones]
   );
 
-  const runCalculationPulse = useCallback(() => {
-    if (calcTimerRef.current !== null) {
-      window.clearTimeout(calcTimerRef.current);
-    }
-    setUiState('calculating');
-    calcTimerRef.current = window.setTimeout(() => {
-      setUiState('ready');
-    }, 600);
-  }, []);
-
-  const handleResetGps = useCallback(() => {
-    setOriginText(DEFAULT_ORIGIN);
-    setRoutesReversed(false);
-    setUiState('ready');
-    handleRecenter();
-  }, [handleRecenter]);
-
   const handleSwapEndpoints = useCallback(() => {
-    setOriginText(destQuery);
-    setDestQuery(originText);
     setRoutesReversed((prev) => !prev);
-    runCalculationPulse();
-    showToast('Swapped route origin and destination (DEMO).');
-  }, [destQuery, originText, runCalculationPulse, showToast]);
+    showToast('Reversed approach direction.');
+  }, [showToast]);
 
   const handleTogglePreference = useCallback((pref: RoutePreferenceId) => {
     setPreferences((prev) => ({
@@ -240,38 +298,22 @@ export function RoutesPage() {
     }));
   }, []);
 
-  const handleCycleDemoState = useCallback(() => {
-    setUiState((prev) => {
-      const idx = (STATE_CYCLE.indexOf(prev) + 1) % STATE_CYCLE.length;
-      return STATE_CYCLE[idx];
-    });
-  }, []);
-
-  const handleResetDemoState = useCallback(() => {
-    setOriginText(DEFAULT_ORIGIN);
-    setDestQuery(selectedZone.title);
-    setRoutesReversed(false);
-    setPreferences({ verified: true, tolls: false, wide: false });
-    setUiState('ready');
-  }, [selectedZone.title]);
-
-  const handleToggleNavigation = useCallback(() => {
-    const next = !navActive;
-    setNavActive(next);
-    showToast(
-      next
-        ? `Turn-by-turn DEMO preview active for ${selectedZone.title}.`
-        : 'Turn-by-turn preview ended.'
-    );
-  }, [navActive, selectedZone.title, showToast]);
-
-  const handleOpenExternalMaps = useCallback(
+  const handleOpenGoogleMaps = useCallback(
     (zone: ParkingZone) => {
-      const url = buildGoogleMapsDirectionsUrl(zone);
+      const url = buildGoogleMapsDirectionsUrl(zone, userLocation);
       window.open(url, '_blank', 'noopener,noreferrer');
-      showToast(`Opened Google Maps approach to ${zone.title}.`);
+      showToast(`Opened Google Maps directions to ${zone.title}.`);
     },
-    [showToast]
+    [showToast, userLocation]
+  );
+
+  const handleOpenOsmDirections = useCallback(
+    (zone: ParkingZone) => {
+      const url = buildOpenStreetMapDirectionsUrl(zone, userLocation);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Opened OpenStreetMap directions to ${zone.title}.`);
+    },
+    [showToast, userLocation]
   );
 
   const handleViewParkingDetails = useCallback(
@@ -290,11 +332,7 @@ export function RoutesPage() {
     });
   }, [markAlertsRead]);
 
-  const showRoutesOnMap =
-    uiState !== 'no-route' &&
-    uiState !== 'location-unavailable' &&
-    compatibleRoutes.length > 0;
-
+  const showRoutesOnMap = compatibleRoutes.length > 0;
   const vehicleIconName =
     vehicleMode === 'bike'
       ? 'two_wheeler'
@@ -312,6 +350,7 @@ export function RoutesPage() {
             activeSection={permitsOpen ? 'permits' : 'routes'}
             onSelectSection={() => {}}
             onOpenPermits={() => setPermitsOpen(true)}
+            onOpenAccount={() => setAccountOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
@@ -335,10 +374,10 @@ export function RoutesPage() {
                     className="text-primary"
                   />
                   <span className="font-label text-label-lg text-on-surface">
-                    Bengaluru Central
+                    Nagpur, MH
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                    12.9716° N
+                    21.1458° N
                   </span>
                 </div>
               </div>
@@ -359,8 +398,8 @@ export function RoutesPage() {
                       type="search"
                       value={headerQuery}
                       onChange={(e) => handleHeaderSearchChange(e.target.value)}
-                      aria-label="Quick search parking destination"
-                      placeholder="Jump to Church St, UB City, Rest House..."
+                      aria-label="Quick search Nagpur parking destination"
+                      placeholder="Jump to Sitabuldi, Sadar, Dharampeth..."
                       className="w-full bg-transparent border-none p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"
                     />
                   </div>
@@ -402,11 +441,6 @@ export function RoutesPage() {
                     isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
                   }
                   aria-pressed={isDark}
-                  title={
-                    isDark
-                      ? 'Graphite & Jade Dark Theme'
-                      : 'Limestone & Teal Light Theme'
-                  }
                   className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors duration-state-change"
                 >
                   <MaterialIcon
@@ -429,83 +463,88 @@ export function RoutesPage() {
               </div>
             </header>
 
-            {/* Main Workspace: 460px Planning Column + Satellite Map & Destination Inspector */}
+            {/* Main Workspace */}
             <main className="flex-1 flex min-h-0 overflow-hidden">
-              <RoutesPlanningPanel
-                originText={originText}
-                onOriginChange={setOriginText}
-                onResetGps={handleResetGps}
-                destQuery={destQuery}
-                onDestQueryChange={setDestQuery}
-                zones={visibleZones}
-                selectedZone={selectedZone}
-                onSelectZone={handleSelectZone}
-                onSwapEndpoints={handleSwapEndpoints}
-                preferences={preferences}
-                onTogglePreference={handleTogglePreference}
-                onCalculateRoute={runCalculationPulse}
-                onCycleDemoState={handleCycleDemoState}
-                uiState={uiState}
-                onResetDemoState={handleResetDemoState}
-                routeOptions={compatibleRoutes}
-                selectedRouteId={activeRoute?.id ?? selectedRouteId}
-                onSelectRoute={setSelectedRouteId}
-              />
+              {zonesLoading && catalogZones.length === 0 ? (
+                <aside className="w-[460px] shrink-0 border-r border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col justify-center gap-gutter-sm">
+                  <div className="flex items-center gap-2 text-primary">
+                    <MaterialIcon name="progress_activity" size={18} className="spin-icon" />
+                    <span className="font-mono text-mono-sm">LOADING NAGPUR DESTINATIONS</span>
+                  </div>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Synchronizing verified Nagpur parking locations from backend...
+                  </p>
+                </aside>
+              ) : zonesError ? (
+                <aside className="w-[460px] shrink-0 border-r border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col justify-center gap-gutter-sm">
+                  <span className="font-mono text-mono-sm text-restricted">
+                    BACKEND UNAVAILABLE
+                  </span>
+                  <h1 className="font-headline text-headline-md text-on-surface">
+                    Unable to Load Nagpur Destinations
+                  </h1>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    {zonesError}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshZones()}
+                    className="w-fit px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm"
+                  >
+                    Retry
+                  </button>
+                </aside>
+              ) : selectedZone ? (
+                <RoutesPlanningPanel
+                  originText={originText}
+                  onOriginChange={setOriginText}
+                  gpsStatus={gpsStatus}
+                  gpsMessage={gpsMessage}
+                  onRequestGps={() => void handleRequestGps()}
+                  destQuery={destQuery}
+                  onDestQueryChange={setDestQuery}
+                  zones={visibleZones}
+                  selectedZone={selectedZone}
+                  onSelectZone={handleSelectZone}
+                  onSwapEndpoints={handleSwapEndpoints}
+                  preferences={preferences}
+                  onTogglePreference={handleTogglePreference}
+                  onCalculateRoute={() =>
+                    void computeRouteForZone(selectedZone, routesReversed)
+                  }
+                  uiState={uiState}
+                  routeWarning={routeWarning}
+                  routeOptions={compatibleRoutes}
+                  selectedRouteId={activeRoute?.id ?? selectedRouteId}
+                  onSelectRoute={setSelectedRouteId}
+                />
+              ) : (
+                <aside className="w-[460px] shrink-0 border-r border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col justify-center gap-gutter-sm">
+                  <span className="font-mono text-mono-sm text-unknown">
+                    NAGPUR INVENTORY EMPTY
+                  </span>
+                  <h1 className="font-headline text-headline-md text-on-surface">
+                    No Nagpur Destinations Available
+                  </h1>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Add verified Nagpur parking locations in the backend database before planning route approaches.
+                  </p>
+                </aside>
+              )}
 
               <section
                 aria-label="Navigation map and destination details"
                 className="flex-1 flex flex-col min-w-0 min-h-0 bg-surface-container-low dark:bg-surface-container-lowest"
               >
-                {navActive && activeRoute ? (
-                  <div
-                    role="region"
-                    aria-label="Active turn-by-turn demo preview"
-                    className="px-gutter-xl py-gutter-sm bg-primary text-on-primary flex items-center justify-between gap-gutter-md z-20 shrink-0 animate-surface-enter"
-                  >
-                    <div className="flex items-center gap-gutter-md min-w-0">
-                      <MaterialIcon name="turn_right" size={24} />
-                      <div className="min-w-0">
-                        <span className="font-mono text-mono-sm opacity-85 block">
-                          IN {activeRoute.maneuverDistance.toUpperCase()} · NEXT MANEUVER (DEMO)
-                        </span>
-                        <span className="font-title text-title-md font-bold block truncate">
-                          {activeRoute.maneuverInstruction}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-gutter-sm shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenExternalMaps(selectedZone)}
-                        className="inline-flex items-center gap-1 px-gutter-md py-1 rounded border border-on-primary/40 text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change"
-                      >
-                        <span>Google Maps</span>
-                        <MaterialIcon name="open_in_new" size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setNavActive(false)}
-                        className="px-gutter-md py-1 rounded border border-on-primary/40 text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change"
-                      >
-                        End Preview
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-
                 <div className="relative flex-1 min-h-[360px] overflow-hidden border-b border-outline-variant">
-                  <BengaluruMap
+                  <NagpurMap
                     zones={visibleZones}
                     selectedZone={selectedZone}
                     onSelectZone={handleSelectZone}
-                    showRestrictedZone={false}
-                    showClusterBadge={false}
-                    onClusterClick={() => {}}
+                    userLocation={userLocation}
                     isMobile={false}
                     onMapReady={handleMapReady}
                     variantMode="routes"
-                    showStreetLabels={showStreetLabels}
                     routeOptions={compatibleRoutes}
                     selectedRoute={activeRoute}
                     showRoutesOnMap={showRoutesOnMap}
@@ -536,7 +575,7 @@ export function RoutesPage() {
                     <button
                       type="button"
                       onClick={() => setShowStreetLabels((prev) => !prev)}
-                      aria-label="Toggle street labels"
+                      aria-label="Toggle map overlay"
                       aria-pressed={showStreetLabels}
                       className={cn(
                         'w-10 h-10 rounded border flex items-center justify-center transition-colors duration-state-change',
@@ -560,13 +599,16 @@ export function RoutesPage() {
                   <RoutesMapLegend />
                 </div>
 
-                <RoutesDesktopInspector
-                  zone={selectedZone}
-                  activeRoute={activeRoute}
-                  navActive={navActive}
-                  onToggleNavigation={handleToggleNavigation}
-                  onViewParkingDetails={handleViewParkingDetails}
-                />
+                {selectedZone ? (
+                  <RoutesDesktopInspector
+                    zone={selectedZone}
+                    activeRoute={activeRoute}
+                    originCoords={userLocation}
+                    onOpenGoogleMaps={handleOpenGoogleMaps}
+                    onOpenOsmDirections={handleOpenOsmDirections}
+                    onViewParkingDetails={handleViewParkingDetails}
+                  />
+                ) : null}
               </section>
             </main>
           </div>
@@ -584,7 +626,7 @@ export function RoutesPage() {
                     SthalSync
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant block truncate mt-0.5">
-                    BENGALURU CENTRAL
+                    NAGPUR · MAHARASHTRA
                   </span>
                 </div>
               </div>
@@ -626,13 +668,27 @@ export function RoutesPage() {
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-available" />
                   ) : null}
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen(true)}
+                  aria-label="Driver account and reports"
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary flex items-center justify-center"
+                >
+                  <MaterialIcon name="person" size={18} />
+                </button>
               </div>
             </div>
 
             <div className="flex flex-col gap-1 relative">
               <div className="flex items-center justify-between rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-sm py-1">
                 <div className="flex items-center gap-gutter-xs min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                  <span
+                    className={cn(
+                      'w-2 h-2 rounded-full shrink-0',
+                      gpsStatus === 'granted' ? 'bg-available' : 'bg-primary'
+                    )}
+                  />
                   <span className="font-mono text-mono-sm text-on-surface-variant shrink-0">
                     FROM
                   </span>
@@ -642,8 +698,8 @@ export function RoutesPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={handleResetGps}
-                  aria-label="Refresh GPS"
+                  onClick={() => void handleRequestGps()}
+                  aria-label="Request browser GPS"
                   className="text-primary p-0.5 shrink-0"
                 >
                   <MaterialIcon name="my_location" size={16} />
@@ -693,7 +749,7 @@ export function RoutesPage() {
                       <li
                         key={z.id}
                         role="option"
-                        aria-selected={z.id === selectedZone.id}
+                        aria-selected={z.id === selectedZone?.id}
                         onClick={() => {
                           handleSelectZone(z.id);
                           setMobileDropdownOpen(false);
@@ -724,17 +780,14 @@ export function RoutesPage() {
           </header>
 
           <main className="flex-1 relative bg-surface-container-low dark:bg-surface-container-lowest min-h-[240px] overflow-hidden">
-            <BengaluruMap
+            <NagpurMap
               zones={visibleZones}
               selectedZone={selectedZone}
               onSelectZone={handleSelectZone}
-              showRestrictedZone={false}
-              showClusterBadge={false}
-              onClusterClick={() => {}}
+              userLocation={userLocation}
               isMobile
               onMapReady={handleMapReady}
               variantMode="routes"
-              showStreetLabels={showStreetLabels}
               routeOptions={compatibleRoutes}
               selectedRoute={activeRoute}
               showRoutesOnMap={showRoutesOnMap}
@@ -749,8 +802,8 @@ export function RoutesPage() {
                   className="text-primary"
                 />
                 <span className="font-mono text-mono-sm text-primary tabular-nums">
-                  {activeRoute.eta.toUpperCase()} ·{' '}
-                  {activeRoute.distance.toUpperCase()} · DEMO
+                  {activeRoute.eta.toUpperCase()} · {activeRoute.distance.toUpperCase()} ·{' '}
+                  {activeRoute.tag}
                 </span>
               </div>
             ) : null}
@@ -793,15 +846,26 @@ export function RoutesPage() {
             </div>
           </main>
 
-          <RoutesMobileSheet
-            zone={selectedZone}
-            routeOptions={compatibleRoutes}
-            selectedRoute={activeRoute}
-            onSelectRoute={setSelectedRouteId}
-            navActive={navActive}
-            onToggleNavigation={handleToggleNavigation}
-            onOpenExternalMaps={handleOpenExternalMaps}
-          />
+          {selectedZone ? (
+            <RoutesMobileSheet
+              zone={selectedZone}
+              routeOptions={compatibleRoutes}
+              selectedRoute={activeRoute}
+              onSelectRoute={setSelectedRouteId}
+              onOpenGoogleMaps={handleOpenGoogleMaps}
+              onOpenOsmDirections={handleOpenOsmDirections}
+            />
+          ) : (
+            <section className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant px-gutter-lg py-gutter-md">
+              <span className="font-title text-title-md text-on-surface block">
+                {zonesError ? 'Backend Unavailable' : 'No verified Nagpur destinations'}
+              </span>
+              <span className="font-body text-body-sm text-on-surface-variant">
+                {zonesError ||
+                  'Add Nagpur parking locations in the backend database to plan route approaches.'}
+              </span>
+            </section>
+          )}
 
           <MobileBottomNav
             activeSection={permitsOpen ? 'permits' : 'routes'}
@@ -827,6 +891,11 @@ export function RoutesPage() {
         open={permitsOpen}
         onClose={() => setPermitsOpen(false)}
         zones={catalogZones}
+      />
+
+      <DriverAccountModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
       />
 
       <ToastBanner message={toastMessage} onDismiss={dismissToast} />

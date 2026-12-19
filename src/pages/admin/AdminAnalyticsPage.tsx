@@ -1,335 +1,205 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { AdminCharts } from '@/components/admin/AdminCharts';
 import { AdminKpiCard } from '@/components/admin/AdminKpiCard';
-import {
-  ANALYTICS_CATEGORY_MODIFIERS,
-  ANALYTICS_RANGE_PRESETS,
-} from '@/data/adminDemoData';
+import { useAdmin } from '@/context/AdminContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import type {
-  AdminAnalyticsCategoryFilter,
-  AdminAnalyticsRange,
-  AdminAnalyticsViewState,
-} from '@/types/admin';
-import { cn } from '@/utils/cn';
-
-const RANGES: AdminAnalyticsRange[] = ['24H', '7D', '30D', '90D'];
+import type { AdminAnalyticsCategoryFilter } from '@/types/admin';
 
 export function AdminAnalyticsPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const [range, setRange] = useState<AdminAnalyticsRange>('7D');
+  const {
+    zones,
+    analyticsSummary,
+    wardFilter,
+    loading,
+    refreshAll,
+  } = useAdmin();
+
   const [category, setCategory] =
     useState<AdminAnalyticsCategoryFilter>('all');
-  const [viewState, setViewState] = useState<AdminAnalyticsViewState>('live');
 
-  const preset = ANALYTICS_RANGE_PRESETS[range];
-  const catMod = ANALYTICS_CATEGORY_MODIFIERS[category];
+  const filteredZones = useMemo(() => {
+    return zones.filter((z) => {
+      const matchWard = wardFilter === 'ALL' || z.localityShort === wardFilter;
+      const matchCat = category === 'all' || z.category === category;
+      return matchWard && matchCat;
+    });
+  }, [zones, wardFilter, category]);
 
-  const baseOcc = Number.parseFloat(preset.avgOccupancy) || 71.8;
-  const displayOcc = `${Math.max(25, Math.min(96, baseOcc + catMod.occupancyOffset)).toFixed(1)}%`;
+  const filteredZoneIds = useMemo(
+    () => new Set(filteredZones.map((z) => z.id)),
+    [filteredZones]
+  );
+
+  const filteredUtilisation = useMemo(() => {
+    const base = analyticsSummary?.zone_utilisation ?? [];
+    return base.filter((u) => filteredZoneIds.has(u.location_id));
+  }, [analyticsSummary, filteredZoneIds]);
+
+  const metrics = useMemo(() => {
+    const avgOcc =
+      filteredUtilisation.length > 0
+        ? `${(
+            filteredUtilisation.reduce((sum, u) => sum + u.utilisation_percent, 0) /
+            filteredUtilisation.length
+          ).toFixed(1)}%`
+        : 'N/A';
+
+    const verifiedCount = filteredZones.filter(
+      (z) => z.verificationStatus === 'VERIFIED_LEGAL'
+    ).length;
+
+    const freshCount = filteredZones.filter(
+      (z) => !z.isStale && z.status !== 'UNKNOWN'
+    ).length;
+    const freshPct =
+      filteredZones.length > 0
+        ? `${Math.round((freshCount / filteredZones.length) * 100)}%`
+        : '0%';
+
+    return {
+      avgOcc,
+      verifiedCount,
+      freshCount,
+      staleCount: filteredZones.length - freshCount,
+      freshPct,
+      openReports: analyticsSummary?.open_reports_count ?? 0,
+    };
+  }, [filteredZones, filteredUtilisation, analyticsSummary]);
 
   return (
     <AdminLayout
       activeSection="analytics"
-      title="Parking Analytics"
-      subtitle="Understand parking utilisation, demand peaks, and telemetry freshness across zones."
-      mobileSubtitle="Utilisation & demand insights · Bengaluru Central (Demo)"
+      title="Nagpur Parking Analytics"
+      subtitle="Live point-in-time Nagpur utilisation, freshness, and verification distribution."
+      mobileSubtitle={`Nagpur Live Analytics · ${filteredZones.length} location(s)`}
     >
-      {isDesktop ? (
-        <>
-          {/* Analytics Filter & State Bar */}
-          <section
-            aria-label="Analytics filters"
-            className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 py-3 flex items-center justify-between gap-4 flex-wrap"
+      {/* Category Filter & Refresh Strip */}
+      <section
+        aria-label="Analytics filters"
+        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 py-3 flex items-center justify-between gap-4 flex-wrap"
+      >
+        <div className="flex items-center gap-3 flex-wrap">
+          <label
+            htmlFor="analytics-category-filter"
+            className="font-mono text-mono-sm text-on-surface-variant"
           >
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-mono-sm text-on-surface-variant mr-1">
-                  WINDOW
-                </span>
-                {RANGES.map((r) => {
-                  const active = range === r;
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setRange(r)}
-                      className={cn(
-                        'px-2.5 min-h-8 rounded-sm border font-mono text-mono-sm transition-colors duration-state-change',
-                        active
-                          ? 'border-primary bg-primary text-on-primary'
-                          : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:bg-surface-container'
-                      )}
-                    >
-                      {r}
-                    </button>
-                  );
-                })}
-              </div>
+            CATEGORY FILTER
+          </label>
+          <select
+            id="analytics-category-filter"
+            value={category}
+            onChange={(e) =>
+              setCategory(e.target.value as AdminAnalyticsCategoryFilter)
+            }
+            className="min-h-9 px-3 py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="all">All Categories ({zones.length})</option>
+            <option value="ON_STREET_CURB">On-Street Curb</option>
+            <option value="OFF_STREET_LOT">Off-Street Lot</option>
+            <option value="MULTI_LEVEL">Multi-Level</option>
+            <option value="METRO_PARK_AND_RIDE">Metro Park &amp; Ride</option>
+            <option value="EV_HUB">EV Hub</option>
+          </select>
+        </div>
 
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="analytics-category-filter"
-                  className="font-mono text-mono-sm text-on-surface-variant"
-                >
-                  CATEGORY
-                </label>
-                <select
-                  id="analytics-category-filter"
-                  value={category}
-                  onChange={(e) =>
-                    setCategory(e.target.value as AdminAnalyticsCategoryFilter)
-                  }
-                  className="min-h-8 px-2.5 py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="all">All Categories (148)</option>
-                  <option value="street">Street Zones (77)</option>
-                  <option value="garage">Multi-Level Garages (36)</option>
-                  <option value="lot">Surface Lots (23)</option>
-                  <option value="permit">Permit Zones (12)</option>
-                </select>
-              </div>
-            </div>
+        <button
+          type="button"
+          onClick={() => void refreshAll()}
+          disabled={loading}
+          className="px-3 min-h-9 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm flex items-center gap-1.5 hover:border-primary disabled:opacity-60"
+        >
+          <MaterialIcon name="refresh" size={16} />
+          <span>{loading ? 'Refreshing...' : 'Refresh Live Telemetry'}</span>
+        </button>
+      </section>
 
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-mono-sm text-on-surface-variant mr-1">
-                STATE
-              </span>
-              {(
-                [
-                  { id: 'live', label: 'LIVE DEMO' },
-                  { id: 'loading', label: 'LOADING' },
-                  { id: 'empty', label: 'NO DATA' },
-                ] as const
-              ).map((st) => {
-                const active = viewState === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewState(st.id)}
-                    className={cn(
-                      'px-2.5 min-h-8 rounded-sm border font-mono text-mono-sm transition-colors duration-state-change',
-                      active
-                        ? 'border-primary bg-primary text-on-primary'
-                        : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:bg-surface-container'
-                    )}
-                  >
-                    {st.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {viewState === 'loading' ? (
-            <section
-              aria-label="Loading analytics"
-              className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 flex flex-col items-center justify-center gap-3 text-center"
-            >
-              <MaterialIcon
-                name="progress_activity"
-                size={28}
-                className="text-primary spin-icon"
-              />
-              <span className="font-label text-label-lg text-on-surface">
-                Aggregating Demo Telemetry…
-              </span>
-              <span className="font-mono text-mono-sm text-on-surface-variant">
-                SIMULATED LOADING STATE · STALE SENSORS EXCLUDED FROM AVAILABLE
-              </span>
-            </section>
-          ) : viewState === 'empty' ? (
-            <section
-              aria-label="No analytics data"
-              className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 flex flex-col items-center justify-center gap-2.5 text-center"
-            >
-              <MaterialIcon
-                name="query_stats"
-                size={28}
-                className="text-on-surface-variant"
-              />
-              <span className="font-headline text-headline-md text-on-surface">
-                No Verified Telemetry in Selected Window
-              </span>
-              <p className="font-body text-body-sm text-on-surface-variant max-w-md">
-                Zones without recent verified updates remain marked UNKNOWN and are excluded from occupancy averages. Reset filters to view Bengaluru Central demo telemetry.
-              </p>
-              <button
-                type="button"
-                onClick={() => setViewState('live')}
-                className="mt-1 px-4 min-h-9 rounded bg-primary text-on-primary font-label text-label-sm"
-              >
-                Restore Live Demo
-              </button>
-            </section>
-          ) : (
-            <div className="flex flex-col gap-5">
-              <section
-                aria-label="Analytics KPIs"
-                className="grid grid-cols-4 gap-4"
-              >
-                <AdminKpiCard
-                  label="Avg City Occupancy"
-                  value={displayOcc}
-                  sublabel={preset.occupancyDelta}
-                  sublabelTone="available"
-                />
-                <AdminKpiCard
-                  label="Peak Demand Window"
-                  value={preset.peakWindow}
-                  sublabel={preset.peakLoad}
-                />
-                <AdminKpiCard
-                  label="Fresh Telemetry Share"
-                  value={preset.freshShare}
-                  sublabel={preset.staleCount}
-                  demoTagTone="available"
-                  valueTone="available"
-                />
-                <AdminKpiCard
-                  label="Citizen Reports"
-                  value={preset.citizenReports}
-                  sublabel={preset.verifiedShare}
-                  demoTagTone="restricted"
-                />
-              </section>
-
-              <AdminCharts
-                range={range}
-                category={category}
-                variant="desktop"
-              />
-            </div>
-          )}
-        </>
+      {loading && zones.length === 0 ? (
+        <section
+          aria-label="Loading analytics"
+          className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 flex flex-col items-center justify-center gap-3 text-center"
+        >
+          <MaterialIcon
+            name="progress_activity"
+            size={28}
+            className="text-primary spin-icon"
+          />
+          <span className="font-label text-label-lg text-on-surface">
+            Loading Live Nagpur Telemetry…
+          </span>
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            STALE ZONES RESOLVE TO UNKNOWN · NEVER AVAILABLE
+          </span>
+        </section>
+      ) : zones.length === 0 ? (
+        <section
+          aria-label="No analytics data"
+          className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 flex flex-col items-center justify-center gap-2.5 text-center"
+        >
+          <MaterialIcon
+            name="query_stats"
+            size={28}
+            className="text-on-surface-variant"
+          />
+          <span className="font-headline text-headline-md text-on-surface">
+            No Registered Nagpur Telemetry Yet
+          </span>
+          <p className="font-body text-body-sm text-on-surface-variant max-w-md">
+            Register Nagpur parking locations and record authoritative observations to compute live utilisation and telemetry freshness metrics.
+          </p>
+        </section>
       ) : (
-        /* Mobile Analytics */
-        <>
+        <div className={isDesktop ? 'flex flex-col gap-5' : 'flex flex-col gap-4'}>
           <section
-            aria-label="Analytics filters"
-            className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3 flex flex-col gap-2.5"
+            aria-label="Analytics KPIs"
+            className={
+              isDesktop ? 'grid grid-cols-4 gap-4' : 'grid grid-cols-2 gap-2.5'
+            }
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                {(['24H', '7D', '30D'] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={range === r}
-                    onClick={() => setRange(r)}
-                    className={cn(
-                      'px-2 min-h-8 rounded-sm border font-mono text-mono-sm',
-                      range === r
-                        ? 'border-primary bg-primary text-on-primary'
-                        : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'
-                    )}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-pressed={viewState === 'live'}
-                  onClick={() => setViewState('live')}
-                  className={cn(
-                    'px-2 min-h-8 rounded-sm border font-mono text-mono-sm',
-                    viewState === 'live'
-                      ? 'border-primary bg-primary text-on-primary'
-                      : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'
-                  )}
-                >
-                  LIVE
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewState === 'empty'}
-                  onClick={() => setViewState('empty')}
-                  className={cn(
-                    'px-2 min-h-8 rounded-sm border font-mono text-mono-sm',
-                    viewState === 'empty'
-                      ? 'border-primary bg-primary text-on-primary'
-                      : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'
-                  )}
-                >
-                  EMPTY
-                </button>
-              </div>
-            </div>
+            <AdminKpiCard
+              label="Mean Zone Utilisation"
+              value={metrics.avgOcc}
+              sublabel={`${filteredUtilisation.length} ZONE(S) SCORED`}
+              tagLabel="LIVE"
+              compact={!isDesktop}
+            />
+            <AdminKpiCard
+              label="Verified Legal Zones"
+              value={String(metrics.verifiedCount)}
+              sublabel={`OF ${filteredZones.length} FILTERED`}
+              tagLabel="LIVE"
+              demoTagTone="primary"
+              compact={!isDesktop}
+            />
+            <AdminKpiCard
+              label="Fresh Telemetry Share"
+              value={metrics.freshPct}
+              sublabel={`${metrics.staleCount} STALE / UNKNOWN`}
+              tagLabel="LIVE"
+              demoTagTone="available"
+              valueTone="available"
+              compact={!isDesktop}
+            />
+            <AdminKpiCard
+              label="Open City Reports"
+              value={String(metrics.openReports)}
+              sublabel="REQUIRES ADMIN REVIEW"
+              tagLabel="LIVE"
+              demoTagTone={metrics.openReports > 0 ? 'restricted' : undefined}
+              valueTone={metrics.openReports > 0 ? 'restricted' : 'default'}
+              compact={!isDesktop}
+            />
           </section>
 
-          {viewState === 'empty' ? (
-            <section
-              aria-label="No analytics data"
-              className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-6 flex flex-col items-center text-center gap-2"
-            >
-              <MaterialIcon
-                name="query_stats"
-                size={24}
-                className="text-on-surface-variant"
-              />
-              <span className="font-label text-label-lg text-on-surface">
-                No Verified Telemetry
-              </span>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Stale zones remain UNKNOWN until verified.
-              </p>
-              <button
-                type="button"
-                onClick={() => setViewState('live')}
-                className="mt-1 px-3 min-h-8 rounded bg-primary text-on-primary font-label text-label-sm"
-              >
-                Restore Live Demo
-              </button>
-            </section>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <section
-                aria-label="Analytics KPIs"
-                className="grid grid-cols-2 gap-2.5"
-              >
-                <AdminKpiCard
-                  label="Avg Occupancy (Demo)"
-                  value={displayOcc}
-                  sublabel={preset.mobileDelta}
-                  sublabelTone="available"
-                  compact
-                />
-                <AdminKpiCard
-                  label="Peak Window (Demo)"
-                  value="18–20h"
-                  sublabel={preset.peakLoad.replace(' PEAK LOAD', ' LOAD')}
-                  compact
-                />
-                <AdminKpiCard
-                  label="Fresh Data (Demo)"
-                  value={preset.freshShare}
-                  sublabel="14 UNKNOWN"
-                  valueTone="available"
-                  compact
-                />
-                <AdminKpiCard
-                  label="Reports (Demo)"
-                  value={preset.citizenReports}
-                  sublabel="81% VERIFIED"
-                  compact
-                />
-              </section>
-
-              <AdminCharts
-                range={range}
-                category={category}
-                variant="mobile"
-              />
-            </div>
-          )}
-        </>
+          <AdminCharts
+            zones={filteredZones}
+            analyticsSummary={analyticsSummary}
+            filteredUtilisation={filteredUtilisation}
+            variant={isDesktop ? 'desktop' : 'mobile'}
+          />
+        </div>
       )}
     </AdminLayout>
   );

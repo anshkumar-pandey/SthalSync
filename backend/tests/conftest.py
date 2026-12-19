@@ -27,6 +27,7 @@ class FakeScalarQuerySession:
     scalar_results: List[Any] = field(default_factory=list)
     scalars_results: List[List[Any]] = field(default_factory=list)
     added: List[Any] = field(default_factory=list)
+    deleted: List[Any] = field(default_factory=list)
     committed: bool = False
 
     def scalar(self, _stmt: Any) -> Any:
@@ -47,7 +48,12 @@ class FakeScalarQuerySession:
             setattr(obj, "created_at", now)
         if getattr(obj, "updated_at", None) is None and hasattr(obj, "updated_at"):
             setattr(obj, "updated_at", now)
+        if getattr(obj, "submitted_at", None) is None and hasattr(obj, "submitted_at"):
+            setattr(obj, "submitted_at", now)
         self.added.append(obj)
+
+    def delete(self, obj: Any) -> None:
+        self.deleted.append(obj)
 
     def flush(self) -> None:
         return None

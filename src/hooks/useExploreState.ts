@@ -6,6 +6,13 @@ import { countOpenBays, filterParkingZones } from '@/utils/parkingFilters';
 export function useExploreState(initialSection: NavSectionId = 'explore') {
   const {
     exploreZones: allZones,
+    zonesLoading,
+    zonesError,
+    lastSyncedAt,
+    refreshZones,
+    refreshZoneDetail,
+    userLocation,
+    setUserLocation,
     alerts,
     vehicleMode,
     setVehicleMode,
@@ -25,7 +32,7 @@ export function useExploreState(initialSection: NavSectionId = 'explore') {
   const [searchQuery, setSearchQuery] = useState('');
   const [zoneFilter, setZoneFilter] = useState<ZoneFilterId>('all');
   const [showRestrictedZone, setShowRestrictedZone] = useState(true);
-  const [showClusterBadge, setShowClusterBadge] = useState(true);
+  const [showClusterBadge, setShowClusterBadge] = useState(false);
 
   useEffect(() => {
     setActiveSection(initialSection);
@@ -49,24 +56,35 @@ export function useExploreState(initialSection: NavSectionId = 'explore') {
   );
 
   const selectedZone = useMemo(() => {
+    if (allZones.length === 0) return null;
     return (
       filteredZones.find((z) => z.id === selectedZoneId) ??
       filteredZones[0] ??
       allZones.find((z) => z.id === selectedZoneId) ??
-      allZones[0]
+      allZones[0] ??
+      null
     );
   }, [allZones, filteredZones, selectedZoneId]);
 
   const searchSuggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return allZones.slice(0, 3);
+    if (!q) return allZones.slice(0, 5);
     return allZones.filter((z) =>
-      `${z.title} ${z.legalAuthority} ${z.note}`.toLowerCase().includes(q)
+      `${z.title} ${z.locality} ${z.address} ${z.legalAuthority} ${z.note}`
+        .toLowerCase()
+        .includes(q)
     );
   }, [allZones, searchQuery]);
 
   return {
     allZones,
+    zonesLoading,
+    zonesError,
+    lastSyncedAt,
+    refreshZones,
+    refreshZoneDetail,
+    userLocation,
+    setUserLocation,
     alerts,
     activeSection,
     setActiveSection,
@@ -79,7 +97,7 @@ export function useExploreState(initialSection: NavSectionId = 'explore') {
     zoneFilter,
     setZoneFilter,
     selectedZone,
-    selectedZoneId: selectedZone.id,
+    selectedZoneId: selectedZone?.id ?? '',
     setSelectedZoneId,
     filteredZones,
     openBayCount,

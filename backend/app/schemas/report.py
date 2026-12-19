@@ -44,12 +44,16 @@ class DriverReportCreate(BaseModel):
 class DriverReportOut(BaseModel):
     id: UUID
     location_id: UUID
+    location_name: Optional[str] = None
+    ward_or_locality: Optional[str] = None
     reporter_user_id: UUID
     category: str
     claimed_condition: Optional[str] = None
     description: Optional[str] = None
     status: ReportStatus
     auto_modified_availability: bool = False
+    latest_review_notes: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
 

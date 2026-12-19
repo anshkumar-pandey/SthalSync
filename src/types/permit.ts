@@ -1,11 +1,12 @@
-import type { VehicleMode } from './parking';
+import type { BackendVehicleType } from './parking';
 
-export type PermitDemoState =
-  | 'active'
-  | 'expiring'
-  | 'pending'
-  | 'none'
-  | 'empty-history';
+export type BackendPermitStatus =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'EXPIRING_SOON'
+  | 'EXPIRED'
+  | 'REJECTED'
+  | 'REVOKED';
 
 export type PermitStatusTone =
   | 'approved'
@@ -14,43 +15,47 @@ export type PermitStatusTone =
   | 'expired'
   | 'rejected';
 
-export interface PermitCategory {
-  id: 'residential' | 'visitor' | 'commercial' | 'temporary' | 'accessible';
-  name: string;
-  shortDescription: string;
-  mobileDescription: string;
-  eligibility: string;
-  mobileEligibility: string;
-  validityLabel: string;
-  illustrativeFeeLabel: string;
-  mobileFeeLabel: string;
-  requiredDocs: string;
-  mobileRequiredDocs: string;
-  iconName: string;
-  supportedVehicles: VehicleMode[];
-}
-
-export interface DemoPermitRecord {
+export interface PermitCategoryItem {
   id: string;
-  categoryId: PermitCategory['id'];
-  type: string;
-  vehicle: string;
-  mobileVehicle: string;
-  zone: string;
-  validFrom: string;
-  validUntil: string;
-  mobileValidity: string;
-  statusLabel: string;
-  tone: PermitStatusTone;
-  note: string;
-  complianceNote: string;
+  code: string;
+  name: string;
+  description: string;
+  eligibility_notes: string | null;
+  is_active: boolean;
 }
 
-export interface PermitApplicationRecord {
-  ref: string;
-  category: string;
-  submitted: string;
-  statusLabel: string;
+export interface IssuedPermitItem {
+  id: string;
+  user_id: string;
+  category_id: string;
+  category_name: string;
+  vehicle_registration: string;
+  vehicle_type: BackendVehicleType;
+  nagpur_zone_label: string;
+  status: BackendPermitStatus;
   tone: PermitStatusTone;
-  updated: string;
+  valid_from: string | null;
+  valid_until: string | null;
+  created_at: string;
+}
+
+export interface SubmittedPermitApplicationItem {
+  id: string;
+  user_id: string;
+  category_id: string;
+  category_name: string;
+  vehicle_registration: string;
+  supporting_notes: string | null;
+  status: BackendPermitStatus;
+  tone: PermitStatusTone;
+  review_notes: string | null;
+  submitted_at: string;
+  updated_at: string;
+}
+
+export interface PermitApplicationCreatePayload {
+  category_id: string;
+  vehicle_registration: string;
+  vehicle_type: BackendVehicleType;
+  supporting_notes?: string;
 }

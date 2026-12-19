@@ -4,25 +4,19 @@ export function RoutesMapLegend() {
       <div className="flex items-center gap-1.5">
         <span className="w-3 h-0.5 bg-primary" />
         <span className="font-mono text-mono-sm text-on-surface">
-          ACTIVE ROUTE
-        </span>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <span className="w-3 h-0.5 bg-unknown" />
-        <span className="font-mono text-mono-sm text-on-surface">
-          DEMO CONGESTION
+          ACTIVE APPROACH
         </span>
       </div>
       <div className="flex items-center gap-1.5">
         <span className="w-2.5 h-2.5 rounded-sm bg-available" />
         <span className="font-mono text-mono-sm text-on-surface">
-          VERIFIED
+          VERIFIED LEGAL
         </span>
       </div>
       <div className="flex items-center gap-1.5">
         <span className="w-2.5 h-2.5 rounded-sm bg-unknown" />
         <span className="font-mono text-mono-sm text-on-surface">
-          UNVERIFIED
+          UNKNOWN / UNVERIFIED
         </span>
       </div>
     </div>

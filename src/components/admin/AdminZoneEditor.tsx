@@ -1,11 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import {
+  NAGPUR_CENTER_LAT,
+  NAGPUR_CENTER_LNG,
+  NAGPUR_MAX_LAT,
+  NAGPUR_MAX_LNG,
+  NAGPUR_MIN_LAT,
+  NAGPUR_MIN_LNG,
+  isWithinNagpurBounds,
+} from '@/data/nagpurCartography';
 import type {
-  AdminFormDraft,
   AdminParkingCategory,
-  AdminParkingStatus,
   AdminParkingZone,
-  AdminVerificationStatus,
+  AdminZoneFormDraft,
 } from '@/types/admin';
 import { cn } from '@/utils/cn';
 
@@ -16,52 +23,51 @@ interface AdminZoneEditorProps {
   openOnMobile?: boolean;
   onCloseMobile?: () => void;
   onModeChange: (mode: 'add' | 'edit') => void;
-  onSave: (
-    mode: 'add' | 'edit',
-    targetId: string | null,
-    draft: AdminFormDraft
-  ) => void;
+  onCreateZone: (draft: AdminZoneFormDraft) => Promise<void>;
+  onUpdateZoneMetadata: (
+    zoneId: string,
+    draft: AdminZoneFormDraft
+  ) => Promise<void>;
 }
 
-const CATEGORIES: AdminParkingCategory[] = [
-  'Multi-Bay',
-  'Curbside',
-  'Surface Lot',
-  'EV Hub',
+const CATEGORIES: Array<{ id: AdminParkingCategory; label: string }> = [
+  { id: 'ON_STREET_CURB', label: 'On-Street Curb' },
+  { id: 'OFF_STREET_LOT', label: 'Off-Street Lot' },
+  { id: 'MULTI_LEVEL', label: 'Multi-Level' },
+  { id: 'METRO_PARK_AND_RIDE', label: 'Metro Park & Ride' },
+  { id: 'EV_HUB', label: 'EV Hub' },
 ];
 
-const STATUSES: AdminParkingStatus[] = [
-  'AVAILABLE',
-  'OCCUPIED',
-  'UNKNOWN',
-  'NOT_ALLOWED',
-  'TEMPORARILY_CLAIMED',
-];
-
-function zoneToDraft(zone: AdminParkingZone): AdminFormDraft {
+function zoneToDraft(zone: AdminParkingZone): AdminZoneFormDraft {
   return {
+    slug: zone.slug,
     name: zone.name,
-    location: zone.location,
-    coordinatesLabel: zone.coordinatesLabel,
+    wardOrLocality: zone.localityShort,
+    address: zone.address,
+    postalCode: zone.postalCode,
     category: zone.category,
-    totalCapacity: String(zone.totalCapacity),
-    permittedVehicles: zone.permittedVehicles,
-    operatingSchedule: zone.operatingSchedule,
-    verificationStatus: zone.verificationStatus,
-    status: zone.status,
+    latitude: String(zone.latitude),
+    longitude: String(zone.longitude),
+    isCovered: zone.isCovered,
+    operatingSchedule: zone.operatingSchedule === 'Not specified' ? '' : zone.operatingSchedule,
+    restrictionsSummary: zone.restrictionsSummary,
+    authorityName: zone.authorityName,
   };
 }
 
-const BLANK_DRAFT: AdminFormDraft = {
+const BLANK_DRAFT: AdminZoneFormDraft = {
+  slug: '',
   name: '',
-  location: '',
-  coordinatesLabel: '12.9740° N, 77.6012° E',
-  category: 'Multi-Bay',
-  totalCapacity: '40',
-  permittedVehicles: '2W, 4W, EV',
-  operatingSchedule: '06:00 - 23:00 Daily',
-  verificationStatus: 'DEMO / UNVERIFIED',
-  status: 'UNKNOWN',
+  wardOrLocality: '',
+  address: '',
+  postalCode: '440012',
+  category: 'OFF_STREET_LOT',
+  latitude: String(NAGPUR_CENTER_LAT),
+  longitude: String(NAGPUR_CENTER_LNG),
+  isCovered: false,
+  operatingSchedule: '',
+  restrictionsSummary: '',
+  authorityName: '',
 };
 
 export function AdminZoneEditor({
@@ -71,20 +77,17 @@ export function AdminZoneEditor({
   openOnMobile = false,
   onCloseMobile,
   onModeChange,
-  onSave,
+  onCreateZone,
+  onUpdateZoneMetadata,
 }: AdminZoneEditorProps) {
-  const [draft, setDraft] = useState<AdminFormDraft>(() =>
+  const [draft, setDraft] = useState<AdminZoneFormDraft>(() =>
     mode === 'edit' && zone ? zoneToDraft(zone) : BLANK_DRAFT
   );
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [locError, setLocError] = useState<string | null>(null);
-  const [capError, setCapError] = useState<string | null>(null);
-  const [savedBanner, setSavedBanner] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    setNameError(null);
-    setLocError(null);
-    setCapError(null);
+    setFormError(null);
     if (mode === 'edit' && zone) {
       setDraft(zoneToDraft(zone));
     } else if (mode === 'add') {
@@ -92,39 +95,72 @@ export function AdminZoneEditor({
     }
   }, [mode, zone?.id]);
 
-  useEffect(() => {
-    setSavedBanner(false);
-  }, [mode]);
-
   if (variant === 'mobile' && !openOnMobile) {
     return null;
   }
 
-  const isStaleEdit = mode === 'edit' && Boolean(zone?.isStale);
-
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const capNum = Number.parseInt(draft.totalCapacity, 10);
-    const nErr = !draft.name.trim() ? 'Zone name is required.' : null;
-    const lErr = !draft.location.trim() ? 'Location is required.' : null;
-    const cErr =
-      Number.isNaN(capNum) || capNum <= 0
-        ? 'Capacity must be greater than 0.'
-        : null;
+    setFormError(null);
 
-    setNameError(nErr);
-    setLocError(lErr);
-    setCapError(cErr);
-    if (nErr || lErr || cErr) return;
+    if (mode === 'add' && !/^[a-z0-9-]{3,80}$/.test(draft.slug.trim())) {
+      setFormError('Slug must be 3–80 lowercase letters, numbers, or hyphens.');
+      return;
+    }
+    if (draft.name.trim().length < 3) {
+      setFormError('Zone name must be at least 3 characters.');
+      return;
+    }
+    if (draft.wardOrLocality.trim().length < 2) {
+      setFormError('Nagpur ward or locality is required.');
+      return;
+    }
+    if (draft.address.trim().length < 5) {
+      setFormError('Street address must be at least 5 characters.');
+      return;
+    }
+    if (!/^440\d{3}$/.test(draft.postalCode.trim())) {
+      setFormError('Nagpur postal code must match 440xxx.');
+      return;
+    }
 
-    onSave(mode, mode === 'edit' && zone ? zone.id : null, draft);
-    setSavedBanner(true);
+    if (mode === 'add') {
+      const lat = Number.parseFloat(draft.latitude);
+      const lng = Number.parseFloat(draft.longitude);
+      if (Number.isNaN(lat) || Number.isNaN(lng) || !isWithinNagpurBounds(lat, lng)) {
+        setFormError(
+          `Coordinates must fall within Nagpur municipal bounds (${NAGPUR_MIN_LAT}..${NAGPUR_MAX_LAT} N, ${NAGPUR_MIN_LNG}..${NAGPUR_MAX_LNG} E).`
+        );
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    try {
+      if (mode === 'add') {
+        await onCreateZone(draft);
+        setDraft(BLANK_DRAFT);
+      } else if (zone) {
+        await onUpdateZoneMetadata(zone.id, draft);
+      }
+      if (variant === 'mobile' && onCloseMobile) {
+        onCloseMobile();
+      }
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Backend rejected the zone operation.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const formContent = (
     <section
       id="zone-form-panel"
-      aria-label="Add or edit parking zone"
+      aria-label="Add or edit Nagpur parking location"
       className={cn(
         'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col gap-4',
         variant === 'mobile' ? 'p-4' : 'p-5'
@@ -133,12 +169,12 @@ export function AdminZoneEditor({
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-outline-variant flex-wrap">
         <div>
           <span className="font-mono text-mono-sm text-primary block">
-            ZONE EDITOR · PROTOTYPE ONLY
+            NAGPUR LOCATION FORM
           </span>
           <h2 className="font-headline text-headline-md text-on-surface">
             {mode === 'add'
-              ? 'Add New Parking Zone (Demo)'
-              : `Edit Parking Zone · ${zone?.id ?? ''} (Demo)`}
+              ? 'Register Nagpur Parking Location'
+              : `Edit Metadata · ${zone?.slug ?? ''}`}
           </h2>
         </div>
 
@@ -153,12 +189,12 @@ export function AdminZoneEditor({
                 : 'border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant'
             )}
           >
-            Add Zone
+            Add Location
           </button>
           <button
             type="button"
-            onClick={() => onModeChange('edit')}
             disabled={!zone}
+            onClick={() => onModeChange('edit')}
             className={cn(
               'px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change disabled:opacity-50',
               mode === 'edit'
@@ -172,301 +208,258 @@ export function AdminZoneEditor({
             <button
               type="button"
               onClick={onCloseMobile}
-              aria-label="Close zone editor"
+              aria-label="Close location form"
               className="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant"
             >
-              <MaterialIcon name="close" size={16} />
+              <MaterialIcon name="close" size={18} />
             </button>
           ) : null}
         </div>
       </div>
 
-      {savedBanner ? (
+      {formError ? (
         <div
-          role="status"
-          className="p-3.5 rounded border border-available/40 bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-3 animate-surface-enter"
+          role="alert"
+          className="rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-3 py-2 font-body text-body-sm"
         >
-          <div className="flex items-center gap-3">
-            <MaterialIcon
-              name="check_circle"
-              size={22}
-              className="text-available shrink-0"
-            />
-            <div>
-              <span className="font-label text-label-lg text-on-surface block">
-                Prototype Save Simulated
-              </span>
-              <span className="font-body text-body-sm text-on-surface-variant">
-                Demo record updated in UI preview only. Not saved to any municipal database.
-              </span>
-            </div>
-          </div>
-          <span className="font-mono text-mono-sm text-primary shrink-0">
-            DEMO ONLY
-          </span>
+          {formError}
         </div>
       ) : null}
 
-      {isStaleEdit ? (
-        <div className="rounded border border-unknown/40 bg-unknown-container/70 text-on-unknown-container px-3 py-2 flex items-center gap-2">
-          <MaterialIcon name="schedule" size={16} className="shrink-0" />
-          <span className="font-body text-body-sm">
-            This zone has stale telemetry ({zone?.lastVerifiedLabel}). Stale zones default to UNKNOWN and cannot be marked AVAILABLE.
-          </span>
-        </div>
-      ) : null}
+      <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-3.5 py-2.5 flex items-center gap-2">
+        <MaterialIcon name="policy" size={16} className="text-primary shrink-0" />
+        <span className="font-body text-body-sm text-on-surface-variant">
+          New Nagpur locations initialize strictly as UNVERIFIED / UNKNOWN. Legal approval requires separate ADMIN verification.
+        </span>
+      </div>
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className={cn(
-          'grid gap-3.5',
-          variant === 'desktop' ? 'grid-cols-4' : 'grid-cols-1'
-        )}
+        className="grid grid-cols-1 lg:grid-cols-3 gap-4"
       >
-        <div className="flex flex-col gap-1">
+        <div>
           <label
-            htmlFor="zf-name"
-            className="font-label text-label-sm text-on-surface"
+            htmlFor={`zone-slug-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
           >
-            Zone Name
+            Slug Identifier *
           </label>
           <input
-            id="zf-name"
+            id={`zone-slug-${variant}`}
             type="text"
-            placeholder="e.g. Lavelle Terrace Bay"
+            disabled={mode === 'edit'}
+            value={draft.slug}
+            onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
+            placeholder="sitabuldi-south-lot"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`zone-name-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
+          >
+            Location Name *
+          </label>
+          <input
+            id={`zone-name-${variant}`}
+            type="text"
             value={draft.name}
-            onChange={(e) => {
-              setDraft((prev) => ({ ...prev, name: e.target.value }));
-              if (nameError) setNameError(null);
-            }}
-            className={cn(
-              'min-h-10 px-3 rounded border bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:ring-1',
-              nameError
-                ? 'border-restricted focus:ring-restricted'
-                : 'border-outline-variant focus:border-primary focus:ring-primary'
-            )}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            placeholder="Official site or road bay name"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
           />
-          {nameError ? (
-            <span className="font-body text-body-sm text-restricted">
-              {nameError}
-            </span>
-          ) : null}
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div>
           <label
-            htmlFor="zf-addr"
-            className="font-label text-label-sm text-on-surface"
+            htmlFor={`zone-ward-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
           >
-            Address / Location
+            Nagpur Ward / Locality *
           </label>
           <input
-            id="zf-addr"
+            id={`zone-ward-${variant}`}
             type="text"
-            placeholder="Street / Ward, Bengaluru"
-            value={draft.location}
-            onChange={(e) => {
-              setDraft((prev) => ({ ...prev, location: e.target.value }));
-              if (locError) setLocError(null);
-            }}
-            className={cn(
-              'min-h-10 px-3 rounded border bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:ring-1',
-              locError
-                ? 'border-restricted focus:ring-restricted'
-                : 'border-outline-variant focus:border-primary focus:ring-primary'
-            )}
-          />
-          {locError ? (
-            <span className="font-body text-body-sm text-restricted">
-              {locError}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="zf-coords"
-            className="font-label text-label-sm text-on-surface"
-          >
-            Geographic Coordinates
-          </label>
-          <input
-            id="zf-coords"
-            type="text"
-            value={draft.coordinatesLabel}
+            value={draft.wardOrLocality}
             onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                coordinatesLabel: e.target.value,
-              }))
+              setDraft({ ...draft, wardOrLocality: e.target.value })
             }
-            className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            placeholder="e.g. Sitabuldi, Dharampeth, Sadar"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
           />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div>
           <label
-            htmlFor="zf-cat"
-            className="font-label text-label-sm text-on-surface"
+            htmlFor={`zone-address-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
           >
-            Parking Category
+            Street Address (Nagpur) *
+          </label>
+          <input
+            id={`zone-address-${variant}`}
+            type="text"
+            value={draft.address}
+            onChange={(e) => setDraft({ ...draft, address: e.target.value })}
+            placeholder="Street / Landmark, Nagpur"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`zone-pin-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
+          >
+            Nagpur PIN Code (440xxx) *
+          </label>
+          <input
+            id={`zone-pin-${variant}`}
+            type="text"
+            value={draft.postalCode}
+            onChange={(e) => setDraft({ ...draft, postalCode: e.target.value })}
+            placeholder="440012"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`zone-cat-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
+          >
+            Category
           </label>
           <select
-            id="zf-cat"
+            id={`zone-cat-${variant}`}
             value={draft.category}
             onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
+              setDraft({
+                ...draft,
                 category: e.target.value as AdminParkingCategory,
-              }))
+              })
             }
-            className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
           >
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+              <option key={c.id} value={c.id}>
+                {c.label}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div>
           <label
-            htmlFor="zf-cap"
-            className="font-label text-label-sm text-on-surface"
+            htmlFor={`zone-lat-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
           >
-            Total Capacity
+            Latitude (20.95–21.30) *
           </label>
           <input
-            id="zf-cap"
-            type="number"
-            value={draft.totalCapacity}
-            onChange={(e) => {
-              setDraft((prev) => ({ ...prev, totalCapacity: e.target.value }));
-              if (capError) setCapError(null);
-            }}
-            className={cn(
-              'min-h-10 px-3 rounded border bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:ring-1',
-              capError
-                ? 'border-restricted focus:ring-restricted'
-                : 'border-outline-variant focus:border-primary focus:ring-primary'
-            )}
-          />
-          {capError ? (
-            <span className="font-body text-body-sm text-restricted">
-              {capError}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="zf-veh"
-            className="font-label text-label-sm text-on-surface"
-          >
-            Permitted Vehicles
-          </label>
-          <input
-            id="zf-veh"
+            id={`zone-lat-${variant}`}
             type="text"
-            value={draft.permittedVehicles}
-            onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                permittedVehicles: e.target.value,
-              }))
-            }
-            className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            disabled={mode === 'edit'}
+            value={draft.latitude}
+            onChange={(e) => setDraft({ ...draft, latitude: e.target.value })}
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
           />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div>
           <label
-            htmlFor="zf-sched"
-            className="font-label text-label-sm text-on-surface"
+            htmlFor={`zone-lng-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
+          >
+            Longitude (78.90–79.25) *
+          </label>
+          <input
+            id={`zone-lng-${variant}`}
+            type="text"
+            disabled={mode === 'edit'}
+            value={draft.longitude}
+            onChange={(e) => setDraft({ ...draft, longitude: e.target.value })}
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`zone-auth-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
+          >
+            Authority Name (Optional)
+          </label>
+          <input
+            id={`zone-auth-${variant}`}
+            type="text"
+            value={draft.authorityName}
+            onChange={(e) =>
+              setDraft({ ...draft, authorityName: e.target.value })
+            }
+            placeholder="e.g. NMC Traffic Cell"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`zone-sched-${variant}`}
+            className="font-label text-label-sm text-on-surface block mb-1"
           >
             Operating Schedule
           </label>
           <input
-            id="zf-sched"
+            id={`zone-sched-${variant}`}
             type="text"
             value={draft.operatingSchedule}
             onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                operatingSchedule: e.target.value,
-              }))
+              setDraft({ ...draft, operatingSchedule: e.target.value })
             }
-            className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            placeholder="e.g. 07:00 - 22:00"
+            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm"
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="zf-ver"
-            className="font-label text-label-sm text-on-surface"
-          >
-            Verification &amp; Status
+        <div className="lg:col-span-2 flex items-center gap-4 pt-5">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={draft.isCovered}
+              onChange={(e) =>
+                setDraft({ ...draft, isCovered: e.target.checked })
+              }
+              className="w-4 h-4 accent-primary"
+            />
+            <span className="font-body text-body-sm text-on-surface">
+              Covered / Multi-level structure
+            </span>
           </label>
-          <div className="grid grid-cols-2 gap-1.5">
-            <select
-              id="zf-status"
-              aria-label="Availability status"
-              value={draft.status}
-              onChange={(e) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  status: e.target.value as AdminParkingStatus,
-                }))
-              }
-              className="min-h-10 px-2 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary"
-            >
-              {STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
-            <select
-              id="zf-ver"
-              aria-label="Verification status"
-              value={draft.verificationStatus}
-              onChange={(e) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  verificationStatus: e.target
-                    .value as AdminVerificationStatus,
-                }))
-              }
-              className="min-h-10 px-2 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary"
-            >
-              <option value="DEMO / UNVERIFIED">UNVERIFIED (DEMO)</option>
-              <option value="DEMO / ADMIN REVIEWED">REVIEWED (DEMO)</option>
-            </select>
-          </div>
         </div>
 
-        <div
-          className={cn(
-            'flex items-center justify-end gap-2 pt-2',
-            variant === 'desktop' ? 'col-span-4' : 'col-span-1'
-          )}
-        >
+        <div className="lg:col-span-3 flex items-center justify-end gap-2 pt-2 border-t border-outline-variant">
           {variant === 'mobile' && onCloseMobile ? (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="min-h-10 px-4 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-sm"
+              className="min-h-10 px-4 rounded border border-outline-variant text-on-surface font-label text-label-sm"
             >
               Cancel
             </button>
           ) : null}
           <button
             type="submit"
-            className="min-h-10 px-5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container dark:hover:text-on-primary-container transition-colors duration-state-change"
+            disabled={submitting}
+            className="min-h-10 px-5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container dark:hover:text-on-primary-container transition-colors duration-state-change disabled:opacity-60"
           >
-            {mode === 'add' ? 'Save New Demo Zone' : 'Save Demo Changes'}
+            {submitting
+              ? 'Saving...'
+              : mode === 'add'
+                ? 'Create Nagpur Location'
+                : 'Save Metadata Changes'}
           </button>
         </div>
       </form>
@@ -478,14 +471,10 @@ export function AdminZoneEditor({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Mobile zone editor"
-        className="fixed inset-0 z-50 flex items-end bg-black/45 p-3"
-        onClick={onCloseMobile}
+        aria-label="Nagpur Location Editor"
+        className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center"
       >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-h-[90dvh] overflow-y-auto rounded animate-surface-enter"
-        >
+        <div className="w-full max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface">
           {formContent}
         </div>
       </div>

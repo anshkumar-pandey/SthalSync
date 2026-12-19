@@ -1,21 +1,23 @@
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { getSavedStatusStyles } from '@/components/saved/savedStatusStyles';
-import type { DemoRouteOption, ParkingZone } from '@/types/parking';
+import type { DemoRouteOption, LatLngTuple, ParkingZone } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
 interface RoutesDesktopInspectorProps {
   zone: ParkingZone;
   activeRoute: DemoRouteOption | null;
-  navActive: boolean;
-  onToggleNavigation: () => void;
+  originCoords: LatLngTuple | null;
+  onOpenGoogleMaps: (zone: ParkingZone) => void;
+  onOpenOsmDirections: (zone: ParkingZone) => void;
   onViewParkingDetails: (zoneId: string) => void;
 }
 
 export function RoutesDesktopInspector({
   zone,
   activeRoute,
-  navActive,
-  onToggleNavigation,
+  originCoords,
+  onOpenGoogleMaps,
+  onOpenOsmDirections,
   onViewParkingDetails,
 }: RoutesDesktopInspectorProps) {
   const styles = getSavedStatusStyles(zone.status);
@@ -49,7 +51,8 @@ export function RoutesDesktopInspector({
             {zone.title}
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            {zone.locality} · {zone.address}
+            {zone.locality}, Nagpur · {zone.address} ({zone.coordinates[0].toFixed(4)}° N,{' '}
+            {zone.coordinates[1].toFixed(4)}° E)
           </p>
         </div>
 
@@ -58,7 +61,7 @@ export function RoutesDesktopInspector({
             {zone.savedCapacityDisplay}
           </span>
           <span className="font-mono text-mono-sm text-on-surface-variant">
-            {zone.routeDistanceFromUser} AWAY
+            {originCoords ? 'FROM GPS' : 'FROM ZERO MILE'}
           </span>
         </div>
       </div>
@@ -87,7 +90,7 @@ export function RoutesDesktopInspector({
         </div>
         <div>
           <span className="font-mono text-mono-sm text-on-surface-variant block">
-            LAST VERIFIED
+            LAST OBSERVED
           </span>
           <span className="font-mono text-mono-md text-on-surface tabular-nums">
             {zone.savedLastVerified}
@@ -118,28 +121,41 @@ export function RoutesDesktopInspector({
             </div>
           ) : (
             <span className="font-mono text-mono-md text-unknown">
-              UNVERIFIED
+              N/A
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-gutter-sm">
+      <p className="font-mono text-mono-sm text-on-surface-variant mb-gutter-sm">
+        NOTE: Observed parking availability is an estimate only and is not guaranteed upon arrival.
+      </p>
+
+      <div className="flex items-center gap-gutter-sm flex-wrap">
         <button
           type="button"
-          onClick={onToggleNavigation}
+          onClick={() => onOpenGoogleMaps(zone)}
           className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
-          <span>{navActive ? 'Navigation Active (Demo)' : 'Start Navigation'}</span>
+          <span>Google Maps Directions</span>
+          <MaterialIcon name="open_in_new" size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenOsmDirections(zone)}
+          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
+        >
+          <MaterialIcon name="map" size={18} />
+          <span>OpenStreetMap</span>
         </button>
         <button
           type="button"
           onClick={() => onViewParkingDetails(zone.id)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
+          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
         >
           <MaterialIcon name="info" size={18} />
-          <span>View Parking Details</span>
+          <span>Zone Details</span>
         </button>
       </div>
     </div>

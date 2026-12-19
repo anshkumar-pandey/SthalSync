@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { AdminMobileNav } from '@/components/admin/AdminMobileNav';
@@ -6,8 +6,8 @@ import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { SettingsModal, ToastBanner } from '@/components/Overlays';
 import { useAdmin } from '@/context/AdminContext';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { ADMIN_NOTIFICATIONS, ADMIN_REGIONS } from '@/data/adminDemoData';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { AdminSectionId } from '@/types/admin';
 
@@ -23,6 +23,15 @@ interface AdminLayoutProps {
   children: ReactNode;
 }
 
+function formatSyncTime(iso: string | null, loading: boolean): string {
+  if (loading) return 'SYNCING...';
+  if (!iso) return 'NOT SYNCED';
+  return `SYNC ${new Date(iso).toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })}`;
+}
+
 export function AdminLayout({
   activeSection,
   title,
@@ -36,14 +45,22 @@ export function AdminLayout({
 }: AdminLayoutProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { isDark, toggleTheme } = useTheme();
+  const { backendUser, logout } = useAuth();
   const navigate = useNavigate();
 
   const {
+    zones,
     reports,
-    regionId,
-    setRegionId,
+    verifications,
+    notifications,
+    loading,
+    error,
+    lastSyncedAt,
+    wardFilter,
+    setWardFilter,
     unreadNotifications,
     markNotificationsRead,
+    refreshAll,
     toastMessage,
     dismissAdminToast,
   } = useAdmin();
@@ -51,10 +68,17 @@ export function AdminLayout({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const wardOptions = useMemo(() => {
+    const unique = Array.from(new Set(zones.map((z) => z.localityShort))).sort();
+    return ['ALL', ...unique];
+  }, [zones]);
+
   const openReportCount = reports.filter(
-    (r) => r.status === 'PENDING' || r.status === 'UNDER REVIEW'
+    (r) => r.status === 'PENDING' || r.status === 'UNDER_REVIEW'
   ).length;
-  const activeReportBadgeCount = Math.max(openReportCount, reports.length + 8);
+  const pendingEmployeeCount = verifications.filter(
+    (v) => v.status === 'PENDING_APPROVAL'
+  ).length;
 
   const handleToggleNotifications = () => {
     const next = !notificationsOpen;
@@ -64,13 +88,50 @@ export function AdminLayout({
     }
   };
 
+  const renderStateBanner = () => {
+    if (error) {
+      return (
+        <div
+          role="alert"
+          className="rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-4 py-3 flex items-center justify-between gap-3 flex-wrap"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <MaterialIcon name="cloud_off" size={18} className="shrink-0" />
+            <span className="font-body text-body-sm">{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              void refreshAll();
+            }}
+            className="px-3 py-1 rounded bg-primary text-on-primary font-label text-label-sm shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+    if (loading && zones.length === 0) {
+      return (
+        <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 py-3 flex items-center gap-2.5 text-primary">
+          <MaterialIcon name="progress_activity" size={18} className="spin-icon" />
+          <span className="font-mono text-mono-sm">
+            LOADING NAGPUR AUTHORITY WORKSPACE...
+          </span>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <>
       {isDesktop ? (
         <div className="min-h-screen w-full flex bg-surface text-on-surface overflow-x-hidden">
           <AdminSidebar
             activeSection={activeSection}
-            activeReportCount={activeReportBadgeCount}
+            activeReportCount={openReportCount}
+            pendingEmployeeCount={pendingEmployeeCount}
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
@@ -82,7 +143,7 @@ export function AdminLayout({
                     {title}
                   </h1>
                   <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
-                    ADMIN CONSOLE · DEMO
+                    NAGPUR · {backendUser?.role ?? 'AUTH'}
                   </span>
                 </div>
                 <p className="font-body text-body-sm text-on-surface-variant">
@@ -99,18 +160,18 @@ export function AdminLayout({
                       className="text-primary mr-1.5 shrink-0"
                     />
                     <select
-                      aria-label="Select demo region"
-                      value={regionId}
-                      onChange={(e) => setRegionId(e.target.value)}
+                      aria-label="Filter by Nagpur ward"
+                      value={wardFilter}
+                      onChange={(e) => setWardFilter(e.target.value)}
                       className="bg-transparent font-label text-label-sm text-on-surface focus:outline-none cursor-pointer pr-1"
                     >
-                      {ADMIN_REGIONS.map((reg) => (
+                      {wardOptions.map((ward) => (
                         <option
-                          key={reg.id}
-                          value={reg.id}
+                          key={ward}
+                          value={ward}
                           className="bg-surface-container-lowest text-on-surface"
                         >
-                          {reg.label}
+                          {ward === 'ALL' ? 'All Nagpur Wards' : ward}
                         </option>
                       ))}
                     </select>
@@ -119,12 +180,28 @@ export function AdminLayout({
 
                 {desktopHeaderExtra}
 
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container">
-                  <span className="w-2 h-2 rounded-full bg-available" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    void refreshAll();
+                  }}
+                  aria-label="Refresh backend data"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:border-primary transition-colors duration-state-change"
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      error ? 'bg-restricted' : 'bg-available'
+                    }`}
+                  />
                   <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                    SYNC 2M AGO
+                    {formatSyncTime(lastSyncedAt, loading)}
                   </span>
-                </div>
+                  <MaterialIcon
+                    name="refresh"
+                    size={15}
+                    className={loading ? 'spin-icon text-primary' : 'text-on-surface-variant'}
+                  />
+                </button>
 
                 <button
                   type="button"
@@ -159,6 +236,7 @@ export function AdminLayout({
             </header>
 
             <main className="flex-1 p-6 flex flex-col gap-5 min-w-0">
+              {renderStateBanner()}
               {children}
             </main>
           </div>
@@ -173,15 +251,30 @@ export function AdminLayout({
                 </div>
                 <div>
                   <span className="font-label text-label-lg text-on-surface block leading-none">
-                    SthalSync Admin
+                    SthalSync Ops
                   </span>
                   <span className="font-mono text-mono-sm text-primary">
-                    ADMIN CONSOLE · DEMO
+                    NAGPUR · {backendUser?.role ?? 'AUTH'}
                   </span>
                 </div>
               </Link>
 
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void refreshAll();
+                  }}
+                  aria-label="Refresh"
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
+                >
+                  <MaterialIcon
+                    name="refresh"
+                    size={18}
+                    className={loading ? 'spin-icon text-primary' : undefined}
+                  />
+                </button>
+
                 {!hideNotificationsOnMobile ? (
                   <button
                     type="button"
@@ -211,6 +304,17 @@ export function AdminLayout({
                     size={18}
                   />
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    void logout().then(() => navigate('/login', { replace: true }));
+                  }}
+                  aria-label="Sign out"
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
+                >
+                  <MaterialIcon name="logout" size={18} />
+                </button>
               </div>
             </div>
 
@@ -219,7 +323,7 @@ export function AdminLayout({
                 <h1 className="font-headline text-headline-md text-on-surface truncate">
                   {title}
                 </h1>
-                <p className="font-body text-body-sm text-on-surface-variant">
+                <p className="font-body text-body-sm text-on-surface-variant truncate">
                   {mobileSubtitle}
                 </p>
               </div>
@@ -227,7 +331,8 @@ export function AdminLayout({
             </div>
           </header>
 
-          <main className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-3.5">
+          <main className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+            {renderStateBanner()}
             {children}
           </main>
 
@@ -235,61 +340,54 @@ export function AdminLayout({
         </div>
       )}
 
-      {/* Admin Notification Centre Popover */}
       {notificationsOpen ? (
         <div
-          className="fixed inset-0 z-50"
-          onClick={() => setNotificationsOpen(false)}
+          role="dialog"
+          aria-label="Operations notifications"
+          className="fixed top-16 right-4 lg:right-6 z-50 w-80 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high divide-y divide-outline-variant shadow-lg animate-surface-enter"
         >
-          <section
-            aria-label="Admin notifications"
-            onClick={(e) => e.stopPropagation()}
-            className="fixed top-16 right-4 lg:right-6 w-[calc(100vw-2rem)] max-w-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low shadow-xl overflow-hidden animate-surface-enter"
-          >
-            <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-label text-label-lg text-on-surface">
-                  Admin Operations Feed
-                </span>
-                <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
-                  DEMO
-                </span>
-              </div>
+          <div className="px-4 py-3 flex items-center justify-between">
+            <span className="font-label text-label-lg text-on-surface">
+              Operations Alerts
+            </span>
+            <button
+              type="button"
+              onClick={() => setNotificationsOpen(false)}
+              aria-label="Close notifications"
+              className="text-on-surface-variant hover:text-on-surface"
+            >
+              <MaterialIcon name="close" size={16} />
+            </button>
+          </div>
+          {notifications.length === 0 ? (
+            <div className="px-4 py-4 font-body text-body-sm text-on-surface-variant">
+              No active operational alerts in Nagpur workspace.
+            </div>
+          ) : (
+            notifications.map((notif) => (
               <button
+                key={notif.id}
                 type="button"
-                onClick={() => setNotificationsOpen(false)}
-                aria-label="Close notifications"
-                className="text-on-surface-variant hover:text-on-surface"
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  navigate(`/admin/${notif.targetSection}`);
+                }}
+                className="w-full text-left px-4 py-3 hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change flex flex-col gap-0.5"
               >
-                <MaterialIcon name="close" size={18} />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label text-label-sm text-on-surface">
+                    {notif.title}
+                  </span>
+                  <span className="font-mono text-mono-sm text-primary">
+                    {notif.timestamp}
+                  </span>
+                </div>
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  {notif.detail}
+                </span>
               </button>
-            </div>
-            <div className="divide-y divide-outline-variant max-h-80 overflow-y-auto">
-              {ADMIN_NOTIFICATIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    navigate(`/admin/${item.targetSection}`);
-                  }}
-                  className="w-full text-left px-4 py-3 hover:bg-surface-container-low dark:hover:bg-surface-container flex flex-col gap-1 transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-label-sm text-on-surface">
-                      {item.title}
-                    </span>
-                    <span className="font-mono text-mono-sm text-on-surface-variant">
-                      {item.timestamp}
-                    </span>
-                  </div>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    {item.detail}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </section>
+            ))
+          )}
         </div>
       ) : null}
 

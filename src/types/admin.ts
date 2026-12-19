@@ -1,61 +1,60 @@
-import type { LatLngTuple } from './parking';
+import type {
+  BackendParkingCategory,
+  BackendParkingSpaceOut,
+  BackendParkingStatus,
+  BackendVehicleType,
+  LatLngTuple,
+  LegalVerificationStatus,
+} from './parking';
 
-export type AdminSectionId = 'overview' | 'inventory' | 'reports' | 'analytics';
+export type AdminSectionId =
+  | 'overview'
+  | 'inventory'
+  | 'reports'
+  | 'analytics'
+  | 'governance';
 
-export type AdminParkingStatus =
-  | 'AVAILABLE'
-  | 'OCCUPIED'
-  | 'UNKNOWN'
-  | 'NOT_ALLOWED'
-  | 'TEMPORARILY_CLAIMED';
+export type AdminParkingStatus = BackendParkingStatus;
 
-export type AdminParkingCategory =
-  | 'Multi-Bay'
-  | 'Curbside'
-  | 'Surface Lot'
-  | 'EV Hub';
-
-export type AdminVerificationStatus =
-  | 'DEMO / UNVERIFIED'
-  | 'DEMO / ADMIN REVIEWED';
+export type AdminParkingCategory = BackendParkingCategory;
 
 export type AdminReportStatus =
   | 'PENDING'
-  | 'UNDER REVIEW'
+  | 'UNDER_REVIEW'
   | 'VERIFIED'
   | 'REJECTED'
   | 'RESOLVED';
 
-export type AdminAnalyticsRange = '24H' | '7D' | '30D' | '90D';
-
-export type AdminAnalyticsCategoryFilter =
-  | 'all'
-  | 'street'
-  | 'garage'
-  | 'lot'
-  | 'permit';
-
-export type AdminAnalyticsViewState = 'live' | 'loading' | 'empty';
+export type AdminAnalyticsCategoryFilter = 'all' | BackendParkingCategory;
 
 export interface AdminParkingZone {
   id: string;
+  slug: string;
   name: string;
   location: string;
   localityShort: string;
+  address: string;
+  postalCode: string;
   coordinatesLabel: string;
+  latitude: number;
+  longitude: number;
   mapPosition: LatLngTuple;
   category: AdminParkingCategory;
   totalCapacity: number;
   availableSpaces: number | null;
   status: AdminParkingStatus;
   isStale: boolean;
-  confidencePercent: number;
-  confidenceSource: string;
+  confidencePercent: number | null;
+  lastObservedAt: string | null;
+  observationExpiresAt: string | null;
   lastVerifiedLabel: string;
   permittedVehicles: string;
   operatingSchedule: string;
-  verificationStatus: AdminVerificationStatus;
-  utilisationPercent: number;
+  restrictionsSummary: string;
+  isCovered: boolean;
+  authorityName: string;
+  verificationStatus: LegalVerificationStatus;
+  spaces: BackendParkingSpaceOut[];
 }
 
 export interface AdminCitizenReport {
@@ -63,24 +62,86 @@ export interface AdminCitizenReport {
   zoneId: string;
   zoneName: string;
   zoneShort: string;
+  reporterUserId: string;
   category: string;
+  claimedCondition: string | null;
+  description: string | null;
+  status: AdminReportStatus;
+  autoModifiedAvailability: boolean;
+  latestReviewNotes: string | null;
+  latestReviewerId: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
   submittedDate: string;
   submittedTimeline: string;
-  submittedInfo: string;
-  evidenceFile: string;
-  evidenceConfidence: number;
-  status: AdminReportStatus;
-  assignedAdmin: string;
-  adminNotes: string;
   mapPosition?: LatLngTuple;
 }
 
-export interface AdminActivityItem {
+export interface AdminEmployeeVerificationItem {
+  verification_id: string;
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  phone_number: string | null;
+  role: 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN';
+  employee_code: string;
+  department_name: string;
+  designation: string | null;
+  status: 'PENDING_APPROVAL' | 'VERIFIED' | 'REJECTED';
+  consent_recorded_at: string | null;
+  reviewed_by_admin_id: string | null;
+  review_notes: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface AdminEmployeeInviteItem {
   id: string;
-  message: string;
-  mobileMessage: string;
-  timestamp: string;
-  tone: 'neutral' | 'warning' | 'available';
+  department_name: string;
+  assigned_ward: string | null;
+  target_email: string | null;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+
+export interface AdminAuditLogItem {
+  id: string;
+  actor_user_id: string | null;
+  actor_name: string | null;
+  actor_email: string | null;
+  actor_role: 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN' | null;
+  action: string;
+  target_type: string;
+  target_id: string;
+  summary: string;
+  before_state: Record<string, unknown> | null;
+  after_state: Record<string, unknown> | null;
+  ip_address: string | null;
+  created_at: string;
+}
+
+export interface AdminZoneUtilisationItem {
+  location_id: string;
+  name: string;
+  ward_or_locality: string;
+  effective_status: AdminParkingStatus;
+  utilisation_percent: number;
+  confidence_score: number | null;
+}
+
+export interface AdminAnalyticsSummaryOut {
+  city: string;
+  total_locations: number;
+  verified_legal_locations: number;
+  open_reports_count: number;
+  freshness: {
+    total_zones: number;
+    fresh_zones: number;
+    stale_or_unknown_zones: number;
+  };
+  zone_utilisation: AdminZoneUtilisationItem[];
 }
 
 export interface AdminNotificationItem {
@@ -91,14 +152,33 @@ export interface AdminNotificationItem {
   targetSection: AdminSectionId;
 }
 
-export interface AdminFormDraft {
+export interface AdminZoneFormDraft {
+  slug: string;
   name: string;
-  location: string;
-  coordinatesLabel: string;
+  wardOrLocality: string;
+  address: string;
+  postalCode: string;
   category: AdminParkingCategory;
-  totalCapacity: string;
-  permittedVehicles: string;
+  latitude: string;
+  longitude: string;
+  isCovered: boolean;
   operatingSchedule: string;
-  verificationStatus: AdminVerificationStatus;
-  status: AdminParkingStatus;
+  restrictionsSummary: string;
+  authorityName: string;
+}
+
+export interface AdminSpaceFormDraft {
+  spaceCode: string;
+  vehicleType: BackendVehicleType;
+  totalSlots: string;
+}
+
+export interface AdminObservationDraft {
+  spaceId: string;
+  observedStatus: AdminParkingStatus;
+  availableSlotsCount: string;
+  confidencePercent: string;
+  sourceType: 'GOV_WARDEN' | 'ADMIN_MANUAL' | 'AUTHORIZED_SENSOR';
+  ttlSeconds: string;
+  notes: string;
 }

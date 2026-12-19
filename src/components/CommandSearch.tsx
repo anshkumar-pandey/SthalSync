@@ -65,11 +65,11 @@ export function CommandSearch({
             onKeyDown={(e) => {
               if (e.key === 'Escape') setOpen(false);
             }}
-            aria-label="Search locality, road, landmark, or parking zone"
+            aria-label="Search Nagpur locality, road, landmark, or parking zone"
             placeholder={
               isMobile
-                ? 'Search Church St, Lavelle Rd...'
-                : 'Search Church St, Lavelle Rd, or zone...'
+                ? 'Search Sitabuldi, Dharampeth...'
+                : 'Search Sitabuldi, Sadar, Dharampeth, or zone...'
             }
             role="combobox"
             aria-expanded={open}
@@ -106,22 +106,30 @@ export function CommandSearch({
           >
             {suggestions.length === 0 ? (
               <li className="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">
-                No matching Bengaluru Central zones found.
+                No matching Nagpur parking locations found.
               </li>
             ) : (
               suggestions.map((zone) => {
                 const statusText =
-                  zone.status === 'available'
-                    ? `${zone.availableBays} OPEN`
-                    : zone.status === 'unknown'
-                      ? 'UNVERIFIED'
-                      : 'FULL';
+                  zone.backendStatus === 'AVAILABLE'
+                    ? zone.availableBays !== null
+                      ? `${zone.availableBays} OPEN`
+                      : 'AVAILABLE'
+                    : zone.backendStatus === 'OCCUPIED'
+                      ? 'OCCUPIED'
+                      : zone.backendStatus === 'NOT_ALLOWED'
+                        ? 'NOT ALLOWED'
+                        : zone.backendStatus === 'TEMPORARILY_CLAIMED'
+                          ? 'CLAIMED'
+                          : 'UNKNOWN';
                 const statusColor =
-                  zone.status === 'available'
+                  zone.backendStatus === 'AVAILABLE'
                     ? 'text-available'
-                    : zone.status === 'unknown'
+                    : zone.backendStatus === 'UNKNOWN'
                       ? 'text-unknown'
-                      : 'text-occupied';
+                      : zone.backendStatus === 'OCCUPIED'
+                        ? 'text-occupied'
+                        : 'text-restricted';
 
                 return (
                   <li

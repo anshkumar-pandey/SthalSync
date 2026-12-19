@@ -43,6 +43,10 @@ html.dark .leaflet-container {
   background-color: rgb(var(--ss-surface-container-lowest));
 }
 
+.ss-osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.06) saturate(0.45);
+}
+
 .ss-map-street-label {
   background: transparent;
   border: none;
