@@ -53,7 +53,11 @@ export interface AuthContextValue {
   ) => Promise<{ firebaseUser: User; backendUser: BackendPrincipal | null }>;
   loginWithGoogle: (
     rememberMe?: boolean
-  ) => Promise<{ hasProfile: boolean; backendUser: BackendPrincipal | null }>;
+  ) => Promise<{
+    hasProfile: boolean;
+    backendUser: BackendPrincipal | null;
+    profileStatus: AuthProfileStatus;
+  }>;
   completeDriverProfile: (params: {
     fullName: string;
     phoneNumber?: string;
@@ -85,28 +89,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const syncSeqRef = useRef(0);
 
-  const syncBackendProfile = useCallback(
-    async (user: User | null): Promise<BackendPrincipal | null> => {
+  const resolveBackendProfile = useCallback(
+    async (
+      user: User | null
+    ): Promise<{ principal: BackendPrincipal | null; status: AuthProfileStatus }> => {
       const seq = ++syncSeqRef.current;
 
       if (!user) {
         setBackendUser(null);
         setProfileStatus('idle');
         setAuthError(null);
-        return null;
+        return { principal: null, status: 'idle' };
       }
 
       setProfileStatus('loading');
       try {
         const token = await user.getIdToken();
         const principal = await authApi.getCurrentPrincipal(token);
-        if (syncSeqRef.current !== seq) return principal;
+        if (syncSeqRef.current !== seq) return { principal, status: 'ready' };
         setBackendUser(principal);
         setProfileStatus('ready');
         setAuthError(null);
-        return principal;
+        return { principal, status: 'ready' };
       } catch (err) {
-        if (syncSeqRef.current !== seq) return null;
+        if (syncSeqRef.current !== seq) return { principal: null, status: 'error' };
 
         setBackendUser(null);
         if (err instanceof ApiClientError) {
@@ -114,16 +120,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // Firebase session exists without a SthalSync DB profile; never auto-provision.
             setProfileStatus('missing_profile');
             setAuthError(null);
-            return null;
+            return { principal: null, status: 'missing_profile' };
           }
           if (err.status === 403 && err.code === 'ACCOUNT_DISABLED') {
             setProfileStatus('disabled');
             setAuthError(err.message);
-            return null;
+            return { principal: null, status: 'disabled' };
           }
           setProfileStatus('error');
           setAuthError(err.message);
-          return null;
+          return { principal: null, status: 'error' };
         }
 
         setProfileStatus('error');
@@ -132,10 +138,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ? err.message
             : 'Unable to synchronize SthalSync user profile.'
         );
-        return null;
+        return { principal: null, status: 'error' };
       }
     },
     []
+  );
+
+  const syncBackendProfile = useCallback(
+    async (user: User | null): Promise<BackendPrincipal | null> => {
+      const { principal } = await resolveBackendProfile(user);
+      return principal;
+    },
+    [resolveBackendProfile]
   );
 
   useEffect(() => {
@@ -224,20 +238,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithGoogle = useCallback(
     async (
       rememberMe = true
-    ): Promise<{ hasProfile: boolean; backendUser: BackendPrincipal | null }> => {
+    ): Promise<{
+      hasProfile: boolean;
+      backendUser: BackendPrincipal | null;
+      profileStatus: AuthProfileStatus;
+    }> => {
       setAuthError(null);
       try {
         const user = await loginWithGooglePopup(rememberMe);
         setFirebaseUser(user);
-        const principal = await syncBackendProfile(user);
-        return { hasProfile: Boolean(principal), backendUser: principal };
+        const { principal, status } = await resolveBackendProfile(user);
+        return { hasProfile: Boolean(principal), backendUser: principal, profileStatus: status };
       } catch (err) {
         const message = mapFirebaseAuthError(err);
         setAuthError(message);
         throw new Error(message);
       }
     },
-    [syncBackendProfile]
+    [resolveBackendProfile]
   );
 
   const completeDriverProfile = useCallback(

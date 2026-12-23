@@ -22,8 +22,10 @@
    CREATE EXTENSION IF NOT EXISTS postgis;
    SELECT postgis_full_version();
    ```
-4. Go to **Project Settings → Database → Connection string → URI** (Direct or Session pooler IPv4-compatible URI depending on your local network):
-   - Convert prefix `postgresql://` to `postgresql+psycopg://` and append `?sslmode=require`.
+4. Go to **Project Settings → Database → Connection string → URI**:
+   - On Render free tier (IPv4 outbound), use **Session pooler** (`aws-0-<region>.pooler.supabase.com:5432`, username `postgres.<project_ref>`), **not** the direct IPv6-only `db.<project_ref>.supabase.co` host.
+   - Use `postgresql+psycopg://` (the backend also normalizes `postgresql://` / `postgres://`) and keep `?sslmode=require`.
+   - URL-encode special characters in the password (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `%` → `%25`).
 
 ## Checkpoint 3 — Configure `backend/.env` & Verify Readiness
 1. Copy `backend/.env.example` to `backend/.env`.

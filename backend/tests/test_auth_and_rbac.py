@@ -314,3 +314,78 @@ def test_admin_can_submit_admin_manual_observation(app_and_client, fake_db):
     assert resp.status_code == 201
     assert resp.json()["effective_status"] == "OCCUPIED"
 
+
+def test_auth_me_returns_403_profile_not_registered_for_new_firebase_user(app_and_client, fake_db):
+    app, client = app_and_client
+    fake_db.scalar_results = [None]
+    override_auth_and_db(app, make_token(uid="uid-new-1", email="new@nagpur.in"), fake_db)
+
+    resp = client.get("/api/v1/auth/me")
+    assert resp.status_code == 403
+    assert resp.json()["error"]["code"] == "PROFILE_NOT_REGISTERED"
+
+
+def test_auth_me_returns_principal_after_driver_registration(app_and_client, fake_db):
+    app, client = app_and_client
+    driver = make_user(role=UserRole.DRIVER, firebase_uid="uid-driver-me", email="driver.me@nagpur.in")
+    fake_db.scalar_results = [driver]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, email=driver.email),
+        fake_db,
+    )
+
+    resp = client.get("/api/v1/auth/me")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["firebase_uid"] == "uid-driver-me"
+    assert body["email"] == "driver.me@nagpur.in"
+    assert body["role"] == "DRIVER"
+    assert body["is_active"] is True
+
+
+def test_auth_me_handles_database_failure_with_structured_503(app_and_client):
+    from sqlalchemy.exc import OperationalError
+    from app.core.security import get_verified_firebase_token
+    from app.db.session import get_db
+
+    app, client = app_and_client
+    app.dependency_overrides[get_verified_firebase_token] = lambda: make_token(uid="uid-db-err")
+
+    class _DownDb:
+        def scalar(self, _stmt):
+            raise OperationalError("SELECT", {}, Exception("connection failed"))
+
+    def _yield_down_db():
+        yield _DownDb()
+
+    app.dependency_overrides[get_db] = _yield_down_db
+    resp = client.get("/api/v1/auth/me")
+    assert resp.status_code == 503
+    assert resp.json()["error"]["code"] == "DATABASE_UNAVAILABLE"
+
+
+def test_malformed_firebase_private_key_returns_structured_503(app_and_client, monkeypatch):
+    from app.core import config as config_module
+    from app.core import firebase as firebase_module
+
+    bad_settings = config_module.Settings(
+        _env_file=None,
+        database_url="",
+        firebase_project_id="sthalsync-prod",
+        firebase_credentials_path="",
+        firebase_client_email="svc@sthalsync-prod.iam.gserviceaccount.com",
+        firebase_private_key="\"not-a-valid-pem-key\"",
+    )
+    monkeypatch.setattr(firebase_module, "_firebase_app", None)
+    monkeypatch.setattr(firebase_module, "get_settings", lambda: bad_settings)
+    monkeypatch.setattr(firebase_module.firebase_admin, "get_app", lambda: (_ for _ in ()).throw(ValueError("not initialized")))
+
+    _, client = app_and_client
+    resp = client.get(
+        "/api/v1/auth/me",
+        headers={"Authorization": "Bearer any-token"},
+    )
+    assert resp.status_code == 503
+    assert resp.json()["error"]["code"] == "FIREBASE_CONFIGURATION_ERROR"
+

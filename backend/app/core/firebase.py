@@ -1,5 +1,6 @@
 """Firebase Admin SDK initialization and server-side ID token verification."""
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -9,9 +10,18 @@ from firebase_admin import auth as firebase_auth
 from firebase_admin import credentials
 
 from app.core.config import get_settings
-from app.core.errors import AppError
+from app.core.errors import AppError, redact_sensitive_text
+
+logger = logging.getLogger("sthalsync.firebase")
 
 _firebase_app: Optional[firebase_admin.App] = None
+
+
+def _clean_env_str(raw: str) -> str:
+    cleaned = raw.strip()
+    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in {"'", '"'}:
+        cleaned = cleaned[1:-1]
+    return cleaned.strip()
 
 
 @dataclass(frozen=True)
@@ -46,32 +56,49 @@ def _get_or_init_firebase_app() -> firebase_admin.App:
     except ValueError:
         pass
 
-    cred: credentials.Base
-    cred_path = settings.firebase_credentials_path.strip()
-    if cred_path:
-        path = Path(cred_path)
-        if not path.is_file():
-            raise AppError(
-                status_code=503,
-                code="FIREBASE_CREDENTIALS_MISSING",
-                message="Configured FIREBASE_CREDENTIALS_PATH file does not exist.",
+    project_id = _clean_env_str(settings.firebase_project_id)
+    cred_path = _clean_env_str(settings.firebase_credentials_path)
+    try:
+        cred: credentials.Base
+        if cred_path:
+            path = Path(cred_path)
+            if not path.is_file():
+                raise AppError(
+                    status_code=503,
+                    code="FIREBASE_CREDENTIALS_MISSING",
+                    message="Configured FIREBASE_CREDENTIALS_PATH file does not exist.",
+                )
+            cred = credentials.Certificate(str(path))
+        else:
+            private_key = _clean_env_str(settings.firebase_private_key).replace("\\n", "\n")
+            cred = credentials.Certificate(
+                {
+                    "type": "service_account",
+                    "project_id": project_id,
+                    "client_email": _clean_env_str(settings.firebase_client_email),
+                    "private_key": private_key,
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                }
             )
-        cred = credentials.Certificate(str(path))
-    else:
-        cred = credentials.Certificate(
-            {
-                "type": "service_account",
-                "project_id": settings.firebase_project_id,
-                "client_email": settings.firebase_client_email,
-                "private_key": settings.firebase_private_key.replace("\\n", "\n"),
-                "token_uri": "https://oauth2.googleapis.com/token",
-            }
-        )
 
-    _firebase_app = firebase_admin.initialize_app(
-        cred, {"projectId": settings.firebase_project_id}
-    )
-    return _firebase_app
+        _firebase_app = firebase_admin.initialize_app(cred, {"projectId": project_id})
+        return _firebase_app
+    except AppError:
+        raise
+    except Exception as exc:
+        logger.error(
+            "Firebase Admin SDK initialization failed (%s): %s",
+            type(exc).__name__,
+            redact_sensitive_text(str(exc)),
+        )
+        raise AppError(
+            status_code=503,
+            code="FIREBASE_CONFIGURATION_ERROR",
+            message=(
+                "Firebase Admin SDK initialization failed. Verify FIREBASE_PROJECT_ID, "
+                "FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY formatting."
+            ),
+        ) from exc
 
 
 def verify_firebase_id_token(id_token: str) -> VerifiedFirebaseToken:
@@ -80,6 +107,7 @@ def verify_firebase_id_token(id_token: str) -> VerifiedFirebaseToken:
     try:
         decoded = firebase_auth.verify_id_token(id_token, app=app, check_revoked=True)
     except Exception as exc:
+        logger.warning("Firebase ID token verification failed (%s)", type(exc).__name__)
         raise AppError(
             status_code=401,
             code="INVALID_AUTH_TOKEN",

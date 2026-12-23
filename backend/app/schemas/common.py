@@ -14,6 +14,8 @@ class HealthResponse(BaseModel):
     country: str
     firebase_configured: bool
     database_configured: bool
+    database_reachable: Optional[bool] = None
+    database_error_code: Optional[str] = None
 
 
 class MessageResponse(BaseModel):

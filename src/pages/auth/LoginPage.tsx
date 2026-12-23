@@ -101,10 +101,11 @@ export function LoginPage() {
     clearAuthError();
     setGoogleLoading(true);
     try {
-      const { hasProfile, backendUser } = await loginWithGoogle(rememberMe);
+      const { hasProfile, backendUser, profileStatus: nextStatus } =
+        await loginWithGoogle(rememberMe);
       if (hasProfile && backendUser) {
         navigate(resolvePostLoginDestination(backendUser, fromPath), { replace: true });
-      } else {
+      } else if (nextStatus === 'missing_profile') {
         navigate('/register', {
           replace: true,
           state: { from: location.state, completeProfile: true },

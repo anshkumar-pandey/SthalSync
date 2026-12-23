@@ -1,5 +1,7 @@
 """FastAPI application entrypoint for SthalSync (Nagpur, Maharashtra, India)."""
 
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,8 +10,18 @@ from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 
 
+def _configure_logging() -> None:
+    root_logger = logging.getLogger()
+    if not root_logger.handlers:
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+        )
+
+
 def create_app() -> FastAPI:
     """Create and configure the SthalSync FastAPI application."""
+    _configure_logging()
     settings = get_settings()
 
     app = FastAPI(

@@ -220,10 +220,11 @@ export function RegisterPage() {
     clearAuthError();
     setGoogleLoading(true);
     try {
-      const { hasProfile, backendUser } = await loginWithGoogle(true);
+      const { hasProfile, backendUser, profileStatus: nextStatus } =
+        await loginWithGoogle(true);
       if (hasProfile && backendUser) {
         navigate('/explore', { replace: true });
-      } else {
+      } else if (nextStatus === 'missing_profile') {
         setNotice({
           tone: 'info',
           message:
@@ -290,7 +291,7 @@ export function RegisterPage() {
         />
       ) : null}
 
-      {needsProfileCompletionOnly && !confirmedState ? (
+      {isAuthenticated && !confirmedState && profileStatus !== 'ready' ? (
         <div className="rounded border border-outline-variant bg-surface-container-low/90 px-3 py-2 flex items-center justify-between gap-2">
           <span className="font-mono text-mono-sm text-on-surface truncate">
             Firebase: {firebaseUser?.email || firebaseUser?.uid}

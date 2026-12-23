@@ -4,10 +4,11 @@ from logging.config import fileConfig
 
 from alembic import context
 from geoalchemy2 import alembic_helpers
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 
 from app.core.config import get_settings
 from app.db.base import Base
+from app.db.session import build_sqlalchemy_database_url, get_database_connect_args
 import app.models  # noqa: F401 - register all ORM models on Base.metadata
 
 config = context.config
@@ -36,9 +37,9 @@ def _get_database_url() -> str:
 
 
 def run_migrations_offline() -> None:
-    url = _get_database_url()
+    sa_url = build_sqlalchemy_database_url(_get_database_url())
     context.configure(
-        url=url,
+        url=sa_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -52,13 +53,11 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    section = config.get_section(config.config_ini_section, {})
-    section["sqlalchemy.url"] = _get_database_url()
-
-    connectable = engine_from_config(
-        section,
-        prefix="sqlalchemy.",
+    sa_url = build_sqlalchemy_database_url(_get_database_url())
+    connectable = create_engine(
+        sa_url,
         poolclass=pool.NullPool,
+        connect_args=get_database_connect_args(sa_url),
     )
 
     with connectable.connect() as connection:
