@@ -78,6 +78,10 @@ class AdminEmployeeVerificationOut(BaseModel):
     full_name: str
     email: Optional[EmailStr] = None
     phone_number: Optional[str] = None
+    email_verified: bool = False
+    phone_verified: bool = False
+    account_verified: bool = False
+    is_active: bool = True
     role: UserRole
     employee_code: str
     department_name: str
@@ -87,6 +91,22 @@ class AdminEmployeeVerificationOut(BaseModel):
     reviewed_by_admin_id: Optional[UUID] = None
     review_notes: Optional[str] = None
     reviewed_at: Optional[datetime] = None
+    created_at: datetime
+
+
+class AdminUserVerificationOut(BaseModel):
+    """Safe account verification summary for administrators (never exposes OTPs or tokens)."""
+
+    id: UUID
+    full_name: str
+    email: Optional[EmailStr] = None
+    phone_number: Optional[str] = None
+    role: UserRole
+    employee_verification_status: EmployeeVerificationStatus
+    email_verified: bool = False
+    phone_verified: bool = False
+    account_verified: bool = False
+    is_active: bool = True
     created_at: datetime
 
 

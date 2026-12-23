@@ -389,3 +389,327 @@ def test_malformed_firebase_private_key_returns_structured_503(app_and_client, m
     assert resp.status_code == 503
     assert resp.json()["error"]["code"] == "FIREBASE_CONFIGURATION_ERROR"
 
+
+def test_unverified_email_blocked_from_protected_driver_and_admin_routes(app_and_client, fake_db):
+    app, client = app_and_client
+    driver = make_user(role=UserRole.DRIVER, email_verified=False, phone_verified=False, phone_number=None)
+    fake_db.scalar_results = [driver]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, email=driver.email, email_verified=False, phone_number=None),
+        fake_db,
+    )
+
+    resp = client.get("/api/v1/parking/saved")
+    assert resp.status_code == 403
+    assert resp.json()["error"]["code"] == "EMAIL_VERIFICATION_REQUIRED"
+
+    admin = make_user(role=UserRole.ADMIN, firebase_uid="uid-admin-unverif", email_verified=False, phone_verified=False, phone_number=None)
+    fake_db.scalar_results = [admin]
+    override_auth_and_db(
+        app,
+        make_token(uid=admin.firebase_uid, email=admin.email, email_verified=False, phone_number=None),
+        fake_db,
+    )
+    admin_resp = client.get("/api/v1/admin/analytics/summary")
+    assert admin_resp.status_code == 403
+    assert admin_resp.json()["error"]["code"] == "EMAIL_VERIFICATION_REQUIRED"
+
+
+def test_unverified_mobile_blocked_from_protected_driver_and_admin_routes(app_and_client, fake_db):
+    app, client = app_and_client
+    driver = make_user(role=UserRole.DRIVER, email_verified=True, phone_verified=False, phone_number="+919823000000")
+    fake_db.scalar_results = [driver]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, email=driver.email, email_verified=True, phone_number=None),
+        fake_db,
+    )
+
+    resp = client.get("/api/v1/permits/me")
+    assert resp.status_code == 403
+    assert resp.json()["error"]["code"] == "MOBILE_VERIFICATION_REQUIRED"
+
+
+def test_verification_sync_reads_authoritative_firebase_claims_and_blocks_client_flags(
+    app_and_client, fake_db
+):
+    app, client = app_and_client
+    driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-sync-1",
+        email="sync@nagpur.in",
+        email_verified=False,
+        phone_verified=False,
+        phone_number="+919823000001",
+    )
+    # 1st scalar: user lookup; 2nd scalar: conflict check on new phone_number
+    fake_db.scalar_results = [driver, None]
+    override_auth_and_db(
+        app,
+        make_token(
+            uid=driver.firebase_uid,
+            email=driver.email,
+            email_verified=True,
+            phone_number="+919823000001",
+        ),
+        fake_db,
+    )
+
+    resp = client.post("/api/v1/auth/verification/sync")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["email_verified"] is True
+    assert body["phone_verified"] is True
+    assert body["account_verified"] is True
+    assert body["verified_phone_number"] == "+919823000001"
+    assert fake_db.committed is True
+
+    # Client cannot supply email_verified or phone_verified flags via register or PATCH /auth/me
+    forbid_reg = client.post(
+        "/api/v1/auth/register/driver",
+        json={"full_name": "Spoofer", "email_verified": True},
+    )
+    assert forbid_reg.status_code == 422
+
+    fake_db.scalar_results = [driver]
+    forbid_patch = client.patch(
+        "/api/v1/auth/me",
+        json={"phone_verified": True},
+    )
+    assert forbid_patch.status_code == 422
+
+
+def test_prepare_phone_verification_validates_duplicate_format_and_rate_limit(
+    app_and_client, fake_db
+):
+    app, client = app_and_client
+    override_auth_and_db(app, make_token(uid="uid-otp-1", phone_number=None), fake_db)
+
+    bad_india = client.post(
+        "/api/v1/auth/verification/phone/prepare",
+        json={"phone_number": "+911234567890"},
+    )
+    assert bad_india.status_code == 422
+
+    other_user = make_user(firebase_uid="uid-other", phone_number="+919823000099")
+    fake_db.scalar_results = [other_user]
+    dup_resp = client.post(
+        "/api/v1/auth/verification/phone/prepare",
+        json={"phone_number": "+919823000099"},
+    )
+    assert dup_resp.status_code == 409
+    assert dup_resp.json()["error"]["code"] == "PHONE_NUMBER_ALREADY_EXISTS"
+
+    for _ in range(3):
+        fake_db.scalar_results = [None]
+        ok_resp = client.post(
+            "/api/v1/auth/verification/phone/prepare",
+            json={"phone_number": "+919823000088"},
+        )
+        assert ok_resp.status_code == 200
+
+    # 6th attempt within OTP window is rate-limited
+    fake_db.scalar_results = [None]
+    throttled = client.post(
+        "/api/v1/auth/verification/phone/prepare",
+        json={"phone_number": "+919823000088"},
+    )
+    assert throttled.status_code == 429
+    assert throttled.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+
+
+def test_duplicate_email_and_phone_rejected_during_driver_registration(app_and_client, fake_db):
+    app, client = app_and_client
+    existing_email_user = make_user(firebase_uid="uid-existing-1", email="taken@nagpur.in")
+    fake_db.scalar_results = [existing_email_user]
+    override_auth_and_db(
+        app,
+        make_token(uid="uid-new-dup-email", email="taken@nagpur.in", phone_number=None),
+        fake_db,
+    )
+
+    email_resp = client.post(
+        "/api/v1/auth/register/driver",
+        json={"full_name": "Duplicate Email User", "phone_number": "+919823000777"},
+    )
+    assert email_resp.status_code == 409
+    assert email_resp.json()["error"]["code"] == "EMAIL_ALREADY_EXISTS"
+
+    existing_phone_user = make_user(
+        firebase_uid="uid-existing-2",
+        email="other@nagpur.in",
+        phone_number="+919823000888",
+    )
+    fake_db.scalar_results = [existing_phone_user]
+    override_auth_and_db(
+        app,
+        make_token(uid="uid-new-dup-phone", email="fresh@nagpur.in", phone_number=None),
+        fake_db,
+    )
+
+    phone_resp = client.post(
+        "/api/v1/auth/register/driver",
+        json={"full_name": "Duplicate Phone User", "phone_number": "+919823000888"},
+    )
+    assert phone_resp.status_code == 409
+    assert phone_resp.json()["error"]["code"] == "PHONE_NUMBER_ALREADY_EXISTS"
+
+
+def test_patch_me_phone_change_requires_otp_when_verified_and_preserves_full_name_edits(
+    app_and_client, fake_db
+):
+    app, client = app_and_client
+    driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-patch-phone",
+        phone_number="+919823000111",
+        phone_verified=True,
+    )
+    fake_db.scalar_results = [driver, driver]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, phone_number="+919823000111"),
+        fake_db,
+    )
+
+    # Verified mobile number cannot be changed via PATCH /auth/me directly
+    blocked_resp = client.patch(
+        "/api/v1/auth/me",
+        json={"phone_number": "+919823000222"},
+    )
+    assert blocked_resp.status_code == 400
+    assert blocked_resp.json()["error"]["code"] == "PHONE_CHANGE_REQUIRES_OTP"
+    assert driver.phone_number == "+919823000111"
+    assert driver.phone_verified is True
+
+    # Editing full_name on a verified account continues to succeed cleanly
+    fake_db.scalar_results = [driver, driver]
+    name_resp = client.patch(
+        "/api/v1/auth/me",
+        json={"full_name": "Verified Citizen Updated"},
+    )
+    assert name_resp.status_code == 200
+    assert name_resp.json()["full_name"] == "Verified Citizen Updated"
+    assert name_resp.json()["phone_verified"] is True
+
+    # Changing phone via Firebase Phone Auth + /verification/sync updates number and drops old number
+    fake_db.scalar_results = [driver, None]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, phone_number="+919823000222"),
+        fake_db,
+    )
+    sync_resp = client.post("/api/v1/auth/verification/sync")
+    assert sync_resp.status_code == 200
+    assert sync_resp.json()["verified_phone_number"] == "+919823000222"
+    assert sync_resp.json()["phone_verified"] is True
+    assert driver.phone_number == "+919823000222"
+
+
+def test_patch_me_allows_updating_unverified_phone_before_otp(app_and_client, fake_db):
+    app, client = app_and_client
+    driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-unverif-patch",
+        phone_number="+919823000111",
+        phone_verified=False,
+    )
+    fake_db.scalar_results = [driver, driver, None]
+    override_auth_and_db(
+        app,
+        make_token(uid=driver.firebase_uid, email_verified=True, phone_number=None),
+        fake_db,
+    )
+
+    resp = client.patch(
+        "/api/v1/auth/me",
+        json={"phone_number": "+919823000222"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["phone_number"] == "+919823000222"
+    assert resp.json()["phone_verified"] is False
+
+
+def test_existing_admin_retains_role_across_verification_and_unlocks_after_firebase_claims(
+    app_and_client, fake_db
+):
+    app, client = app_and_client
+    admin = make_user(
+        role=UserRole.ADMIN,
+        firebase_uid="uid-existing-admin",
+        email="admin@nagpur.gov.in",
+        email_verified=False,
+        phone_verified=False,
+        phone_number=None,
+    )
+    original_id = admin.id
+
+    # Step 1: Unverified existing admin retains ADMIN role on /auth/me but is locked from /admin/*
+    fake_db.scalar_results = [admin]
+    override_auth_and_db(
+        app,
+        make_token(
+            uid=admin.firebase_uid,
+            email=admin.email,
+            email_verified=False,
+            phone_number=None,
+        ),
+        fake_db,
+    )
+    me_resp = client.get("/api/v1/auth/me")
+    assert me_resp.status_code == 200
+    assert me_resp.json()["role"] == "ADMIN"
+    assert me_resp.json()["user_id"] == str(original_id)
+    assert me_resp.json()["account_verified"] is False
+
+    fake_db.scalar_results = [admin]
+    blocked_admin = client.get("/api/v1/admin/users")
+    assert blocked_admin.status_code == 403
+    assert blocked_admin.json()["error"]["code"] == "EMAIL_VERIFICATION_REQUIRED"
+
+    # Step 2: Admin completes Firebase email + phone OTP verification -> syncs and unlocks /admin/*
+    fake_db.scalar_results = [admin, None]
+    override_auth_and_db(
+        app,
+        make_token(
+            uid=admin.firebase_uid,
+            email=admin.email,
+            email_verified=True,
+            phone_number="+919823009999",
+        ),
+        fake_db,
+    )
+    sync_resp = client.post("/api/v1/auth/verification/sync")
+    assert sync_resp.status_code == 200
+    assert sync_resp.json()["role"] == "ADMIN"
+    assert sync_resp.json()["user_id"] == str(original_id)
+    assert sync_resp.json()["account_verified"] is True
+
+    fake_db.scalar_results = [admin]
+    fake_db.scalars_results = [[admin]]
+    unlocked_admin = client.get("/api/v1/admin/users")
+    assert unlocked_admin.status_code == 200
+    assert unlocked_admin.json()[0]["role"] == "ADMIN"
+
+
+def test_case_insensitive_duplicate_email_check_runs_via_lower_query(app_and_client, fake_db):
+    app, client = app_and_client
+    existing_mixed = make_user(
+        firebase_uid="uid-legacy-mixed",
+        email="Citizen@Nagpur.IN",
+    )
+    fake_db.scalar_results = [existing_mixed]
+    override_auth_and_db(
+        app,
+        make_token(uid="uid-new-case-email", email="citizen@nagpur.in", phone_number=None),
+        fake_db,
+    )
+
+    resp = client.post(
+        "/api/v1/auth/register/driver",
+        json={"full_name": "Case Test", "phone_number": "+919823000555"},
+    )
+    assert resp.status_code == 409
+    assert resp.json()["error"]["code"] == "EMAIL_ALREADY_EXISTS"
+

@@ -41,6 +41,7 @@ class InMemoryRateLimiter:
 
 
 _global_limiter: InMemoryRateLimiter | None = None
+_otp_limiter: InMemoryRateLimiter | None = None
 
 
 def get_rate_limiter() -> InMemoryRateLimiter:
@@ -54,8 +55,23 @@ def get_rate_limiter() -> InMemoryRateLimiter:
     return _global_limiter
 
 
+def get_otp_rate_limiter() -> InMemoryRateLimiter:
+    """Strict OTP preparation throttle (max 5 OTP starts per 10 minutes per client)."""
+    global _otp_limiter
+    if _otp_limiter is None:
+        _otp_limiter = InMemoryRateLimiter(max_requests=5, window_seconds=600)
+    return _otp_limiter
+
+
 async def enforce_rate_limit(request: Request) -> None:
     """FastAPI dependency that throttles sensitive or write endpoints by client IP."""
     client_host = request.client.host if request.client else "unknown"
     key = f"{client_host}:{request.url.path}"
     get_rate_limiter().check(key)
+
+
+async def enforce_otp_rate_limit(request: Request) -> None:
+    """Strict FastAPI dependency that prevents OTP request flooding per client IP."""
+    client_host = request.client.host if request.client else "unknown"
+    key = f"otp:{client_host}:{request.url.path}"
+    get_otp_rate_limiter().check(key)

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.rate_limit import enforce_rate_limit
-from app.core.security import get_current_principal
+from app.core.security import get_verified_principal
 from app.db.session import get_db
 from app.models.enums import ReportStatus
 from app.models.parking import ParkingLocation
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 )
 def submit_driver_report(
     payload: DriverReportCreate,
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> DriverReportOut:
     if principal.user_id is None:
@@ -80,7 +80,7 @@ def submit_driver_report(
 
 @router.get("/me", response_model=List[DriverReportOut], summary="List reports submitted by current user")
 def list_my_reports(
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> List[DriverReportOut]:
     reports = list(

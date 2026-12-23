@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from app.core import config as config_module
 from app.core import firebase as firebase_module
 from app.core.firebase import VerifiedFirebaseToken
-from app.core.rate_limit import get_rate_limiter
+from app.core.rate_limit import get_otp_rate_limiter, get_rate_limiter
 from app.core.security import get_verified_firebase_token
 from app.db import session as session_module
 from app.db.session import get_db
@@ -74,6 +74,9 @@ def make_user(
     verification_status: EmployeeVerificationStatus = EmployeeVerificationStatus.NOT_APPLICABLE,
     firebase_uid: str = "uid-test-1",
     email: str = "user@example.in",
+    phone_number: Optional[str] = "+919800000000",
+    email_verified: bool = True,
+    phone_verified: bool = True,
     is_active: bool = True,
 ) -> User:
     now = datetime.now(timezone.utc)
@@ -81,8 +84,12 @@ def make_user(
         id=uuid.uuid4(),
         firebase_uid=firebase_uid,
         email=email,
+        email_verified=email_verified,
+        email_verified_at=now if email_verified else None,
         full_name="Test Citizen",
-        phone_number="+919800000000",
+        phone_number=phone_number,
+        phone_verified=phone_verified,
+        phone_verified_at=now if phone_verified else None,
         role=role,
         employee_verification_status=verification_status,
         is_active=is_active,
@@ -95,12 +102,15 @@ def make_token(
     *,
     uid: str = "uid-test-1",
     email: Optional[str] = "user@example.in",
+    email_verified: bool = True,
+    phone_number: Optional[str] = "+919800000000",
     provider: str = "password",
 ) -> VerifiedFirebaseToken:
     return VerifiedFirebaseToken(
         uid=uid,
         email=email,
-        email_verified=True,
+        email_verified=email_verified,
+        phone_number=phone_number,
         name="Test Citizen",
         sign_in_provider=provider,
     )
@@ -109,11 +119,13 @@ def make_token(
 @pytest.fixture()
 def app_and_client() -> Generator[tuple[Any, TestClient], None, None]:
     get_rate_limiter().reset()
+    get_otp_rate_limiter().reset()
     app = create_app()
     with TestClient(app) as client:
         yield app, client
     app.dependency_overrides.clear()
     get_rate_limiter().reset()
+    get_otp_rate_limiter().reset()
 
 
 @pytest.fixture()

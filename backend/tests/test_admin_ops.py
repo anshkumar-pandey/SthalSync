@@ -211,3 +211,47 @@ def test_admin_can_list_reports_for_nagpur_review(app_and_client, fake_db):
     assert len(body) == 1
     assert body[0]["location_name"] == zone.name
     assert body[0]["auto_modified_availability"] is False
+
+
+def test_admin_users_verification_directory_filters_and_redacts_secrets(
+    app_and_client, fake_db
+):
+    app, client = app_and_client
+    admin = make_user(role=UserRole.ADMIN, firebase_uid="uid-admin-dir", email="admin@nmc.in")
+    verified_driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-secret-drv1",
+        email="drv1@nagpur.in",
+        email_verified=True,
+        phone_verified=True,
+        phone_number="+919823000101",
+    )
+    pending_driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-secret-drv2",
+        email="drv2@nagpur.in",
+        email_verified=True,
+        phone_verified=False,
+        phone_number="+919823000102",
+    )
+
+    # 1. Verified DRIVER blocked (403)
+    fake_db.scalar_results = [verified_driver]
+    override_auth_and_db(app, make_token(uid=verified_driver.firebase_uid), fake_db)
+    denied = client.get("/api/v1/admin/users")
+    assert denied.status_code == 403
+
+    # 2. Verified ADMIN sees filtered accounts without firebase_uid or OTP secrets
+    fake_db.scalar_results = [admin]
+    fake_db.scalars_results = [[admin, verified_driver, pending_driver]]
+    override_auth_and_db(app, make_token(uid=admin.firebase_uid), fake_db)
+    unverif_resp = client.get("/api/v1/admin/users?verification_filter=UNVERIFIED")
+    assert unverif_resp.status_code == 200
+    rows = unverif_resp.json()
+    assert len(rows) == 1
+    assert rows[0]["email"] == "drv2@nagpur.in"
+    assert rows[0]["email_verified"] is True
+    assert rows[0]["phone_verified"] is False
+    assert rows[0]["account_verified"] is False
+    assert "firebase_uid" not in rows[0]
+    assert "otp" not in str(rows[0]).lower()

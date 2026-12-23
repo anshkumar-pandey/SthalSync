@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.rate_limit import enforce_rate_limit
-from app.core.security import get_current_principal, require_roles
+from app.core.security import get_verified_principal, require_roles
 from app.db.session import get_db
 from app.models.audit import AuditLog
 from app.models.enums import AuditAction, ParkingCategory, ParkingStatus, UserRole
@@ -303,7 +303,7 @@ def record_availability_observation(
     summary="List persistent Nagpur parking locations saved by current user",
 )
 def list_saved_parking_locations(
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> List[ParkingLocationOut]:
     bookmarks = list(
@@ -353,7 +353,7 @@ def list_saved_parking_locations(
 )
 def save_parking_location(
     location_id: UUID,
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> ParkingLocationOut:
     location = db.scalar(
@@ -391,7 +391,7 @@ def save_parking_location(
 )
 def remove_saved_parking_location(
     location_id: UUID,
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
     existing = db.scalar(

@@ -122,11 +122,21 @@ def test_driver_profile_get_and_patch_preserve_server_role(app_and_client) -> No
 
     patch_res = client.patch(
         "/api/v1/auth/me",
-        json={"full_name": "Updated Driver Name", "phone_number": "+919876543210"},
+        json={"full_name": "Updated Driver Name"},
     )
     assert patch_res.status_code == 200
     assert patch_res.json()["full_name"] == "Updated Driver Name"
     assert patch_res.json()["role"] == "DRIVER"
+
+    # Verified phone numbers cannot be altered via ordinary profile PATCH without OTP
+    db_phone = FakeScalarQuerySession(scalar_results=[driver, driver])
+    override_auth_and_db(app, make_token(uid=driver.firebase_uid), db_phone)
+    phone_block = client.patch(
+        "/api/v1/auth/me",
+        json={"phone_number": "+919876543210"},
+    )
+    assert phone_block.status_code == 400
+    assert phone_block.json()["error"]["code"] == "PHONE_CHANGE_REQUIRES_OTP"
 
     # Reject role escalation field via ConfigDict(extra="forbid")
     db_esc = FakeScalarQuerySession(scalar_results=[driver])

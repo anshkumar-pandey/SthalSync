@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.rate_limit import enforce_rate_limit
-from app.core.security import get_current_principal
+from app.core.security import get_verified_principal
 from app.db.session import get_db
 from app.models.enums import PermitStatus
 from app.models.permit import PermitApplication, PermitCategoryModel, PermitRecord
@@ -34,7 +34,7 @@ def list_permit_categories(db: Session = Depends(get_db)) -> List[PermitCategory
 
 @router.get("/me", response_model=List[PermitRecordOut], summary="List permits owned by current user")
 def list_my_permits(
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> List[PermitRecordOut]:
     records = list(
@@ -77,7 +77,7 @@ def list_my_permits(
     summary="List permit applications submitted by current user",
 )
 def list_my_permit_applications(
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> List[PermitApplicationOut]:
     apps = list(
@@ -122,7 +122,7 @@ def list_my_permit_applications(
 )
 def submit_permit_application(
     payload: PermitApplicationCreate,
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     db: Session = Depends(get_db),
 ) -> PermitApplicationOut:
     category = db.scalar(

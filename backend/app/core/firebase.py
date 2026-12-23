@@ -31,6 +31,7 @@ class VerifiedFirebaseToken:
     uid: str
     email: Optional[str]
     email_verified: bool
+    phone_number: Optional[str]
     name: Optional[str]
     sign_in_provider: Optional[str]
 
@@ -115,10 +116,12 @@ def verify_firebase_id_token(id_token: str) -> VerifiedFirebaseToken:
         ) from exc
 
     firebase_meta = decoded.get("firebase") or {}
+    raw_phone = decoded.get("phone_number")
     return VerifiedFirebaseToken(
         uid=str(decoded["uid"]),
         email=decoded.get("email"),
         email_verified=bool(decoded.get("email_verified", False)),
+        phone_number=str(raw_phone).strip() if raw_phone else None,
         name=decoded.get("name"),
         sign_in_provider=firebase_meta.get("sign_in_provider"),
     )

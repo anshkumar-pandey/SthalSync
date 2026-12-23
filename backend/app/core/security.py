@@ -1,6 +1,6 @@
 """FastAPI authentication and server-side RBAC dependencies."""
 
-from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Callable
 
 from fastapi import Depends, Security
@@ -18,9 +18,50 @@ from app.schemas.auth import AuthenticatedPrincipal
 _bearer_scheme = HTTPBearer(auto_error=False)
 
 
-@dataclass(frozen=True)
-class TokenContext:
-    token: VerifiedFirebaseToken
+def _sync_user_verification_from_token(
+    db: Session,
+    user: User,
+    token: VerifiedFirebaseToken,
+) -> None:
+    """
+    Synchronize email & mobile verification flags strictly from authoritative Firebase token claims.
+
+    Client requests can never set verification booleans; only verified Firebase ID token claims
+    (`email_verified` and `phone_number`) advance verification state in PostgreSQL.
+    """
+    now = datetime.now(timezone.utc)
+    dirty = False
+
+    token_email_verified = bool(token.email_verified)
+    if user.email_verified != token_email_verified:
+        user.email_verified = token_email_verified
+        user.email_verified_at = now if token_email_verified else None
+        dirty = True
+
+    token_phone = token.phone_number.strip() if token.phone_number else None
+    if token_phone:
+        if user.phone_number != token_phone or not user.phone_verified:
+            conflict = db.scalar(
+                select(User).where(User.phone_number == token_phone, User.id != user.id)
+            )
+            if conflict is not None:
+                raise AppError(
+                    status_code=409,
+                    code="PHONE_NUMBER_ALREADY_EXISTS",
+                    message="This verified mobile number is already associated with another SthalSync account.",
+                )
+            user.phone_number = token_phone
+            user.phone_verified = True
+            user.phone_verified_at = now
+            dirty = True
+    elif user.phone_verified:
+        user.phone_verified = False
+        user.phone_verified_at = None
+        dirty = True
+
+    if dirty:
+        db.commit()
+        db.refresh(user)
 
 
 def get_verified_firebase_token(
@@ -59,11 +100,18 @@ def get_current_principal(
             message="This account has been deactivated by an administrator.",
         )
 
+    _sync_user_verification_from_token(db, user, token)
+    email_verified = bool(user.email_verified)
+    phone_verified = bool(user.phone_verified)
+
     return AuthenticatedPrincipal(
         user_id=user.id,
         firebase_uid=user.firebase_uid,
         email=user.email or token.email,
-        email_verified=token.email_verified,
+        email_verified=email_verified,
+        phone_verified=phone_verified,
+        verified_phone_number=user.phone_number if phone_verified else None,
+        account_verified=email_verified and phone_verified,
         full_name=user.full_name,
         phone_number=user.phone_number,
         role=user.role,
@@ -72,14 +120,33 @@ def get_current_principal(
     )
 
 
+def get_verified_principal(
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> AuthenticatedPrincipal:
+    """Enforce mandatory email and Firebase Phone OTP verification on protected endpoints."""
+    if not principal.email_verified:
+        raise AppError(
+            status_code=403,
+            code="EMAIL_VERIFICATION_REQUIRED",
+            message="Email verification is required before accessing protected SthalSync features.",
+        )
+    if not principal.phone_verified:
+        raise AppError(
+            status_code=403,
+            code="MOBILE_VERIFICATION_REQUIRED",
+            message="Mobile number OTP verification is required before accessing protected SthalSync features.",
+        )
+    return principal
+
+
 def require_roles(
     *allowed_roles: UserRole,
     require_verified_employee: bool = True,
 ) -> Callable[[AuthenticatedPrincipal], AuthenticatedPrincipal]:
-    """Enforce RBAC and employee verification approval server-side."""
+    """Enforce verified contact channels, RBAC, and employee approval server-side."""
 
     def _dependency(
-        principal: AuthenticatedPrincipal = Depends(get_current_principal),
+        principal: AuthenticatedPrincipal = Depends(get_verified_principal),
     ) -> AuthenticatedPrincipal:
         if principal.role not in allowed_roles:
             raise AppError(

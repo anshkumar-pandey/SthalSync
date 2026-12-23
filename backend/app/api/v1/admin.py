@@ -2,7 +2,7 @@
 
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -33,6 +33,7 @@ from app.schemas.admin_ops import (
     AdminEmployeeVerificationOut,
     AdminEmployeesDirectoryOut,
     AdminReportDetailOut,
+    AdminUserVerificationOut,
     AuditLogOut,
     ParkingLocationUpdate,
     ParkingSpaceCreate,
@@ -714,6 +715,10 @@ def list_employee_verifications_and_invites(
                 full_name=usr.full_name,
                 email=usr.email,
                 phone_number=usr.phone_number,
+                email_verified=bool(usr.email_verified),
+                phone_verified=bool(usr.phone_verified),
+                account_verified=bool(usr.email_verified and usr.phone_verified),
+                is_active=bool(usr.is_active),
                 role=usr.role,
                 employee_code=ver.employee_code,
                 department_name=ver.department_name,
@@ -749,6 +754,58 @@ def list_employee_verifications_and_invites(
         verifications=verification_items,
         invites=invite_items,
     )
+
+
+@router.get(
+    "/users",
+    response_model=List[AdminUserVerificationOut],
+    summary="List registered account verification statuses for administrators (ADMIN only)",
+)
+def list_users_verification_status(
+    verification_filter: str = Query(
+        default="ALL",
+        pattern=r"^(ALL|VERIFIED|UNVERIFIED|EMAIL_PENDING|MOBILE_PENDING)$",
+    ),
+    role: Optional[UserRole] = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=200),
+    principal: AuthenticatedPrincipal = Depends(require_roles(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+) -> List[AdminUserVerificationOut]:
+    stmt = select(User).order_by(User.created_at.desc()).limit(limit)
+    if role is not None:
+        stmt = select(User).where(User.role == role).order_by(User.created_at.desc()).limit(limit)
+
+    users = list(db.scalars(stmt))
+    results: List[AdminUserVerificationOut] = []
+    for usr in users:
+        email_ok = bool(usr.email_verified)
+        phone_ok = bool(usr.phone_verified)
+        account_ok = email_ok and phone_ok
+        if verification_filter == "VERIFIED" and not account_ok:
+            continue
+        if verification_filter == "UNVERIFIED" and account_ok:
+            continue
+        if verification_filter == "EMAIL_PENDING" and email_ok:
+            continue
+        if verification_filter == "MOBILE_PENDING" and phone_ok:
+            continue
+
+        results.append(
+            AdminUserVerificationOut(
+                id=usr.id,
+                full_name=usr.full_name,
+                email=usr.email,
+                phone_number=usr.phone_number,
+                role=usr.role,
+                employee_verification_status=usr.employee_verification_status,
+                email_verified=email_ok,
+                phone_verified=phone_ok,
+                account_verified=account_ok,
+                is_active=bool(usr.is_active),
+                created_at=usr.created_at,
+            )
+        )
+    return results
 
 
 @router.get(
