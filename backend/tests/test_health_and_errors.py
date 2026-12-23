@@ -197,3 +197,13 @@ def test_health_endpoint_reports_degraded_when_configured_db_is_unreachable(
     assert body["database_configured"] is True
     assert body["database_reachable"] is False
     assert body["database_error_code"] == "DATABASE_UNAVAILABLE"
+
+
+def test_api_responses_include_no_store_cache_control_headers(
+    app_and_client, unconfigured_env
+):
+    _, client = app_and_client
+    resp = client.get("/api/v1/health")
+    assert resp.status_code == 200
+    assert "no-store" in resp.headers.get("cache-control", "")
+    assert resp.headers.get("pragma") == "no-cache"

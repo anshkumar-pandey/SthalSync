@@ -57,3 +57,5 @@ export type AuthProfileStatus =
   | 'missing_profile'
   | 'disabled'
   | 'error';
+
+export type SessionNoticeType = 'logged_out' | 'expired' | null;

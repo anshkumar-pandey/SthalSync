@@ -3,7 +3,7 @@ import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from './AuthButton';
 
 interface AuthInlineNoticeProps {
-  tone: 'info' | 'error';
+  tone: 'info' | 'error' | 'success';
   message: string;
   onDismiss?: () => void;
 }
@@ -14,6 +14,7 @@ export function AuthInlineNotice({
   onDismiss,
 }: AuthInlineNoticeProps) {
   const isError = tone === 'error';
+  const isSuccess = tone === 'success';
 
   return (
     <div
@@ -21,12 +22,14 @@ export function AuthInlineNotice({
       className={
         isError
           ? 'rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
-          : 'rounded border border-unknown/40 bg-unknown-container/70 text-on-unknown-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
+          : isSuccess
+            ? 'rounded border border-available bg-available-container/70 text-on-available-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
+            : 'rounded border border-unknown/40 bg-unknown-container/70 text-on-unknown-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
       }
     >
       <div className="flex items-start gap-2 min-w-0">
         <MaterialIcon
-          name={isError ? 'error' : 'info'}
+          name={isError ? 'error' : isSuccess ? 'check_circle' : 'info'}
           size={17}
           className="mt-0.5 shrink-0"
         />

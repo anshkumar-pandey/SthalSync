@@ -136,14 +136,6 @@ export function AdminSidebar({
             );
           })}
 
-          <Link
-            to="/explore"
-            className="min-h-10 px-3 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center gap-2.5 font-label text-label-lg transition-colors duration-state-change"
-          >
-            <MaterialIcon name="explore" size={18} />
-            <span>Driver Explore</span>
-          </Link>
-
           <button
             type="button"
             onClick={onOpenSettings}

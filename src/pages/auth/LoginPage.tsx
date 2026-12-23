@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthButton } from '@/components/auth/AuthButton';
 import {
@@ -25,13 +25,17 @@ function resolvePostLoginDestination(
   principal: BackendPrincipal,
   fromPath?: string
 ): string {
-  if (fromPath && !['/login', '/register', '/forgot-password'].includes(fromPath)) {
-    return fromPath;
-  }
   const canAccessAdmin =
     principal.role === 'ADMIN' ||
     (principal.role === 'GOV_EMPLOYEE' &&
       principal.employee_verification_status === 'VERIFIED');
+  if (
+    fromPath &&
+    !['/login', '/register', '/forgot-password'].includes(fromPath) &&
+    (!fromPath.startsWith('/admin') || canAccessAdmin)
+  ) {
+    return fromPath;
+  }
   return canAccessAdmin ? '/admin/overview' : '/explore';
 }
 
@@ -39,8 +43,11 @@ export function LoginPage() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const navigate = useNavigate();
   const location = useLocation();
-  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from
-    ?.pathname;
+  const locationState = location.state as {
+    from?: { pathname?: string };
+    sessionExpired?: boolean;
+  } | null;
+  const fromPath = locationState?.from?.pathname;
 
   const {
     firebaseUser,
@@ -48,12 +55,21 @@ export function LoginPage() {
     isFirebaseConfigured,
     profileStatus,
     authError,
+    sessionNotice,
     login,
     loginWithGoogle,
     logout,
     refreshProfile,
     clearAuthError,
+    clearSessionNotice,
+    consumeLogoutTransition,
   } = useAuth();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      consumeLogoutTransition();
+    }
+  }, [consumeLogoutTransition, isAuthenticated]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -120,6 +136,9 @@ export function LoginPage() {
     }
   };
 
+  const activeSessionNotice =
+    sessionNotice ?? (locationState?.sessionExpired ? 'expired' : null);
+
   const visibleError =
     localError ||
     authError ||
@@ -150,6 +169,36 @@ export function LoginPage() {
           <p className="font-body text-body-sm text-on-surface-variant">
             Sign in to access your saved parking zones, routes, and active permits.
           </p>
+        </div>
+      ) : null}
+
+      {!visibleError && activeSessionNotice === 'logged_out' ? (
+        <AuthInlineNotice
+          tone="success"
+          message="Your session has ended successfully. Please log in again to continue."
+          onDismiss={clearSessionNotice}
+        />
+      ) : null}
+
+      {!visibleError && activeSessionNotice === 'expired' ? (
+        <div className="flex flex-col gap-2">
+          <AuthInlineNotice
+            tone="error"
+            message="Your session has expired. Please log in again or return to the login page."
+            onDismiss={() => {
+              clearSessionNotice();
+              navigate('/login', { replace: true });
+            }}
+          />
+          <Link
+            to="/login"
+            onClick={() => {
+              clearSessionNotice();
+            }}
+            className="self-start font-label text-label-sm text-primary hover:underline"
+          >
+            Return to Login
+          </Link>
         </div>
       ) : null}
 

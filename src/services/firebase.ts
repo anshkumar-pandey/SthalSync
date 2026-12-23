@@ -115,6 +115,12 @@ export function observeFirebaseAuthState(
   return onAuthStateChanged(auth, callback);
 }
 
+export function getCurrentFirebaseUser(): User | null {
+  if (!isFirebaseClientConfigured) return null;
+  const auth = ensureFirebaseAuth();
+  return auth.currentUser;
+}
+
 export async function getCurrentFirebaseIdToken(forceRefresh = false): Promise<string | null> {
   if (!isFirebaseClientConfigured) return null;
   const auth = ensureFirebaseAuth();

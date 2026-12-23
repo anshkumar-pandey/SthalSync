@@ -15,6 +15,14 @@ import { PermitsPage } from '@/pages/PermitsPage';
 import { RoutesPage } from '@/pages/RoutesPage';
 import { SavedPage } from '@/pages/SavedPage';
 
+function DriverRoutesWrapper() {
+  return (
+    <ProtectedRoute requireRegisteredProfile>
+      <Outlet />
+    </ProtectedRoute>
+  );
+}
+
 function AdminRoutesWrapper() {
   return (
     <ProtectedRoute
@@ -33,10 +41,12 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/explore" element={<ExplorePage initialSection="explore" />} />
-      <Route path="/saved" element={<SavedPage />} />
-      <Route path="/routes" element={<RoutesPage />} />
-      <Route path="/permits" element={<PermitsPage />} />
+      <Route element={<DriverRoutesWrapper />}>
+        <Route path="/explore" element={<ExplorePage initialSection="explore" />} />
+        <Route path="/saved" element={<SavedPage />} />
+        <Route path="/routes" element={<RoutesPage />} />
+        <Route path="/permits" element={<PermitsPage />} />
+      </Route>
       <Route
         path="/register"
         element={

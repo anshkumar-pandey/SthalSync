@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useAuth } from '@/context/AuthContext';
 import { fetchMyDriverReports, type DriverReportOut } from '@/services/parkingApi';
@@ -28,6 +28,7 @@ export function DriverAccountModal({
   initialTab = 'profile',
   onClose,
 }: DriverAccountModalProps) {
+  const navigate = useNavigate();
   const {
     firebaseUser,
     backendUser,
@@ -188,8 +189,9 @@ export function DriverAccountModal({
   };
 
   const handleSignOut = async () => {
-    await logout();
     onClose();
+    await logout();
+    navigate('/login', { replace: true });
   };
 
   const emailVerified = Boolean(

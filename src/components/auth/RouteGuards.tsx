@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from '@/components/auth/AuthButton';
@@ -95,22 +95,60 @@ export function ProtectedRoute({
   requireRegisteredProfile = true,
 }: ProtectedRouteProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     loading,
     isAuthenticated,
     backendUser,
     profileStatus,
     authError,
+    sessionTerminated,
+    revalidateSession,
+    markSessionExpired,
     refreshProfile,
     logout,
   } = useAuth();
+  const [bfcacheChecking, setBfcacheChecking] = useState(false);
 
-  if (loading || (isAuthenticated && profileStatus === 'loading')) {
+  // Revalidate authentication if a protected route is restored from the browser's back-forward cache.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setBfcacheChecking(true);
+      void revalidateSession().then((valid) => {
+        if (!valid) {
+          markSessionExpired();
+          navigate('/login', { replace: true, state: { sessionExpired: true } });
+        } else {
+          setBfcacheChecking(false);
+        }
+      });
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [markSessionExpired, navigate, revalidateSession]);
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated && sessionTerminated) {
+      markSessionExpired();
+    }
+  }, [isAuthenticated, loading, markSessionExpired, sessionTerminated]);
+
+  if (loading || bfcacheChecking || (isAuthenticated && profileStatus === 'loading')) {
     return <AuthLoadingScreen />;
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location, sessionExpired: sessionTerminated }}
+        replace
+      />
+    );
   }
 
   if (requireRegisteredProfile && profileStatus === 'missing_profile') {
@@ -139,7 +177,7 @@ export function ProtectedRoute({
             void refreshProfile();
           },
         }}
-        secondaryLink={{ label: 'Return to Explore', to: '/explore' }}
+        secondaryLink={{ label: 'Return to Login', to: '/login' }}
       />
     );
   }
@@ -154,7 +192,9 @@ export function ProtectedRoute({
         primaryAction={{
           label: 'Sign Out',
           onClick: () => {
-            void logout();
+            void logout().then(() => {
+              navigate('/login', { replace: true });
+            });
           },
         }}
         secondaryLink={{ label: 'Return to Explore', to: '/explore' }}
@@ -198,15 +238,19 @@ export function GuestRoute({ children }: { children: ReactNode }) {
 
   // Only redirect away from auth screens when BOTH Firebase session and SthalSync DB profile exist.
   if (isAuthenticated && isProfileRegistered && backendUser) {
-    const state = location.state as { from?: { pathname?: string } } | null;
-    const requestedPath = state?.from?.pathname;
-    if (requestedPath && !['/login', '/register', '/forgot-password'].includes(requestedPath)) {
-      return <Navigate to={requestedPath} replace />;
-    }
     const isOpsAllowed =
       backendUser.role === 'ADMIN' ||
       (backendUser.role === 'GOV_EMPLOYEE' &&
         backendUser.employee_verification_status === 'VERIFIED');
+    const state = location.state as { from?: { pathname?: string } } | null;
+    const requestedPath = state?.from?.pathname;
+    if (
+      requestedPath &&
+      !['/login', '/register', '/forgot-password'].includes(requestedPath) &&
+      (!requestedPath.startsWith('/admin') || isOpsAllowed)
+    ) {
+      return <Navigate to={requestedPath} replace />;
+    }
     return <Navigate to={isOpsAllowed ? '/admin/overview' : '/explore'} replace />;
   }
 

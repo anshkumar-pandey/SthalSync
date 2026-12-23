@@ -194,6 +194,18 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
     void refreshSavedZones();
   }, [refreshSavedZones, backendUser?.user_id]);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setSavedZonesRecords([]);
+      setSavedError(null);
+      setSavedLoading(false);
+      setUserLocation(null);
+      setUnreadAlerts(false);
+      setToastMessage(null);
+      setSelectedZoneId('');
+    }
+  }, [isAuthenticated]);
+
   const alerts = useMemo(() => deriveNagpurAlerts(zones), [zones]);
 
   const savedZones = useMemo(() => {

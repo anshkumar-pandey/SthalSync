@@ -133,7 +133,23 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshAll = useCallback(async () => {
-    if (!backendUser) return;
+    if (!backendUser) {
+      setZones([]);
+      setReports([]);
+      setVerifications([]);
+      setInvites([]);
+      setAuditLogs([]);
+      setAnalyticsSummary(null);
+      setSelectedZoneId('');
+      setSelectedReportId('');
+      setWardFilter('ALL');
+      setLastSyncedAt(null);
+      setError(null);
+      setAdminOnlyError(null);
+      setToastMessage(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     setAdminOnlyError(null);

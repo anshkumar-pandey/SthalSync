@@ -12,6 +12,7 @@ import type { User } from 'firebase/auth';
 import { ApiClientError, authApi } from '@/services/apiClient';
 import {
   getCurrentFirebaseIdToken,
+  getCurrentFirebaseUser,
   isFirebaseClientConfigured,
   loginWithEmailPassword,
   loginWithGooglePopup,
@@ -29,7 +30,85 @@ import type {
   BackendUserIdentity,
   EmployeeRegisterPayload,
   ProfileUpdatePayload,
+  SessionNoticeType,
 } from '@/types/auth';
+
+const SESSION_NOTICE_KEY = 'sthalsync-session-notice';
+const SESSION_TERMINATED_KEY = 'sthalsync-session-terminated';
+
+function readStoredSessionNotice(): SessionNoticeType {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_NOTICE_KEY);
+    return raw === 'logged_out' || raw === 'expired' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSessionNotice(notice: SessionNoticeType): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (notice) {
+      window.sessionStorage.setItem(SESSION_NOTICE_KEY, notice);
+    } else {
+      window.sessionStorage.removeItem(SESSION_NOTICE_KEY);
+    }
+  } catch {
+    // Ignore restricted storage environments.
+  }
+}
+
+function readStoredSessionTerminated(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(SESSION_TERMINATED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredSessionTerminated(terminated: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (terminated) {
+      window.sessionStorage.setItem(SESSION_TERMINATED_KEY, '1');
+    } else {
+      window.sessionStorage.removeItem(SESSION_TERMINATED_KEY);
+    }
+  } catch {
+    // Ignore restricted storage environments.
+  }
+}
+
+function clearAuthBrowserStorage(): void {
+  if (typeof window === 'undefined') return;
+  const shouldClearKey = (key: string) =>
+    key !== 'sthalsync-theme' &&
+    key !== SESSION_NOTICE_KEY &&
+    key !== SESSION_TERMINATED_KEY &&
+    (key.startsWith('firebase:') ||
+      key.startsWith('sthalsync-auth') ||
+      key.startsWith('sthalsync-admin') ||
+      key.startsWith('sthalsync-driver'));
+
+  for (const storage of [window.sessionStorage, window.localStorage]) {
+    try {
+      const keysToRemove: string[] = [];
+      for (let idx = 0; idx < storage.length; idx += 1) {
+        const key = storage.key(idx);
+        if (key && shouldClearKey(key)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        storage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+}
 
 export interface AuthRegisterParams {
   fullName: string;
@@ -47,6 +126,8 @@ export interface AuthContextValue {
   isProfileRegistered: boolean;
   isFirebaseConfigured: boolean;
   authError: string | null;
+  sessionNotice: SessionNoticeType;
+  sessionTerminated: boolean;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<BackendPrincipal | null>;
   register: (
     params: AuthRegisterParams
@@ -68,7 +149,11 @@ export interface AuthContextValue {
   completeEmployeeOnboarding: (
     payload: EmployeeRegisterPayload
   ) => Promise<BackendUserIdentity>;
-  logout: () => Promise<void>;
+  logout: (options?: { reason?: 'logged_out' | 'expired' }) => Promise<void>;
+  revalidateSession: () => Promise<boolean>;
+  markSessionExpired: () => void;
+  clearSessionNotice: () => void;
+  consumeLogoutTransition: () => void;
   resetPassword: (email: string) => Promise<void>;
   updateProfile: (payload: ProfileUpdatePayload) => Promise<BackendPrincipal | null>;
   sendVerificationEmail: () => Promise<void>;
@@ -86,8 +171,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileStatus, setProfileStatus] = useState<AuthProfileStatus>('idle');
   const [loading, setLoading] = useState<boolean>(isFirebaseClientConfigured);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<SessionNoticeType>(() =>
+    readStoredSessionNotice()
+  );
+  const [sessionTerminated, setSessionTerminated] = useState<boolean>(() =>
+    readStoredSessionTerminated()
+  );
 
   const syncSeqRef = useRef(0);
+  const justLoggedOutRef = useRef(false);
+  const wasAuthenticatedRef = useRef(false);
+
+  const clearSessionMarkers = useCallback(() => {
+    justLoggedOutRef.current = false;
+    setSessionNotice(null);
+    setSessionTerminated(false);
+    writeStoredSessionNotice(null);
+    writeStoredSessionTerminated(false);
+  }, []);
+
+  const markSessionExpired = useCallback(() => {
+    if (justLoggedOutRef.current) return;
+    setSessionNotice('expired');
+    setSessionTerminated(true);
+    writeStoredSessionNotice('expired');
+    writeStoredSessionTerminated(true);
+  }, []);
+
+  const clearSessionNotice = useCallback(() => {
+    justLoggedOutRef.current = false;
+    setSessionNotice(null);
+    writeStoredSessionNotice(null);
+  }, []);
+
+  const consumeLogoutTransition = useCallback(() => {
+    justLoggedOutRef.current = false;
+  }, []);
 
   const resolveBackendProfile = useCallback(
     async (
@@ -157,6 +276,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = observeFirebaseAuthState(async (nextUser) => {
       if (!active) return;
+      if (nextUser) {
+        wasAuthenticatedRef.current = true;
+        clearSessionMarkers();
+      } else if (wasAuthenticatedRef.current && !justLoggedOutRef.current) {
+        markSessionExpired();
+        wasAuthenticatedRef.current = false;
+      } else {
+        wasAuthenticatedRef.current = false;
+      }
       setFirebaseUser(nextUser);
       await syncBackendProfile(nextUser);
       if (active) {
@@ -168,7 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       unsubscribe();
     };
-  }, [syncBackendProfile]);
+  }, [clearSessionMarkers, markSessionExpired, syncBackendProfile]);
 
   const login = useCallback(
     async (
@@ -177,8 +305,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       rememberMe = false
     ): Promise<BackendPrincipal | null> => {
       setAuthError(null);
+      clearSessionMarkers();
       try {
         const user = await loginWithEmailPassword(email, password, rememberMe);
+        wasAuthenticatedRef.current = true;
         setFirebaseUser(user);
         return await syncBackendProfile(user);
       } catch (err) {
@@ -187,7 +317,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(message);
       }
     },
-    [syncBackendProfile]
+    [clearSessionMarkers, syncBackendProfile]
   );
 
   const register = useCallback(
@@ -201,9 +331,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       backendUser: BackendPrincipal | null;
     }> => {
       setAuthError(null);
+      clearSessionMarkers();
       let createdUser: User;
       try {
         createdUser = await registerWithEmailPassword(email, password, fullName);
+        wasAuthenticatedRef.current = true;
         setFirebaseUser(createdUser);
       } catch (err) {
         const message = mapFirebaseAuthError(err);
@@ -244,8 +376,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileStatus: AuthProfileStatus;
     }> => {
       setAuthError(null);
+      clearSessionMarkers();
       try {
         const user = await loginWithGooglePopup(rememberMe);
+        wasAuthenticatedRef.current = true;
         setFirebaseUser(user);
         const { principal, status } = await resolveBackendProfile(user);
         return { hasProfile: Boolean(principal), backendUser: principal, profileStatus: status };
@@ -255,7 +389,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(message);
       }
     },
-    [resolveBackendProfile]
+    [clearSessionMarkers, resolveBackendProfile]
   );
 
   const completeDriverProfile = useCallback(
@@ -302,6 +436,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       params: AuthRegisterParams & Omit<EmployeeRegisterPayload, 'full_name' | 'phone_number'>
     ): Promise<BackendUserIdentity> => {
       setAuthError(null);
+      clearSessionMarkers();
       let createdUser: User;
       try {
         createdUser = await registerWithEmailPassword(
@@ -309,6 +444,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           params.password,
           params.fullName
         );
+        wasAuthenticatedRef.current = true;
         setFirebaseUser(createdUser);
       } catch (err) {
         const message = mapFirebaseAuthError(err);
@@ -342,17 +478,77 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(message);
       }
     },
-    [syncBackendProfile]
+    [clearSessionMarkers, syncBackendProfile]
   );
 
-  const logout = useCallback(async () => {
-    setAuthError(null);
-    await logoutFromFirebase();
-    syncSeqRef.current += 1;
-    setFirebaseUser(null);
-    setBackendUser(null);
-    setProfileStatus('idle');
-  }, []);
+  const logout = useCallback(
+    async (options?: { reason?: 'logged_out' | 'expired' }) => {
+      const reason = options?.reason ?? 'logged_out';
+      syncSeqRef.current += 1;
+      justLoggedOutRef.current = reason === 'logged_out';
+      wasAuthenticatedRef.current = false;
+
+      setAuthError(null);
+      setFirebaseUser(null);
+      setBackendUser(null);
+      setProfileStatus('idle');
+      setSessionNotice(reason);
+      setSessionTerminated(true);
+      writeStoredSessionNotice(reason);
+      writeStoredSessionTerminated(true);
+
+      try {
+        await logoutFromFirebase();
+      } finally {
+        clearAuthBrowserStorage();
+      }
+    },
+    []
+  );
+
+  const revalidateSession = useCallback(async (): Promise<boolean> => {
+    const currentUser = getCurrentFirebaseUser();
+    if (!currentUser || readStoredSessionTerminated()) {
+      syncSeqRef.current += 1;
+      wasAuthenticatedRef.current = false;
+      setFirebaseUser(null);
+      setBackendUser(null);
+      setProfileStatus('idle');
+      if (!justLoggedOutRef.current && (readStoredSessionTerminated() || currentUser === null)) {
+        markSessionExpired();
+      }
+      return false;
+    }
+
+    try {
+      const freshToken = await getCurrentFirebaseIdToken(true);
+      if (!freshToken) {
+        await logout({ reason: 'expired' });
+        return false;
+      }
+    } catch {
+      await logout({ reason: 'expired' });
+      return false;
+    }
+
+    setFirebaseUser(currentUser);
+    await syncBackendProfile(currentUser);
+    return true;
+  }, [logout, markSessionExpired, syncBackendProfile]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.storageArea !== window.localStorage) return;
+      if (event.key?.startsWith('firebase:authUser:') && event.newValue === null) {
+        void revalidateSession();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [revalidateSession]);
 
   const resetPassword = useCallback(async (email: string) => {
     setAuthError(null);
@@ -416,6 +612,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isProfileRegistered: Boolean(firebaseUser && backendUser),
       isFirebaseConfigured: isFirebaseClientConfigured,
       authError,
+      sessionNotice,
+      sessionTerminated,
       login,
       register,
       loginWithGoogle,
@@ -423,6 +621,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       registerEmployee,
       completeEmployeeOnboarding,
       logout,
+      revalidateSession,
+      markSessionExpired,
+      clearSessionNotice,
+      consumeLogoutTransition,
       resetPassword,
       updateProfile,
       sendVerificationEmail,
@@ -437,6 +639,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileStatus,
       loading,
       authError,
+      sessionNotice,
+      sessionTerminated,
       login,
       register,
       loginWithGoogle,
@@ -444,6 +648,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       registerEmployee,
       completeEmployeeOnboarding,
       logout,
+      revalidateSession,
+      markSessionExpired,
+      clearSessionNotice,
+      consumeLogoutTransition,
       resetPassword,
       updateProfile,
       sendVerificationEmail,
