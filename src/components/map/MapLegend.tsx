@@ -33,7 +33,7 @@ export function MapLegend({ variant = 'desktop' }: MapLegendProps) {
         <span className="font-body text-body-sm text-on-surface">Not Allowed / Claimed</span>
       </div>
       <div className="h-3.5 w-px bg-outline-variant" />
-      <span className="font-mono text-mono-sm text-on-surface-variant">OSM · NAGPUR</span>
+      <span className="font-mono text-mono-sm text-on-surface-variant">GOOGLE MAPS · NAGPUR</span>
     </div>
   );
 }

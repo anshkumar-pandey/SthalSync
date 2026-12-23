@@ -83,7 +83,7 @@ export function CollapsibleSidebar({
       aria-label={ariaLabel}
       data-sidebar-state={expanded ? 'expanded' : 'collapsed'}
       className={cn(
-        'shrink-0 min-h-screen border-r border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
+        'shrink-0 min-h-screen border-r border-outline-variant bg-sidebar flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
         expanded ? 'w-60' : 'w-16',
         containerClassName
       )}
@@ -358,7 +358,7 @@ export function MobileNavDrawer({
       />
 
       {/* Slide-in Drawer Panel */}
-      <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-surface-container-lowest dark:bg-surface-container-low border-r border-outline-variant flex flex-col justify-between shadow-2xl animate-surface-enter">
+      <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-sidebar border-r border-outline-variant flex flex-col justify-between shadow-2xl animate-surface-enter">
         <div className="flex flex-col min-h-0 overflow-y-auto">
           <div className="px-4 py-3.5 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0">
             <Link

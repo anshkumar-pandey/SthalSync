@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type L from 'leaflet';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
 import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import type { SthalSyncMapController } from '@/components/map/GoogleMapsView';
 import { NagpurMap } from '@/components/map/NagpurMap';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import {
@@ -46,7 +46,7 @@ const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
 export function SavedPage() {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<SthalSyncMapController | null>(null);
   const { isDark, toggleTheme } = useTheme();
   const { isAuthenticated, isProfileRegistered } = useAuth();
 
@@ -120,15 +120,14 @@ export function SavedPage() {
     );
   }, [filteredZones, selectedZoneId]);
 
-  const handleMapReady = useCallback((map: L.Map) => {
+  const handleMapReady = useCallback((map: SthalSyncMapController) => {
     mapRef.current = map;
   }, []);
 
   const handleRecenter = useCallback(() => {
     mapRef.current?.flyTo(
       isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER,
-      isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM,
-      { duration: 0.25 }
+      isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM
     );
     showToast('Centered map on Nagpur (21.1458° N, 79.0882° E).');
   }, [isMobile, showToast]);
@@ -138,10 +137,7 @@ export function SavedPage() {
       setSelectedZoneId(zoneId);
       const target = catalogZones.find((z) => z.id === zoneId);
       if (target && mapRef.current) {
-        mapRef.current.panTo(target.coordinates, {
-          animate: true,
-          duration: 0.24,
-        });
+        mapRef.current.panTo(target.coordinates);
       }
     },
     [catalogZones, setSelectedZoneId]
@@ -168,8 +164,7 @@ export function SavedPage() {
       window.setTimeout(() => {
         const target = catalogZones.find((z) => z.id === zoneId);
         if (target && mapRef.current) {
-          mapRef.current.invalidateSize({ animate: false });
-          mapRef.current.panTo(target.coordinates, { animate: false });
+          mapRef.current.panTo(target.coordinates);
         }
       }, 60);
     },

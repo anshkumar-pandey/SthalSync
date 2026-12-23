@@ -1,10 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
-import type L from 'leaflet';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
 import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { MobileHeaderDock } from '@/components/layout/MobileHeaderDock';
 import { TopTelemetryHeader } from '@/components/layout/TopTelemetryHeader';
+import type {
+  GoogleMapSearchPin,
+  SthalSyncMapController,
+} from '@/components/map/GoogleMapsView';
 import { MapFilterStrip } from '@/components/map/MapFilterStrip';
 import { MapLegend } from '@/components/map/MapLegend';
 import { MapToolbar } from '@/components/map/MapToolbar';
@@ -28,6 +31,7 @@ import {
 } from '@/data/nagpurCartography';
 import { useExploreState } from '@/hooks/useExploreState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import type { GoogleSelectedPlace } from '@/services/googlePlaces';
 import { submitDriverReport } from '@/services/parkingApi';
 import type { LatLngTuple, NavSectionId, ParkingZone } from '@/types/parking';
 import { buildGoogleMapsDirectionsUrl } from '@/utils/parkingFilters';
@@ -39,7 +43,7 @@ interface ExplorePageProps {
 export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<SthalSyncMapController | null>(null);
   const { isProfileRegistered } = useAuth();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -48,6 +52,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [reportZone, setReportZone] = useState<ParkingZone | null>(null);
+  const [searchPin, setSearchPin] = useState<GoogleMapSearchPin | null>(null);
 
   const {
     allZones,
@@ -85,7 +90,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
     dismissToast,
   } = useExploreState(initialSection);
 
-  const handleMapReady = useCallback((map: L.Map) => {
+  const handleMapReady = useCallback((map: SthalSyncMapController) => {
     mapRef.current = map;
   }, []);
 
@@ -108,15 +113,15 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
           const lng = pos.coords.longitude;
           if (isWithinNagpurBounds(lat, lng)) {
             setUserLocation([lat, lng]);
-            mapRef.current?.flyTo([lat, lng], 15, { duration: 0.25 });
+            mapRef.current?.flyTo([lat, lng], 15);
             showToast('Centered on your Nagpur GPS location.');
           } else {
-            mapRef.current?.flyTo(center, zoom, { duration: 0.25 });
+            mapRef.current?.flyTo(center, zoom);
             showToast('Centered on Nagpur (21.1458° N, 79.0882° E).');
           }
         },
         () => {
-          mapRef.current?.flyTo(center, zoom, { duration: 0.25 });
+          mapRef.current?.flyTo(center, zoom);
           showToast('Centered on Nagpur (21.1458° N, 79.0882° E).');
         },
         { timeout: 3500 }
@@ -124,7 +129,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
       return;
     }
 
-    mapRef.current?.flyTo(center, zoom, { duration: 0.25 });
+    mapRef.current?.flyTo(center, zoom);
     showToast('Centered on Nagpur (21.1458° N, 79.0882° E).');
   }, [isMobile, setUserLocation, showToast]);
 
@@ -133,11 +138,24 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
       setSelectedZoneId(zoneId);
       const zone = allZones.find((z) => z.id === zoneId);
       if (zone && mapRef.current) {
-        mapRef.current.panTo(zone.coordinates, { animate: true, duration: 0.24 });
+        mapRef.current.panTo(zone.coordinates);
       }
       void refreshZoneDetail(zoneId);
     },
     [allZones, refreshZoneDetail, setSelectedZoneId]
+  );
+
+  const handleSelectPlace = useCallback(
+    (place: GoogleSelectedPlace) => {
+      setSearchPin({
+        coordinates: place.coordinates,
+        title: place.title,
+        address: place.address,
+      });
+      mapRef.current?.flyTo(place.coordinates, 15.5);
+      showToast(`Centered map on ${place.title}.`);
+    },
+    [showToast]
   );
 
   const handleNavigateToBay = useCallback(
@@ -202,6 +220,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
               onSearchChange={setSearchQuery}
               suggestions={searchSuggestions}
               onSelectZone={handleSelectZone}
+              onSelectPlace={handleSelectPlace}
               onRecenter={handleRecenter}
               vehicleMode={vehicleMode}
               onVehicleChange={setVehicleMode}
@@ -228,6 +247,8 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
                   showRestrictedZone={showRestrictedZone}
                   isMobile={false}
                   onMapReady={handleMapReady}
+                  searchPin={searchPin}
+                  onClearSearchPin={() => setSearchPin(null)}
                 />
 
                 <MapLegend variant="desktop" />
@@ -274,6 +295,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
             onSearchChange={setSearchQuery}
             suggestions={searchSuggestions}
             onSelectZone={handleSelectZone}
+            onSelectPlace={handleSelectPlace}
             onRecenter={handleRecenter}
             vehicleMode={vehicleMode}
             onCycleVehicle={cycleVehicleMode}
@@ -294,6 +316,8 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
               showRestrictedZone={showRestrictedZone}
               isMobile
               onMapReady={handleMapReady}
+              searchPin={searchPin}
+              onClearSearchPin={() => setSearchPin(null)}
             />
 
             <MapToolbar

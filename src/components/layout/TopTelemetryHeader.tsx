@@ -1,6 +1,7 @@
 import { CommandSearch } from '@/components/CommandSearch';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
+import type { GoogleSelectedPlace } from '@/services/googlePlaces';
 import type { ParkingZone, VehicleMode } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
@@ -9,6 +10,7 @@ interface TopTelemetryHeaderProps {
   onSearchChange: (next: string) => void;
   suggestions: ParkingZone[];
   onSelectZone: (zoneId: string) => void;
+  onSelectPlace?: (place: GoogleSelectedPlace) => void;
   onRecenter: () => void;
   vehicleMode: VehicleMode;
   onVehicleChange: (mode: VehicleMode) => void;
@@ -27,6 +29,7 @@ export function TopTelemetryHeader({
   onSearchChange,
   suggestions,
   onSelectZone,
+  onSelectPlace,
   onRecenter,
   vehicleMode,
   onVehicleChange,
@@ -66,6 +69,7 @@ export function TopTelemetryHeader({
         onChange={onSearchChange}
         suggestions={suggestions}
         onSelectZone={onSelectZone}
+        onSelectPlace={onSelectPlace}
         onRecenter={onRecenter}
       />
 

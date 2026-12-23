@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
+import { useMapTypePreference } from '@/hooks/useMapTypePreference';
 import { cn } from '@/utils/cn';
 
 interface MapToolbarProps {
@@ -26,6 +27,7 @@ export function MapToolbar({
 }: MapToolbarProps) {
   const [layersOpen, setLayersOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
+  const { mapType, setMapType } = useMapTypePreference();
   const isMobile = variant === 'mobile';
 
   return (
@@ -45,13 +47,43 @@ export function MapToolbar({
         >
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-on-surface-variant">
-              OPENSTREETMAP LAYER
+              GOOGLE MAPS LAYER
             </span>
             <p className="font-body text-body-sm text-on-surface-variant">
-              {isDark
-                ? 'Night Cartography · Nagpur OpenStreetMap active'
-                : 'Daylight Cartography · Nagpur OpenStreetMap active'}
+              {mapType === 'satellite'
+                ? 'Photographic Satellite imagery · Nagpur active'
+                : isDark
+                  ? 'Dark JSON Cartography · Google Maps active'
+                  : 'Daylight JSON Cartography · Google Maps active'}
             </p>
+            <div className="grid grid-cols-2 gap-1 pt-1">
+              <button
+                type="button"
+                aria-pressed={mapType === 'roadmap'}
+                onClick={() => setMapType('roadmap')}
+                className={cn(
+                  'px-2 py-1 rounded-sm font-mono text-mono-sm border transition-colors duration-state-change',
+                  mapType === 'roadmap'
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant'
+                )}
+              >
+                Roadmap
+              </button>
+              <button
+                type="button"
+                aria-pressed={mapType === 'satellite'}
+                onClick={() => setMapType('satellite')}
+                className={cn(
+                  'px-2 py-1 rounded-sm font-mono text-mono-sm border transition-colors duration-state-change',
+                  mapType === 'satellite'
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant'
+                )}
+              >
+                Satellite
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">

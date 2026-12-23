@@ -74,14 +74,3 @@ export function buildGoogleMapsDirectionsUrl(
     : '';
   return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destLat.toFixed(6)},${destLng.toFixed(6)}&travelmode=driving`;
 }
-
-export function buildOpenStreetMapDirectionsUrl(
-  zone: ParkingZone,
-  origin?: LatLngTuple | null
-): string {
-  const [destLat, destLng] = zone.coordinates;
-  if (origin) {
-    return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin[0].toFixed(6)}%2C${origin[1].toFixed(6)}%3B${destLat.toFixed(6)}%2C${destLng.toFixed(6)}`;
-  }
-  return `https://www.openstreetmap.org/?mlat=${destLat.toFixed(6)}&mlon=${destLng.toFixed(6)}#map=17/${destLat.toFixed(6)}/${destLng.toFixed(6)}`;
-}

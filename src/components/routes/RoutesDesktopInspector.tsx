@@ -8,7 +8,6 @@ interface RoutesDesktopInspectorProps {
   activeRoute: DemoRouteOption | null;
   originCoords: LatLngTuple | null;
   onOpenGoogleMaps: (zone: ParkingZone) => void;
-  onOpenOsmDirections: (zone: ParkingZone) => void;
   onViewParkingDetails: (zoneId: string) => void;
 }
 
@@ -17,7 +16,6 @@ export function RoutesDesktopInspector({
   activeRoute,
   originCoords,
   onOpenGoogleMaps,
-  onOpenOsmDirections,
   onViewParkingDetails,
 }: RoutesDesktopInspectorProps) {
   const styles = getSavedStatusStyles(zone.status);
@@ -138,16 +136,8 @@ export function RoutesDesktopInspector({
           className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
-          <span>Google Maps Directions</span>
+          <span>Get Directions</span>
           <MaterialIcon name="open_in_new" size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenOsmDirections(zone)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
-        >
-          <MaterialIcon name="map" size={18} />
-          <span>OpenStreetMap</span>
         </button>
         <button
           type="button"

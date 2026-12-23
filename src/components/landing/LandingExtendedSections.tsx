@@ -29,7 +29,7 @@ const WORKFLOW_STEPS = [
     step: '03',
     title: 'Navigate',
     detail:
-      'Compute OpenStreetMap driving approaches inside Nagpur or launch turn-by-turn external directions.',
+      'Locate Nagpur bays on Google Maps and launch turn-by-turn external driving directions.',
   },
   {
     step: '04',
@@ -63,8 +63,8 @@ const WHY_POINTS = [
   },
   {
     icon: Compass,
-    title: 'Open-Source & Zero Paid APIs',
-    body: 'Engineered cleanly with React, FastAPI, PostgreSQL/PostGIS, Leaflet, OpenStreetMap, and OSRM with zero proprietary mapping lock-in.',
+    title: 'Evaluation-Ready & ₹0 Infrastructure',
+    body: 'Engineered cleanly with React, FastAPI, PostgreSQL/PostGIS, Firebase Auth, and Google Maps Demo Key under strict zero-billing limits.',
   },
 ];
 

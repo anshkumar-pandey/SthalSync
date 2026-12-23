@@ -93,11 +93,11 @@ export function RoutesPlanningPanel({
               Nagpur Routes
             </h1>
             <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
-              OSM · FREE
+              GOOGLE MAPS
             </span>
           </div>
           <p className="font-body text-body-sm text-on-surface-variant">
-            OpenStreetMap driving approaches to backend Nagpur parking coordinates.
+            Preview Nagpur parking coordinates and launch driving directions in Google Maps.
           </p>
         </div>
 

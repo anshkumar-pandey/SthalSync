@@ -119,7 +119,7 @@ export function MobileBottomSheet({
   return (
     <section
       aria-label="Selected parking zone and nearby list"
-      className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant z-30 flex flex-col transition-all duration-drawer-enter ease-drawer-enter"
+      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-md rounded-t-xl border-t border-outline-variant z-30 flex flex-col transition-all duration-drawer-enter ease-drawer-enter shadow-lg"
     >
       {/* Drag / Tap Handle */}
       <button

@@ -168,7 +168,7 @@ export function AuthLayout({
               aria-label="Account registration"
               className="w-[46%] flex items-center justify-center px-10 py-8"
             >
-              <div className="w-full max-w-[490px] rounded bg-surface-container-lowest/90 dark:bg-surface/90 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-lg dark:shadow-2xl p-8 flex flex-col gap-4 animate-surface-enter">
+              <div className="w-full max-w-[490px] rounded-xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-lg dark:shadow-2xl p-8 flex flex-col gap-4 animate-surface-enter">
                 {children}
               </div>
             </section>
@@ -245,7 +245,7 @@ export function AuthLayout({
           </header>
 
           <main className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
-            <div className="rounded bg-surface-container-lowest/90 dark:bg-surface/90 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-md p-5 flex flex-col gap-4">
+            <div className="rounded-xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-md p-5 flex flex-col gap-4">
               {children}
             </div>
           </main>
@@ -258,7 +258,7 @@ export function AuthLayout({
   if (isDesktop) {
     return (
       <div className="min-h-screen w-full flex flex-col justify-between bg-surface text-on-surface overflow-x-hidden">
-        <header className="w-full px-12 py-6 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
+        <header className="w-full px-12 py-6 border-b border-outline-variant bg-sidebar flex items-center justify-between gap-4">
           <Link
             to="/"
             className="flex items-center gap-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -302,7 +302,7 @@ export function AuthLayout({
         </header>
 
         <main className="flex-1 flex items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[460px] rounded bg-surface-container-lowest border border-outline-variant shadow-lg p-8 flex flex-col gap-5 animate-surface-enter">
+          <div className="w-full max-w-[460px] rounded-xl bg-surface-container-lowest border border-outline-variant shadow-lg p-8 flex flex-col gap-5 animate-surface-enter">
             {children}
           </div>
         </main>

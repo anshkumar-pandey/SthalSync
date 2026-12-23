@@ -238,7 +238,7 @@ export function AdminOverviewPage() {
                   </span>
                 </div>
                 <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container dark:bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
-                  OSM · SYNC {formatShortTime(lastSyncedAt, 'PENDING')}
+                  GOOGLE MAPS · SYNC {formatShortTime(lastSyncedAt, 'PENDING')}
                 </span>
               </div>
 

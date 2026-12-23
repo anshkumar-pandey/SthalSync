@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type L from 'leaflet';
 import { useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
 import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import type { SthalSyncMapController } from '@/components/map/GoogleMapsView';
 import { NagpurMap } from '@/components/map/NagpurMap';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import {
@@ -27,7 +27,7 @@ import {
 } from '@/data/nagpurCartography';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
-  fetchNagpurOsrmRoutes,
+  computeNagpurApproachOptions,
   requestNagpurGpsLocation,
   type GpsPermissionState,
 } from '@/services/routingService';
@@ -40,10 +40,7 @@ import type {
   VehicleMode,
 } from '@/types/parking';
 import { cn } from '@/utils/cn';
-import {
-  buildGoogleMapsDirectionsUrl,
-  buildOpenStreetMapDirectionsUrl,
-} from '@/utils/parkingFilters';
+import { buildGoogleMapsDirectionsUrl } from '@/utils/parkingFilters';
 
 const DEFAULT_ORIGIN_LABEL = 'Nagpur Zero Mile Anchor (21.1458° N, 79.0882° E)';
 
@@ -57,7 +54,7 @@ export function RoutesPage() {
   const navigate = useNavigate();
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<SthalSyncMapController | null>(null);
   const mobileDestRef = useRef<HTMLDivElement | null>(null);
 
   const { isDark, toggleTheme } = useTheme();
@@ -139,7 +136,7 @@ export function RoutesPage() {
       setOriginText(
         `Your Nagpur GPS (${result.coords[0].toFixed(4)}° N, ${result.coords[1].toFixed(4)}° E)`
       );
-      mapRef.current?.flyTo(result.coords, 14, { duration: 0.25 });
+      mapRef.current?.flyTo(result.coords, 14);
     } else if (result.status === 'outside-nagpur') {
       setUserLocation(null);
       setOriginText(DEFAULT_ORIGIN_LABEL);
@@ -179,7 +176,7 @@ export function RoutesPage() {
         return;
       }
       setUiState('calculating');
-      const result = await fetchNagpurOsrmRoutes(effectiveOrigin, zone, reversed);
+      const result = computeNagpurApproachOptions(effectiveOrigin, zone, reversed);
       setComputedRoutes(result.routes);
       setRouteWarning(result.warning);
       setSelectedRouteId((prev) =>
@@ -230,7 +227,7 @@ export function RoutesPage() {
     );
   }, [compatibleRoutes, selectedRouteId]);
 
-  const handleMapReady = useCallback((map: L.Map) => {
+  const handleMapReady = useCallback((map: SthalSyncMapController) => {
     mapRef.current = map;
   }, []);
 
@@ -245,7 +242,7 @@ export function RoutesPage() {
   const handleRecenter = useCallback(() => {
     const center = userLocation ?? (isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER);
     const zoom = userLocation ? 14 : isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM;
-    mapRef.current?.flyTo(center, zoom, { duration: 0.25 });
+    mapRef.current?.flyTo(center, zoom);
     showToast(
       userLocation
         ? 'Centered route map on your Nagpur GPS location.'
@@ -261,10 +258,7 @@ export function RoutesPage() {
       if (target) {
         setDestQuery(target.title);
         if (mapRef.current) {
-          mapRef.current.panTo(target.coordinates, {
-            animate: true,
-            duration: 0.24,
-          });
+          mapRef.current.panTo(target.coordinates);
         }
       }
     },
@@ -304,15 +298,6 @@ export function RoutesPage() {
       const url = buildGoogleMapsDirectionsUrl(zone, userLocation);
       window.open(url, '_blank', 'noopener,noreferrer');
       showToast(`Opened Google Maps directions to ${zone.title}.`);
-    },
-    [showToast, userLocation]
-  );
-
-  const handleOpenOsmDirections = useCallback(
-    (zone: ParkingZone) => {
-      const url = buildOpenStreetMapDirectionsUrl(zone, userLocation);
-      window.open(url, '_blank', 'noopener,noreferrer');
-      showToast(`Opened OpenStreetMap directions to ${zone.title}.`);
     },
     [showToast, userLocation]
   );
@@ -606,7 +591,6 @@ export function RoutesPage() {
                     activeRoute={activeRoute}
                     originCoords={userLocation}
                     onOpenGoogleMaps={handleOpenGoogleMaps}
-                    onOpenOsmDirections={handleOpenOsmDirections}
                     onViewParkingDetails={handleViewParkingDetails}
                   />
                 ) : null}
@@ -863,7 +847,6 @@ export function RoutesPage() {
               selectedRoute={activeRoute}
               onSelectRoute={setSelectedRouteId}
               onOpenGoogleMaps={handleOpenGoogleMaps}
-              onOpenOsmDirections={handleOpenOsmDirections}
             />
           ) : (
             <section className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant px-gutter-lg py-gutter-md">

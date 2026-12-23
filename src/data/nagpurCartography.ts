@@ -1,4 +1,4 @@
-import type { LatLngTuple } from '@/types/parking';
+import type { LatLngTuple } from '../types/parking.ts';
 
 /**
  * Nagpur, Maharashtra, India geographic boundaries and defaults.

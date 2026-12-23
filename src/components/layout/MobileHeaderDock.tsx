@@ -2,6 +2,7 @@ import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { CommandSearch } from '@/components/CommandSearch';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useTheme } from '@/context/ThemeContext';
+import type { GoogleSelectedPlace } from '@/services/googlePlaces';
 import type { ParkingZone, VehicleMode, ZoneFilterId } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
@@ -10,6 +11,7 @@ interface MobileHeaderDockProps {
   onSearchChange: (next: string) => void;
   suggestions: ParkingZone[];
   onSelectZone: (zoneId: string) => void;
+  onSelectPlace?: (place: GoogleSelectedPlace) => void;
   onRecenter: () => void;
   vehicleMode: VehicleMode;
   onCycleVehicle: () => void;
@@ -34,6 +36,7 @@ export function MobileHeaderDock({
   onSearchChange,
   suggestions,
   onSelectZone,
+  onSelectPlace,
   onRecenter,
   vehicleMode,
   onCycleVehicle,
@@ -133,6 +136,7 @@ export function MobileHeaderDock({
         onChange={onSearchChange}
         suggestions={suggestions}
         onSelectZone={onSelectZone}
+        onSelectPlace={onSelectPlace}
         onRecenter={onRecenter}
       />
 

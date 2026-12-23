@@ -1,4 +1,3 @@
-@import 'leaflet/dist/leaflet.css';
 @import './tokens.css';
 
 @tailwind base;
@@ -33,25 +32,260 @@
   scrollbar-width: none;
 }
 
-.leaflet-container {
-  background-color: rgb(var(--ss-surface-container-low));
-  font-family: 'Raleway', sans-serif;
+.ss-gmap-dark .gm-style .gm-style-iw-c {
+  background-color: rgb(var(--ss-surface-container-lowest));
+  color: rgb(var(--ss-on-surface));
+  border: 1px solid rgb(var(--ss-card-border));
+  border-radius: 14px;
+  box-shadow: var(--ss-shadow-floating);
+}
+
+.ss-gmap-dark .gm-style .gm-style-iw-tc::after {
+  background: rgb(var(--ss-surface-container-lowest));
+}
+
+.ss-gmap-dark .gm-style .gm-ui-hover-effect > span {
+  background-color: rgb(var(--ss-on-surface));
+}
+
+.ss-gmap-light .gm-style .gm-style-iw-c {
+  background-color: rgb(var(--ss-surface-container-lowest));
+  color: rgb(var(--ss-on-surface));
+  border: 1px solid rgb(var(--ss-card-border));
+  border-radius: 14px;
+  box-shadow: var(--ss-shadow-floating);
+}
+
+.ss-gmap-light .gm-style .gm-style-iw-tc::after {
+  background: rgb(var(--ss-surface-container-lowest));
+}
+
+/* Soft Glassmorphism, Layered Surfaces, Refined Radii & Emerald Accents (Light & Dark Themes) */
+
+/* 1. Large cards, panels, table wrappers, forms, inspectors -> 16px radius + layered elevation */
+:where(
+    section,
+    aside,
+    form:not([role='search']),
+    div.col-span-4,
+    div.col-span-5,
+    div.col-span-6,
+    div.col-span-7,
+    div.col-span-8,
+    div.col-span-12
+  ).rounded.border.border-outline-variant:where(
+    .bg-surface-container-lowest,
+    .bg-surface-container-lowest\/90,
+    .bg-surface-container-lowest\/95,
+    .bg-surface-container-low
+  ) {
+  border-radius: 16px;
+  border-color: rgb(var(--ss-card-border));
+  box-shadow: var(--ss-shadow-card), var(--ss-inner-highlight);
+  transition:
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0, 0, 1),
+    transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 2. Smaller component cards, article cards, nested info boxes, KPI blocks -> 12px-14px radius */
+:where(article, div).rounded.border.border-outline-variant:where(
+    .bg-surface-container-lowest,
+    .bg-surface-container-lowest\/90,
+    .bg-surface-container-lowest\/95,
+    .bg-surface-container-low
+  ):not(.col-span-4):not(.col-span-5):not(.col-span-6):not(.col-span-7):not(.col-span-8):not(
+    .col-span-12
+  ):not(button):not(a) {
+  border-radius: 13px;
+  border-color: rgb(var(--ss-card-border));
+  box-shadow: var(--ss-shadow-card), var(--ss-inner-highlight);
+  transition:
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0, 0, 1),
+    transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 3. Modals, popovers, dropdown menus, auth cards -> 18px elevated surface */
+:is([role='dialog'], [role='listbox'], .max-w-\[460px\], .max-w-\[490px\]).rounded.border.border-outline-variant {
+  border-radius: 18px;
+  border-color: rgb(var(--ss-card-border));
+  box-shadow: var(--ss-shadow-floating), var(--ss-inner-highlight);
+}
+
+/* Restrained Soft Glassmorphism with Solid Fallbacks */
+@supports (backdrop-filter: blur(1px)) {
+  aside.bg-sidebar {
+    background-color: rgba(var(--ss-glass-chrome), 0.9);
+    backdrop-filter: blur(14px) saturate(125%);
+  }
+
+  :where(header.border-b.border-outline-variant, nav.border-t.border-outline-variant) {
+    background-color: rgba(var(--ss-glass-panel), 0.86);
+    backdrop-filter: blur(14px) saturate(130%);
+  }
+
+  :where(.rounded, .rounded-lg).border.border-outline-variant:where(
+      .bg-surface-container-lowest,
+      .bg-surface-container-lowest\/90,
+      .bg-surface-container-lowest\/95
+    ):not(button):not(a):not(input):not(select):not(textarea) {
+    background-color: rgba(var(--ss-glass-panel), var(--ss-glass-alpha));
+    border-color: rgba(var(--ss-card-border), var(--ss-glass-border-alpha));
+    backdrop-filter: blur(12px) saturate(125%);
+  }
+
+  :is(
+      [role='dialog'],
+      [role='listbox'],
+      .max-w-\[460px\],
+      .max-w-\[490px\]
+    ).border.border-outline-variant:where(
+      .bg-surface-container-lowest,
+      .bg-surface-container-lowest\/90,
+      .bg-surface-container-lowest\/95,
+      .bg-surface-container-low
+    ) {
+    background-color: rgba(var(--ss-glass-elevated), var(--ss-glass-elevated-alpha));
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+
+  div.fixed.inset-0:where(.bg-black\/45, .bg-black\/50) {
+    backdrop-filter: blur(3px);
+  }
+}
+
+/* 4. Interactive card hover & emerald active selection highlights */
+.cursor-pointer.border.border-outline-variant:where(
+    .bg-surface-container-lowest,
+    .bg-surface-container-low
+  ):hover {
+  border-color: rgb(var(--ss-border-hover));
+  box-shadow: var(--ss-shadow-card-hover), var(--ss-inner-highlight);
+  transform: translateY(-1px);
+}
+
+:where(article, section, div.rounded).border-primary {
+  border-color: rgb(var(--ss-emerald));
+  box-shadow:
+    0 0 0 1px rgba(var(--ss-emerald), 0.3),
+    var(--ss-shadow-card);
+}
+
+/* 5. Dividers & Data Table Rows */
+.divide-outline-variant > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--ss-divider));
+}
+
+:is(.border-t, .border-b).border-outline-variant:not(header):not(nav):not(aside):not(footer) {
+  border-color: rgb(var(--ss-divider));
+}
+
+:is(.h-px, .w-px).bg-outline-variant {
+  background-color: rgb(var(--ss-divider));
+}
+
+table thead tr {
+  background-color: rgba(var(--ss-surface-container), 0.72);
+}
+
+table tbody tr {
+  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+table tbody tr:hover {
+  background-color: rgba(var(--ss-emerald), 0.06);
+}
+
+/* 6. Inputs, Selects, Textareas & Search Shells (11px rounded, Emerald focus) */
+:where(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not(.bg-transparent),
+    select:not(.bg-transparent),
+    textarea
+  ) {
+  border-radius: 11px;
+  background-color: rgb(var(--ss-input));
+  border-color: rgb(var(--ss-outline-variant));
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:where(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not(.bg-transparent),
+    select:not(.bg-transparent),
+    textarea
+  ):hover:not(:disabled):not(:focus):not(.border-restricted) {
+  border-color: rgb(var(--ss-border-hover));
+}
+
+:where(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not(.bg-transparent),
+    select:not(.bg-transparent),
+    textarea
+  ):focus:not(.border-restricted) {
+  background-color: rgb(var(--ss-input-focus));
+  border-color: rgb(var(--ss-focus));
+  box-shadow: 0 0 0 3px rgba(var(--ss-focus), 0.18);
   outline: none;
 }
 
-html.dark .leaflet-container {
-  background-color: rgb(var(--ss-surface-container-lowest));
+.rounded.border.border-outline-variant:has(
+    > input.bg-transparent,
+    > select.bg-transparent,
+    > div > select.bg-transparent
+  ) {
+  border-radius: 11px;
+  background-color: rgb(var(--ss-input));
+  border-color: rgb(var(--ss-outline-variant));
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.ss-osm-dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.06) saturate(0.45);
+.rounded.border.border-outline-variant:has(
+    > input.bg-transparent,
+    > select.bg-transparent,
+    > div > select.bg-transparent
+  ):hover {
+  border-color: rgb(var(--ss-border-hover));
 }
 
-.ss-map-street-label {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  pointer-events: none;
+.rounded.border.border-outline-variant:has(
+    > input.bg-transparent,
+    > select.bg-transparent,
+    > div > select.bg-transparent
+  ):focus-within {
+  background-color: rgb(var(--ss-input-focus));
+  border-color: rgb(var(--ss-focus));
+  box-shadow: 0 0 0 3px rgba(var(--ss-focus), 0.18);
+}
+
+/* 7. Buttons, Action Chips & Accessible Emerald Focus States */
+:where(button, a).border-outline-variant:not(:disabled):not([aria-disabled='true']) {
+  transition:
+    color 150ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:where(button, a).border-outline-variant:not(:disabled):not([aria-disabled='true']):hover {
+  border-color: rgb(var(--ss-border-hover));
+}
+
+:where(
+    button.border-outline-variant,
+    a.border-outline-variant,
+    input[type='checkbox'],
+    input[type='radio']
+  ):focus-visible {
+  outline: 2px solid rgb(var(--ss-focus));
+  outline-offset: 2px;
 }
 
 @keyframes beaconPulse {
@@ -148,5 +382,8 @@ html.dark .leaflet-container {
   }
   * {
     transition-duration: 0.01ms !important;
+  }
+  .cursor-pointer:hover {
+    transform: none !important;
   }
 }

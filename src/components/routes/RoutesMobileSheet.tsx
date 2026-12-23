@@ -10,7 +10,6 @@ interface RoutesMobileSheetProps {
   selectedRoute: DemoRouteOption | null;
   onSelectRoute: (routeId: DemoRouteOption['id']) => void;
   onOpenGoogleMaps: (zone: ParkingZone) => void;
-  onOpenOsmDirections: (zone: ParkingZone) => void;
 }
 
 export function RoutesMobileSheet({
@@ -19,7 +18,6 @@ export function RoutesMobileSheet({
   selectedRoute,
   onSelectRoute,
   onOpenGoogleMaps,
-  onOpenOsmDirections,
 }: RoutesMobileSheetProps) {
   const [expanded, setExpanded] = useState(false);
   const styles = getSavedStatusStyles(zone.status);
@@ -29,7 +27,7 @@ export function RoutesMobileSheet({
   return (
     <section
       aria-label="Route options and selected destination"
-      className="bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant z-30 shrink-0 flex flex-col"
+      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-md rounded-t-xl border-t border-outline-variant z-30 shrink-0 flex flex-col shadow-lg"
     >
       {/* Drag Handle + Expand Toggle */}
       <button
@@ -163,16 +161,8 @@ export function RoutesMobileSheet({
             className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
-            <span>Google Maps</span>
+            <span>Get Directions</span>
             <MaterialIcon name="open_in_new" size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenOsmDirections(zone)}
-            aria-label="Open OpenStreetMap directions"
-            className="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm shrink-0"
-          >
-            <span>OSM</span>
           </button>
         </div>
       </div>
