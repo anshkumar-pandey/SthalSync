@@ -5,6 +5,16 @@ import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from '@/components/auth/AuthButton';
 import { useAuth } from '@/context/AuthContext';
 import type { UserRole } from '@/types/auth';
+import { resolvePostAuthDestination } from '@/utils/authNavigation';
+
+interface AuthGateAction {
+  label: string;
+  onClick: () => void;
+  variant?: 'primary' | 'secondary';
+  loading?: boolean;
+  loadingLabel?: string;
+  disabled?: boolean;
+}
 
 function AuthGateCard({
   tag,
@@ -12,14 +22,16 @@ function AuthGateCard({
   message,
   iconName,
   primaryAction,
+  secondaryAction,
   secondaryLink,
 }: {
   tag: string;
   title: string;
   message: string;
   iconName: string;
-  primaryAction?: { label: string; onClick: () => void };
-  secondaryLink?: { label: string; to: string };
+  primaryAction?: AuthGateAction;
+  secondaryAction?: AuthGateAction;
+  secondaryLink?: { label: string; to: string; iconName?: string };
 }) {
   return (
     <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
@@ -44,7 +56,13 @@ function AuthGateCard({
 
         <div className="flex flex-col gap-2.5">
           {primaryAction ? (
-            <AuthButton variant="primary" onClick={primaryAction.onClick}>
+            <AuthButton
+              variant={primaryAction.variant ?? 'primary'}
+              loading={primaryAction.loading}
+              loadingLabel={primaryAction.loadingLabel}
+              disabled={primaryAction.disabled}
+              onClick={primaryAction.onClick}
+            >
               {primaryAction.label}
             </AuthButton>
           ) : null}
@@ -53,9 +71,20 @@ function AuthGateCard({
               to={secondaryLink.to}
               className="w-full min-h-11 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container hover:border-primary transition-colors duration-state-change"
             >
-              <MaterialIcon name="arrow_back" size={18} />
+              <MaterialIcon name={secondaryLink.iconName ?? 'arrow_back'} size={18} />
               <span>{secondaryLink.label}</span>
             </Link>
+          ) : null}
+          {secondaryAction ? (
+            <AuthButton
+              variant={secondaryAction.variant ?? 'secondary'}
+              loading={secondaryAction.loading}
+              loadingLabel={secondaryAction.loadingLabel}
+              disabled={secondaryAction.disabled}
+              onClick={secondaryAction.onClick}
+            >
+              {secondaryAction.label}
+            </AuthButton>
           ) : null}
         </div>
       </div>
@@ -104,10 +133,12 @@ export function ProtectedRoute({
     backendUser,
     profileStatus,
     authError,
+    retryingBackend,
     sessionTerminated,
     revalidateSession,
     markSessionExpired,
     refreshProfile,
+    retryBackendVerification,
     logout,
   } = useAuth();
   const [bfcacheChecking, setBfcacheChecking] = useState(false);
@@ -153,12 +184,35 @@ export function ProtectedRoute({
     );
   }
 
-  if (requireRegisteredProfile && profileStatus === 'missing_profile') {
+  if (profileStatus === 'missing_profile') {
     return (
       <Navigate
         to="/register"
         state={{ from: location, completeProfile: true }}
         replace
+      />
+    );
+  }
+
+  if (profileStatus === 'disabled') {
+    return (
+      <AuthGateCard
+        tag="HTTP 403 · ACCOUNT DISABLED"
+        title="Account Deactivated"
+        iconName="gpp_bad"
+        message={
+          authError ||
+          'This account has been deactivated by an administrator. Contact SthalSync municipal support if you believe this is an error.'
+        }
+        primaryAction={{
+          label: 'Sign Out',
+          onClick: () => {
+            void logout().then(() => {
+              navigate('/login', { replace: true });
+            });
+          },
+        }}
+        secondaryLink={{ label: 'Return to Login', to: '/login' }}
       />
     );
   }
@@ -174,12 +228,28 @@ export function ProtectedRoute({
           'Your Firebase session could not be verified with the SthalSync backend API. Restricted routes remain locked until server-side role verification succeeds.'
         }
         primaryAction={{
-          label: 'Retry Verification',
+          label: 'Retry Backend Verification',
+          loading: retryingBackend,
+          loadingLabel: 'Retrying Verification...',
           onClick: () => {
-            void refreshProfile();
+            void retryBackendVerification();
           },
         }}
-        secondaryLink={{ label: 'Return to Login', to: '/login' }}
+        secondaryLink={{
+          label: 'Continue to Account Verification',
+          to: '/verify-account',
+          iconName: 'verified_user',
+        }}
+        secondaryAction={{
+          label: 'Sign Out',
+          variant: 'secondary',
+          disabled: retryingBackend,
+          onClick: () => {
+            void logout().then(() => {
+              navigate('/login', { replace: true });
+            });
+          },
+        }}
       />
     );
   }
@@ -254,23 +324,9 @@ export function GuestRoute({ children }: { children: ReactNode }) {
 
   // Only redirect away from auth screens when BOTH Firebase session and SthalSync DB profile exist.
   if (isAuthenticated && isProfileRegistered && backendUser) {
-    if (!backendUser.email_verified || !backendUser.phone_verified) {
-      return <Navigate to="/verify-account" replace />;
-    }
-    const isOpsAllowed =
-      backendUser.role === 'ADMIN' ||
-      (backendUser.role === 'GOV_EMPLOYEE' &&
-        backendUser.employee_verification_status === 'VERIFIED');
     const state = location.state as { from?: { pathname?: string } } | null;
     const requestedPath = state?.from?.pathname;
-    if (
-      requestedPath &&
-      !['/login', '/register', '/forgot-password', '/verify-account'].includes(requestedPath) &&
-      (!requestedPath.startsWith('/admin') || isOpsAllowed)
-    ) {
-      return <Navigate to={requestedPath} replace />;
-    }
-    return <Navigate to={isOpsAllowed ? '/admin/overview' : '/explore'} replace />;
+    return <Navigate to={resolvePostAuthDestination(backendUser, requestedPath)} replace />;
   }
 
   return <>{children}</>;

@@ -24,6 +24,10 @@ import {
   validateCountryMobile,
   validateOtpCode,
 } from '@/utils/authValidation';
+import {
+  deriveVerificationChannelStatus,
+  resolvePostAuthDestination,
+} from '@/utils/authNavigation';
 import { cn } from '@/utils/cn';
 
 const EMAIL_RESEND_COOLDOWN_SEC = 60;
@@ -37,9 +41,13 @@ export function VerifyAccountPage() {
   const {
     firebaseUser,
     backendUser,
+    profileStatus,
+    authError,
+    retryingBackend,
     sendVerificationEmail,
-    reloadAuthSession,
+    reloadFirebaseClaims,
     syncVerification,
+    retryBackendVerification,
     preparePhoneOtp,
     logout,
   } = useAuth();
@@ -71,7 +79,10 @@ export function VerifyAccountPage() {
   const [otpAttempts, setOtpAttempts] = useState(0);
   const [otpSending, setOtpSending] = useState(false);
   const [otpConfirming, setOtpConfirming] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [initializingSession, setInitializingSession] = useState(true);
   const [pendingBackendSync, setPendingBackendSync] = useState(false);
+  const [backendSyncError, setBackendSyncError] = useState<string | null>(null);
   const [phoneNotice, setPhoneNotice] = useState<{
     tone: 'info' | 'success' | 'error';
     message: string;
@@ -80,20 +91,79 @@ export function VerifyAccountPage() {
   const [recaptchaHost, setRecaptchaHost] = useState<HTMLDivElement | null>(null);
   const mountedRef = useRef(true);
   const phoneHydratedRef = useRef(false);
+  const initializedUidRef = useRef<string | null>(null);
 
-  const emailVerified = Boolean(backendUser?.email_verified);
-  const phoneVerified = Boolean(backendUser?.phone_verified);
-  const accountVerified = emailVerified && phoneVerified;
+  const {
+    emailVerified,
+    phoneVerified,
+    firebaseClaimsVerified,
+    backendSyncedAndVerified,
+    needsBackendSync,
+  } = deriveVerificationChannelStatus(firebaseUser, backendUser);
+  const channelsReady = emailVerified && phoneVerified;
 
   useEffect(() => {
     if (phoneHydratedRef.current) return;
-    if (backendUser?.phone_number) {
-      const parsed = splitE164Phone(backendUser.phone_number);
+    const candidatePhone = backendUser?.phone_number || firebaseUser?.phoneNumber;
+    if (candidatePhone) {
+      const parsed = splitE164Phone(candidatePhone);
       setCountryCode(parsed.countryCode);
       setNationalNumber(parsed.nationalNumber);
       phoneHydratedRef.current = true;
     }
-  }, [backendUser?.phone_number]);
+  }, [backendUser?.phone_number, firebaseUser?.phoneNumber]);
+
+  useEffect(() => {
+    const uid = firebaseUser?.uid ?? null;
+    if (!uid) {
+      initializedUidRef.current = null;
+      setInitializingSession(false);
+      return;
+    }
+    if (initializedUidRef.current === uid) {
+      return;
+    }
+    initializedUidRef.current = uid;
+
+    let cancelled = false;
+    setInitializingSession(true);
+
+    void (async () => {
+      const refreshedUser = await reloadFirebaseClaims();
+      if (cancelled) return;
+
+      const claimState = deriveVerificationChannelStatus(refreshedUser, backendUser);
+      if (claimState.needsBackendSync) {
+        try {
+          await syncVerification();
+          if (!cancelled) {
+            setBackendSyncError(null);
+            setPendingBackendSync(false);
+          }
+        } catch (err) {
+          if (!cancelled) {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : 'Unable to reach SthalSync backend API for profile synchronization.';
+            setBackendSyncError(msg);
+            setPendingBackendSync(true);
+          }
+        }
+      } else {
+        setBackendSyncError(null);
+        setPendingBackendSync(false);
+      }
+
+      if (!cancelled) {
+        setInitializingSession(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [backendUser, firebaseUser?.uid, reloadFirebaseClaims, syncVerification]);
 
   useEffect(() => {
     if (emailCooldown <= 0) return;
@@ -155,17 +225,34 @@ export function VerifyAccountPage() {
     setEmailNotice(null);
     setEmailBusy(true);
     try {
-      const updated = await reloadAuthSession();
-      if (updated?.email_verified) {
-        setEmailNotice({
-          tone: 'success',
-          message: 'Email verification confirmed and synchronized with SthalSync.',
-        });
-      } else {
+      const refreshed = await reloadFirebaseClaims();
+      if (!refreshed?.emailVerified) {
         setEmailNotice({
           tone: 'info',
           message:
             'Email is still marked unverified by Firebase. Confirm the verification link in your inbox or spam folder and try again.',
+        });
+        return;
+      }
+
+      try {
+        await syncVerification();
+        setBackendSyncError(null);
+        setPendingBackendSync(false);
+        setEmailNotice({
+          tone: 'success',
+          message: 'Email verification confirmed and synchronized with SthalSync.',
+        });
+      } catch (syncErr) {
+        const msg =
+          syncErr instanceof Error
+            ? syncErr.message
+            : 'Backend synchronization failed.';
+        setBackendSyncError(msg);
+        setPendingBackendSync(true);
+        setEmailNotice({
+          tone: 'error',
+          message: `Email verified in Firebase, but backend sync failed: ${msg}`,
         });
       }
     } catch (err) {
@@ -177,7 +264,9 @@ export function VerifyAccountPage() {
             : 'Unable to refresh email verification status.',
       });
     } finally {
-      setEmailBusy(false);
+      if (mountedRef.current) {
+        setEmailBusy(false);
+      }
     }
   };
 
@@ -296,6 +385,7 @@ export function VerifyAccountPage() {
     try {
       const synced = await syncVerification();
       setPendingBackendSync(false);
+      setBackendSyncError(null);
       setVerificationId(null);
       setActiveTargetE164(null);
       setOtpCode('');
@@ -307,16 +397,18 @@ export function VerifyAccountPage() {
         } verified via Firebase OTP.`,
       });
     } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Backend synchronization failed.';
       setPendingBackendSync(true);
+      setBackendSyncError(msg);
       setVerificationId(null);
       setActiveTargetE164(null);
       setOtpCode('');
       setPhoneNotice({
         tone: 'error',
-        message:
-          err instanceof Error
-            ? `Mobile verified in Firebase, but backend sync failed: ${err.message}`
-            : 'Mobile verified in Firebase, but backend synchronization failed. Click Retry Backend Sync.',
+        message: `Mobile verified in Firebase, but backend sync failed: ${msg}`,
       });
     } finally {
       setOtpConfirming(false);
@@ -325,27 +417,38 @@ export function VerifyAccountPage() {
 
   const handleRetryBackendSync = async () => {
     setPhoneNotice(null);
-    setOtpConfirming(true);
+    setBackendSyncError(null);
+    setSyncBusy(true);
     try {
-      const synced = await syncVerification();
+      const synced = await retryBackendVerification();
+      if (!synced) {
+        const msg =
+          authError ||
+          'Backend synchronization did not succeed. Check connectivity and try again.';
+        setBackendSyncError(msg);
+        setPendingBackendSync(true);
+        return;
+      }
       setPendingBackendSync(false);
+      setBackendSyncError(null);
       setEditingVerifiedPhone(false);
       setPhoneNotice({
         tone: 'success',
-        message: `Mobile number ${
-          synced?.verified_phone_number || ''
-        } synchronized with SthalSync backend.`,
+        message: synced.verified_phone_number
+          ? `Verification synchronized (${synced.verified_phone_number}).`
+          : 'Backend verification claims synchronized successfully.',
       });
     } catch (err) {
-      setPhoneNotice({
-        tone: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'Backend synchronization failed. Please try again.',
-      });
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Backend synchronization failed. Please try again.';
+      setBackendSyncError(msg);
+      setPendingBackendSync(true);
     } finally {
-      setOtpConfirming(false);
+      if (mountedRef.current) {
+        setSyncBusy(false);
+      }
     }
   };
 
@@ -362,13 +465,38 @@ export function VerifyAccountPage() {
     setEditingVerifiedPhone(true);
   };
 
-  const handleContinue = () => {
-    if (!accountVerified || !backendUser) return;
-    const isOpsAllowed =
-      backendUser.role === 'ADMIN' ||
-      (backendUser.role === 'GOV_EMPLOYEE' &&
-        backendUser.employee_verification_status === 'VERIFIED');
-    navigate(isOpsAllowed ? '/admin/overview' : '/explore', { replace: true });
+  const handleContinue = async () => {
+    if (!channelsReady) return;
+    let activePrincipal = backendUser;
+    if (
+      !activePrincipal ||
+      !activePrincipal.email_verified ||
+      !activePrincipal.phone_verified ||
+      needsBackendSync
+    ) {
+      setSyncBusy(true);
+      setBackendSyncError(null);
+      try {
+        activePrincipal = await syncVerification();
+        setPendingBackendSync(false);
+      } catch (err) {
+        setPendingBackendSync(true);
+        setBackendSyncError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to synchronize verification with backend.'
+        );
+        return;
+      } finally {
+        if (mountedRef.current) {
+          setSyncBusy(false);
+        }
+      }
+    }
+    if (!activePrincipal?.email_verified || !activePrincipal?.phone_verified) {
+      return;
+    }
+    navigate(resolvePostAuthDestination(activePrincipal), { replace: true });
   };
 
   return (
@@ -431,9 +559,19 @@ export function VerifyAccountPage() {
         ) : null}
 
         {emailVerified ? (
-          <p className="font-body text-body-sm text-available">
-            Your email address is verified with Firebase Authentication.
-          </p>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="font-body text-body-sm text-available">
+              Your email address is verified with Firebase Authentication.
+            </p>
+            <button
+              type="button"
+              disabled={emailBusy}
+              onClick={() => void handleRefreshEmailStatus()}
+              className="font-label text-label-sm text-primary hover:underline disabled:opacity-60"
+            >
+              {emailBusy ? 'Checking...' : 'Recheck Status'}
+            </button>
+          </div>
         ) : (
           <div className="flex flex-col gap-2">
             <p className="font-body text-body-sm text-on-surface-variant">
@@ -496,22 +634,13 @@ export function VerifyAccountPage() {
           />
         ) : null}
 
-        {pendingBackendSync ? (
-          <AuthButton
-            variant="primary"
-            loading={otpConfirming}
-            loadingLabel="Synchronizing..."
-            onClick={() => void handleRetryBackendSync()}
-          >
-            Retry Backend Sync
-          </AuthButton>
-        ) : null}
-
         {phoneVerified && !editingVerifiedPhone ? (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <p className="font-mono text-mono-sm text-on-surface">
-                {backendUser?.verified_phone_number || backendUser?.phone_number}
+                {backendUser?.verified_phone_number ||
+                  backendUser?.phone_number ||
+                  firebaseUser?.phoneNumber}
               </p>
               <p className="font-body text-body-sm text-available">
                 Verified via Firebase Phone Authentication.
@@ -640,19 +769,63 @@ export function VerifyAccountPage() {
         />
       ) : null}
 
+      {(pendingBackendSync ||
+        backendSyncError ||
+        profileStatus === 'error' ||
+        (firebaseClaimsVerified && !backendSyncedAndVerified)) ? (
+        <section
+          aria-label="Backend verification synchronization"
+          className="rounded border border-outline-variant bg-surface-container-low/80 dark:bg-surface-container p-3.5 flex flex-col gap-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="font-label text-label-lg text-on-surface">
+              Backend Profile Synchronization
+            </span>
+            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm border border-unknown bg-unknown-container/70 text-on-unknown-container">
+              SYNC REQUIRED
+            </span>
+          </div>
+          <AuthInlineNotice
+            tone={backendSyncError || authError ? 'error' : 'info'}
+            message={
+              backendSyncError ||
+              authError ||
+              'Synchronize your verified Firebase claims with the SthalSync backend before entering protected routes.'
+            }
+          />
+          <AuthButton
+            variant="secondary"
+            loading={syncBusy || retryingBackend}
+            loadingLabel="Synchronizing Backend..."
+            onClick={() => void handleRetryBackendSync()}
+          >
+            Retry Backend Verification
+          </AuthButton>
+        </section>
+      ) : null}
+
       <div className="flex flex-col gap-2 pt-1">
         <AuthButton
           variant="primary"
-          disabled={!accountVerified}
-          onClick={handleContinue}
+          loading={syncBusy || initializingSession}
+          loadingLabel={
+            initializingSession
+              ? 'Refreshing Verification Claims...'
+              : 'Synchronizing Backend...'
+          }
+          disabled={!channelsReady}
+          onClick={() => void handleContinue()}
         >
-          {accountVerified
-            ? 'Continue to SthalSync'
-            : 'Complete Email & Mobile Verification to Continue'}
+          {!channelsReady
+            ? 'Complete Email & Mobile Verification to Continue'
+            : backendSyncedAndVerified && !needsBackendSync
+              ? 'Continue to SthalSync'
+              : 'Sync & Continue to SthalSync'}
         </AuthButton>
 
         <AuthButton
           variant="secondary"
+          disabled={syncBusy || retryingBackend}
           onClick={() => {
             void logout().then(() => navigate('/login', { replace: true }));
           }}

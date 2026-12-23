@@ -76,7 +76,7 @@ export function AppRoutes() {
         path="/verify-account"
         element={
           <ProtectedRoute
-            requireRegisteredProfile
+            requireRegisteredProfile={false}
             requireVerifiedContact={false}
           >
             <VerifyAccountPage />

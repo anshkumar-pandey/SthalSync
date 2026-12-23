@@ -9,6 +9,7 @@ import type {
 } from '@/types/auth';
 
 const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
+const DEFAULT_REQUEST_TIMEOUT_MS = 25_000;
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL
@@ -108,6 +109,62 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'headers'> {
   headers?: Record<string, string>;
   requireAuth?: boolean;
   explicitToken?: string;
+  timeoutMs?: number;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  normalizedPath: string,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const externalSignal = init.signal;
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timer = globalThis.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiClientError({
+        status: 503,
+        code: 'NETWORK_TIMEOUT',
+        message: `Backend verification request to ${API_BASE_URL} timed out. If the Render service is waking from idle, wait a moment and retry.`,
+        path: normalizedPath,
+      });
+    }
+    if (err instanceof DOMException && err.name === 'AbortError' && externalSignal?.aborted) {
+      throw err;
+    }
+    throw new ApiClientError({
+      status: 503,
+      code: 'NETWORK_UNAVAILABLE',
+      message: `Unable to reach the SthalSync backend API (${API_BASE_URL}). Verify the backend service is running and reachable from this origin.`,
+      path: normalizedPath,
+    });
+  } finally {
+    globalThis.clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
 }
 
 export async function apiRequest<TResponse>(
@@ -116,7 +173,13 @@ export async function apiRequest<TResponse>(
 ): Promise<TResponse> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${API_BASE_URL}${normalizedPath}`;
-  const { requireAuth = true, explicitToken, headers = {}, ...fetchInit } = options;
+  const {
+    requireAuth = true,
+    explicitToken,
+    headers = {},
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
+    ...fetchInit
+  } = options;
 
   const requestHeaders: Record<string, string> = {
     Accept: 'application/json',
@@ -139,43 +202,32 @@ export async function apiRequest<TResponse>(
     });
   }
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
+  let response = await fetchWithTimeout(
+    url,
+    {
       ...fetchInit,
       headers: requestHeaders,
-    });
-  } catch {
-    throw new ApiClientError({
-      status: 503,
-      code: 'NETWORK_UNAVAILABLE',
-      message:
-        'Unable to reach the SthalSync backend API. Ensure the FastAPI server is running.',
-      path: normalizedPath,
-    });
-  }
+    },
+    normalizedPath,
+    timeoutMs
+  );
 
   // If Firebase token expired right before request, refresh once and retry
   if (response.status === 401 && requireAuth && !explicitToken) {
     const refreshedToken = await getCurrentFirebaseIdToken(true);
     if (refreshedToken) {
-      try {
-        response = await fetch(url, {
+      response = await fetchWithTimeout(
+        url,
+        {
           ...fetchInit,
           headers: {
             ...requestHeaders,
             Authorization: `Bearer ${refreshedToken}`,
           },
-        });
-      } catch {
-        throw new ApiClientError({
-          status: 503,
-          code: 'NETWORK_UNAVAILABLE',
-          message:
-            'Unable to reach the SthalSync backend API. Ensure the FastAPI server is running.',
-          path: normalizedPath,
-        });
-      }
+        },
+        normalizedPath,
+        timeoutMs
+      );
     }
   }
 

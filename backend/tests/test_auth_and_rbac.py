@@ -713,3 +713,72 @@ def test_case_insensitive_duplicate_email_check_runs_via_lower_query(app_and_cli
     assert resp.status_code == 409
     assert resp.json()["error"]["code"] == "EMAIL_ALREADY_EXISTS"
 
+
+def test_verification_sync_recovers_after_transient_backend_unavailability_for_driver_and_admin(
+    app_and_client, fake_db
+):
+    from sqlalchemy.exc import OperationalError
+
+    app, client = app_and_client
+
+    driver = make_user(
+        role=UserRole.DRIVER,
+        firebase_uid="uid-recover-driver",
+        email="driver-recover@nagpur.in",
+        email_verified=False,
+        phone_verified=False,
+        phone_number=None,
+    )
+    override_auth_and_db(
+        app,
+        make_token(
+            uid=driver.firebase_uid,
+            email=driver.email,
+            email_verified=True,
+            phone_number="+919823004444",
+        ),
+        fake_db,
+    )
+
+    class TransientFailingDb:
+        def scalar(self, *_args, **_kwargs):
+            raise OperationalError("SELECT 1", {}, Exception("temporary connection reset"))
+
+    from app.db.session import get_db
+    from app.core.firebase import verify_firebase_id_token
+
+    app.dependency_overrides[get_db] = lambda: TransientFailingDb()
+    transient_fail = client.post("/api/v1/auth/verification/sync")
+    assert transient_fail.status_code == 503
+    assert transient_fail.json()["error"]["code"] == "DATABASE_UNAVAILABLE"
+
+    # Retry succeeds once DB/backend recovers and keeps DRIVER role intact
+    app.dependency_overrides[get_db] = lambda: fake_db
+    fake_db.scalar_results = [driver, None]
+    retry_driver = client.post("/api/v1/auth/verification/sync")
+    assert retry_driver.status_code == 200
+    assert retry_driver.json()["role"] == "DRIVER"
+    assert retry_driver.json()["account_verified"] is True
+
+    # Repeat for ADMIN account recovery
+    admin = make_user(
+        role=UserRole.ADMIN,
+        firebase_uid="uid-recover-admin",
+        email="admin-recover@nagpur.gov.in",
+        email_verified=True,
+        phone_verified=False,
+        phone_number=None,
+    )
+    app.dependency_overrides[verify_firebase_id_token] = lambda _raw: make_token(
+        uid=admin.firebase_uid,
+        email=admin.email,
+        email_verified=True,
+        phone_number="+919823005555",
+    )
+    fake_db.scalar_results = [admin, None]
+    retry_admin = client.post("/api/v1/auth/verification/sync")
+    assert retry_admin.status_code == 200
+    assert retry_admin.json()["role"] == "ADMIN"
+    assert retry_admin.json()["email_verified"] is True
+    assert retry_admin.json()["phone_verified"] is True
+    assert retry_admin.json()["account_verified"] is True

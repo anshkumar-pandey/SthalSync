@@ -10,7 +10,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import type { BackendPrincipal } from '@/types/auth';
+import { resolvePostAuthDestination } from '@/utils/authNavigation';
 import {
   validateEmail,
   validatePasswordRequirement,
@@ -19,27 +19,6 @@ import {
 interface LoginErrors {
   email: string | null;
   password: string | null;
-}
-
-function resolvePostLoginDestination(
-  principal: BackendPrincipal,
-  fromPath?: string
-): string {
-  if (!principal.email_verified || !principal.phone_verified) {
-    return '/verify-account';
-  }
-  const canAccessAdmin =
-    principal.role === 'ADMIN' ||
-    (principal.role === 'GOV_EMPLOYEE' &&
-      principal.employee_verification_status === 'VERIFIED');
-  if (
-    fromPath &&
-    !['/login', '/register', '/forgot-password', '/verify-account'].includes(fromPath) &&
-    (!fromPath.startsWith('/admin') || canAccessAdmin)
-  ) {
-    return fromPath;
-  }
-  return canAccessAdmin ? '/admin/overview' : '/explore';
 }
 
 export function LoginPage() {
@@ -58,11 +37,12 @@ export function LoginPage() {
     isFirebaseConfigured,
     profileStatus,
     authError,
+    retryingBackend,
     sessionNotice,
     login,
     loginWithGoogle,
     logout,
-    refreshProfile,
+    retryBackendVerification,
     clearAuthError,
     clearSessionNotice,
     consumeLogoutTransition,
@@ -84,6 +64,7 @@ export function LoginPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -103,7 +84,7 @@ export function LoginPage() {
       const principal = await login(email.trim(), password, rememberMe);
       setPassword('');
       if (principal) {
-        navigate(resolvePostLoginDestination(principal, fromPath), { replace: true });
+        navigate(resolvePostAuthDestination(principal, fromPath), { replace: true });
       }
     } catch (err) {
       setPassword('');
@@ -123,7 +104,7 @@ export function LoginPage() {
       const { hasProfile, backendUser, profileStatus: nextStatus } =
         await loginWithGoogle(rememberMe);
       if (hasProfile && backendUser) {
-        navigate(resolvePostLoginDestination(backendUser, fromPath), { replace: true });
+        navigate(resolvePostAuthDestination(backendUser, fromPath), { replace: true });
       } else if (nextStatus === 'missing_profile') {
         navigate('/register', {
           replace: true,
@@ -136,6 +117,33 @@ export function LoginPage() {
       );
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  const handleRetryBackend = async () => {
+    setLocalError(null);
+    const principal = await retryBackendVerification();
+    if (principal) {
+      navigate(resolvePostAuthDestination(principal, fromPath), { replace: true });
+    }
+  };
+
+  const handleContinueToVerification = () => {
+    setLocalError(null);
+    clearAuthError();
+    navigate('/verify-account', {
+      state: { from: locationState?.from, fromRecovery: true },
+    });
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setLocalError(null);
+    clearAuthError();
+    try {
+      await logout();
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -241,16 +249,31 @@ export function LoginPage() {
           <div className="flex flex-col gap-2">
             <AuthButton
               variant="primary"
+              loading={retryingBackend}
+              loadingLabel="Retrying Verification..."
+              disabled={signingOut}
               onClick={() => {
-                void refreshProfile();
+                void handleRetryBackend();
               }}
             >
               Retry Backend Verification
             </AuthButton>
+            {profileStatus !== 'disabled' ? (
+              <AuthButton
+                variant="secondary"
+                disabled={retryingBackend || signingOut}
+                onClick={handleContinueToVerification}
+              >
+                Continue to Account Verification
+              </AuthButton>
+            ) : null}
             <AuthButton
               variant="secondary"
+              loading={signingOut}
+              loadingLabel="Signing Out..."
+              disabled={retryingBackend}
               onClick={() => {
-                void logout();
+                void handleSignOut();
               }}
             >
               Sign Out

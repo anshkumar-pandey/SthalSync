@@ -127,6 +127,7 @@ export interface AuthContextValue {
   isAccountVerified: boolean;
   isFirebaseConfigured: boolean;
   authError: string | null;
+  retryingBackend: boolean;
   sessionNotice: SessionNoticeType;
   sessionTerminated: boolean;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<BackendPrincipal | null>;
@@ -158,8 +159,10 @@ export interface AuthContextValue {
   resetPassword: (email: string) => Promise<void>;
   updateProfile: (payload: ProfileUpdatePayload) => Promise<BackendPrincipal | null>;
   sendVerificationEmail: () => Promise<void>;
+  reloadFirebaseClaims: () => Promise<User | null>;
   reloadAuthSession: () => Promise<BackendPrincipal | null>;
   syncVerification: () => Promise<BackendPrincipal | null>;
+  retryBackendVerification: () => Promise<BackendPrincipal | null>;
   preparePhoneOtp: (phoneNumberE164: string) => Promise<void>;
   getIdToken: (forceRefresh?: boolean) => Promise<string | null>;
   refreshProfile: () => Promise<BackendPrincipal | null>;
@@ -173,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [backendUser, setBackendUser] = useState<BackendPrincipal | null>(null);
   const [profileStatus, setProfileStatus] = useState<AuthProfileStatus>('idle');
   const [loading, setLoading] = useState<boolean>(isFirebaseClientConfigured);
+  const [retryingBackend, setRetryingBackend] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [sessionNotice, setSessionNotice] = useState<SessionNoticeType>(() =>
     readStoredSessionNotice()
@@ -182,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const syncSeqRef = useRef(0);
+  const retryPromiseRef = useRef<Promise<BackendPrincipal | null> | null>(null);
   const justLoggedOutRef = useRef(false);
   const wasAuthenticatedRef = useRef(false);
 
@@ -213,7 +218,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resolveBackendProfile = useCallback(
     async (
-      user: User | null
+      user: User | null,
+      options?: {
+        forceRefreshToken?: boolean;
+        preserveUiOnRetry?: boolean;
+      }
     ): Promise<{ principal: BackendPrincipal | null; status: AuthProfileStatus }> => {
       const seq = ++syncSeqRef.current;
 
@@ -224,11 +233,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { principal: null, status: 'idle' };
       }
 
-      setProfileStatus('loading');
+      if (!options?.preserveUiOnRetry) {
+        setProfileStatus('loading');
+      }
       try {
-        const token = await user.getIdToken();
-        const principal = await authApi.getCurrentPrincipal(token);
+        if (options?.forceRefreshToken) {
+          await user.reload().catch(() => undefined);
+        }
+        const token = await user.getIdToken(Boolean(options?.forceRefreshToken));
+        const principal = options?.forceRefreshToken
+          ? await authApi.syncVerificationStatus(token)
+          : await authApi.getCurrentPrincipal(token);
         if (syncSeqRef.current !== seq) return { principal, status: 'ready' };
+        setFirebaseUser(getCurrentFirebaseUser() ?? user);
         setBackendUser(principal);
         setProfileStatus('ready');
         setAuthError(null);
@@ -498,9 +515,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (options?: { reason?: 'logged_out' | 'expired' }) => {
       const reason = options?.reason ?? 'logged_out';
       syncSeqRef.current += 1;
+      retryPromiseRef.current = null;
       justLoggedOutRef.current = reason === 'logged_out';
       wasAuthenticatedRef.current = false;
 
+      setRetryingBackend(false);
       setAuthError(null);
       setFirebaseUser(null);
       setBackendUser(null);
@@ -596,26 +615,93 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const reloadFirebaseClaims = useCallback(async (): Promise<User | null> => {
+    try {
+      const refreshed = await reloadFirebaseUser();
+      if (refreshed) {
+        setFirebaseUser(refreshed);
+        return refreshed;
+      }
+    } catch {
+      // Preserve existing authenticated Firebase user when reload hits transient connectivity issues.
+    }
+    const fallback = getCurrentFirebaseUser();
+    setFirebaseUser(fallback);
+    return fallback;
+  }, []);
+
   const syncVerification = useCallback(async (): Promise<BackendPrincipal | null> => {
     const activeUser = getCurrentFirebaseUser();
     if (!activeUser) return null;
+    const seq = ++syncSeqRef.current;
     try {
+      await activeUser.reload().catch(() => undefined);
       const freshToken = await activeUser.getIdToken(true);
       const principal = await authApi.syncVerificationStatus(freshToken);
-      setFirebaseUser(activeUser);
-      setBackendUser(principal);
-      setProfileStatus('ready');
-      setAuthError(null);
+      if (syncSeqRef.current === seq) {
+        setFirebaseUser(getCurrentFirebaseUser() ?? activeUser);
+        setBackendUser(principal);
+        setProfileStatus('ready');
+        setAuthError(null);
+      }
       return principal;
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Unable to synchronize verification claims with backend.';
-      setAuthError(message);
-      throw new Error(message);
+      if (syncSeqRef.current === seq) {
+        if (err instanceof ApiClientError) {
+          if (err.status === 403 && err.code === 'PROFILE_NOT_REGISTERED') {
+            setBackendUser(null);
+            setProfileStatus('missing_profile');
+            setAuthError(null);
+            throw err;
+          }
+          if (err.status === 403 && err.code === 'ACCOUNT_DISABLED') {
+            setBackendUser(null);
+            setProfileStatus('disabled');
+            setAuthError(err.message);
+            throw err;
+          }
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Unable to synchronize verification claims with backend.';
+        setAuthError(message);
+      }
+      if (err instanceof Error) {
+        throw err;
+      }
+      throw new Error('Unable to synchronize verification claims with backend.');
     }
   }, []);
+
+  const retryBackendVerification = useCallback(async (): Promise<BackendPrincipal | null> => {
+    if (retryPromiseRef.current) {
+      return retryPromiseRef.current;
+    }
+    const activeUser = getCurrentFirebaseUser() ?? firebaseUser;
+    if (!activeUser) {
+      setBackendUser(null);
+      setProfileStatus('idle');
+      return null;
+    }
+
+    const promise = (async () => {
+      setRetryingBackend(true);
+      try {
+        const { principal } = await resolveBackendProfile(activeUser, {
+          forceRefreshToken: true,
+          preserveUiOnRetry: true,
+        });
+        return principal;
+      } finally {
+        retryPromiseRef.current = null;
+        setRetryingBackend(false);
+      }
+    })();
+
+    retryPromiseRef.current = promise;
+    return promise;
+  }, [firebaseUser, resolveBackendProfile]);
 
   const preparePhoneOtp = useCallback(async (phoneNumberE164: string): Promise<void> => {
     const activeUser = getCurrentFirebaseUser();
@@ -630,24 +716,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshed = await reloadFirebaseUser();
     if (!refreshed) return null;
     setFirebaseUser(refreshed);
-    const freshToken = await refreshed.getIdToken(true);
+    const seq = ++syncSeqRef.current;
     try {
+      const freshToken = await refreshed.getIdToken(true);
       const principal = await authApi.syncVerificationStatus(freshToken);
-      setBackendUser(principal);
-      setProfileStatus('ready');
-      setAuthError(null);
+      if (syncSeqRef.current === seq) {
+        setBackendUser(principal);
+        setProfileStatus('ready');
+        setAuthError(null);
+      }
       return principal;
-    } catch {
-      return await syncBackendProfile(refreshed);
+    } catch (err) {
+      if (syncSeqRef.current === seq) {
+        if (err instanceof ApiClientError && err.status === 403 && err.code === 'PROFILE_NOT_REGISTERED') {
+          setBackendUser(null);
+          setProfileStatus('missing_profile');
+          setAuthError(null);
+        } else if (err instanceof ApiClientError && err.status === 403 && err.code === 'ACCOUNT_DISABLED') {
+          setBackendUser(null);
+          setProfileStatus('disabled');
+          setAuthError(err.message);
+        } else {
+          setAuthError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to synchronize verification claims with backend.'
+          );
+        }
+      }
+      if (err instanceof Error) {
+        throw err;
+      }
+      throw new Error('Unable to synchronize verification claims with backend.');
     }
-  }, [syncBackendProfile]);
+  }, []);
 
   const getIdToken = useCallback(async (forceRefresh = false) => {
     return getCurrentFirebaseIdToken(forceRefresh);
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    return syncBackendProfile(firebaseUser);
+    const activeUser = getCurrentFirebaseUser() ?? firebaseUser;
+    return syncBackendProfile(activeUser);
   }, [firebaseUser, syncBackendProfile]);
 
   const clearAuthError = useCallback(() => {
@@ -667,6 +777,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ),
       isFirebaseConfigured: isFirebaseClientConfigured,
       authError,
+      retryingBackend,
       sessionNotice,
       sessionTerminated,
       login,
@@ -683,8 +794,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       updateProfile,
       sendVerificationEmail,
+      reloadFirebaseClaims,
       reloadAuthSession,
       syncVerification,
+      retryBackendVerification,
       preparePhoneOtp,
       getIdToken,
       refreshProfile,
@@ -696,6 +809,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileStatus,
       loading,
       authError,
+      retryingBackend,
       sessionNotice,
       sessionTerminated,
       login,
@@ -712,8 +826,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       updateProfile,
       sendVerificationEmail,
+      reloadFirebaseClaims,
       reloadAuthSession,
       syncVerification,
+      retryBackendVerification,
       preparePhoneOtp,
       getIdToken,
       refreshProfile,
