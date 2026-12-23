@@ -124,6 +124,7 @@ export interface AuthContextValue {
   loading: boolean;
   isAuthenticated: boolean;
   isProfileRegistered: boolean;
+  isAccountVerified: boolean;
   isFirebaseConfigured: boolean;
   authError: string | null;
   sessionNotice: SessionNoticeType;
@@ -158,6 +159,8 @@ export interface AuthContextValue {
   updateProfile: (payload: ProfileUpdatePayload) => Promise<BackendPrincipal | null>;
   sendVerificationEmail: () => Promise<void>;
   reloadAuthSession: () => Promise<BackendPrincipal | null>;
+  syncVerification: () => Promise<BackendPrincipal | null>;
+  preparePhoneOtp: (phoneNumberE164: string) => Promise<void>;
   getIdToken: (forceRefresh?: boolean) => Promise<string | null>;
   refreshProfile: () => Promise<BackendPrincipal | null>;
   clearAuthError: () => void;
@@ -352,6 +355,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
           token
         );
+        try {
+          await sendFirebaseEmailVerification();
+        } catch {
+          // Verification screen allows immediate Resend if initial send hits transient throttling.
+        }
         const principal = await syncBackendProfile(createdUser);
         return { firebaseUser: createdUser, backendUser: principal };
       } catch (err) {
@@ -466,6 +474,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
           token
         );
+        try {
+          await sendFirebaseEmailVerification();
+        } catch {
+          // Verification screen allows immediate Resend if initial send hits transient throttling.
+        }
         await syncBackendProfile(createdUser);
         return created;
       } catch (err) {
@@ -583,11 +596,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const syncVerification = useCallback(async (): Promise<BackendPrincipal | null> => {
+    const activeUser = getCurrentFirebaseUser();
+    if (!activeUser) return null;
+    try {
+      const freshToken = await activeUser.getIdToken(true);
+      const principal = await authApi.syncVerificationStatus(freshToken);
+      setFirebaseUser(activeUser);
+      setBackendUser(principal);
+      setProfileStatus('ready');
+      setAuthError(null);
+      return principal;
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to synchronize verification claims with backend.';
+      setAuthError(message);
+      throw new Error(message);
+    }
+  }, []);
+
+  const preparePhoneOtp = useCallback(async (phoneNumberE164: string): Promise<void> => {
+    const activeUser = getCurrentFirebaseUser();
+    if (!activeUser) {
+      throw new Error('Sign in before initiating mobile OTP verification.');
+    }
+    const token = await activeUser.getIdToken();
+    await authApi.preparePhoneVerification(phoneNumberE164, token);
+  }, []);
+
   const reloadAuthSession = useCallback(async (): Promise<BackendPrincipal | null> => {
     const refreshed = await reloadFirebaseUser();
     if (!refreshed) return null;
     setFirebaseUser(refreshed);
-    return await syncBackendProfile(refreshed);
+    const freshToken = await refreshed.getIdToken(true);
+    try {
+      const principal = await authApi.syncVerificationStatus(freshToken);
+      setBackendUser(principal);
+      setProfileStatus('ready');
+      setAuthError(null);
+      return principal;
+    } catch {
+      return await syncBackendProfile(refreshed);
+    }
   }, [syncBackendProfile]);
 
   const getIdToken = useCallback(async (forceRefresh = false) => {
@@ -610,6 +662,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       isAuthenticated: Boolean(firebaseUser),
       isProfileRegistered: Boolean(firebaseUser && backendUser),
+      isAccountVerified: Boolean(
+        firebaseUser && backendUser?.email_verified && backendUser?.phone_verified
+      ),
       isFirebaseConfigured: isFirebaseClientConfigured,
       authError,
       sessionNotice,
@@ -629,6 +684,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateProfile,
       sendVerificationEmail,
       reloadAuthSession,
+      syncVerification,
+      preparePhoneOtp,
       getIdToken,
       refreshProfile,
       clearAuthError,
@@ -656,6 +713,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateProfile,
       sendVerificationEmail,
       reloadAuthSession,
+      syncVerification,
+      preparePhoneOtp,
       getIdToken,
       refreshProfile,
       clearAuthError,

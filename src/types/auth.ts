@@ -11,6 +11,9 @@ export interface BackendPrincipal {
   firebase_uid: string;
   email: string | null;
   email_verified: boolean;
+  phone_verified: boolean;
+  verified_phone_number?: string | null;
+  account_verified: boolean;
   full_name: string;
   phone_number?: string | null;
   role: UserRole;
@@ -22,12 +25,21 @@ export interface BackendUserIdentity {
   id: string;
   firebase_uid: string;
   email: string | null;
+  email_verified: boolean;
+  phone_verified: boolean;
+  account_verified: boolean;
   full_name: string;
   phone_number: string | null;
   role: UserRole;
   employee_verification_status: EmployeeVerificationStatus;
   is_active: boolean;
   created_at: string;
+}
+
+export interface PhoneVerificationPrepareResponse {
+  phone_number: string;
+  eligible: boolean;
+  message: string;
 }
 
 export interface DriverRegisterPayload {

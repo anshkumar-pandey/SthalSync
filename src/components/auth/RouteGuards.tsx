@@ -86,6 +86,7 @@ interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
   requireVerifiedEmployee?: boolean;
   requireRegisteredProfile?: boolean;
+  requireVerifiedContact?: boolean;
 }
 
 export function ProtectedRoute({
@@ -93,6 +94,7 @@ export function ProtectedRoute({
   allowedRoles,
   requireVerifiedEmployee = true,
   requireRegisteredProfile = true,
+  requireVerifiedContact = true,
 }: ProtectedRouteProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -182,6 +184,20 @@ export function ProtectedRoute({
     );
   }
 
+  if (
+    requireVerifiedContact &&
+    backendUser &&
+    (!backendUser.email_verified || !backendUser.phone_verified)
+  ) {
+    return (
+      <Navigate
+        to="/verify-account"
+        state={{ from: location }}
+        replace
+      />
+    );
+  }
+
   if (allowedRoles && backendUser && !allowedRoles.includes(backendUser.role)) {
     return (
       <AuthGateCard
@@ -238,6 +254,9 @@ export function GuestRoute({ children }: { children: ReactNode }) {
 
   // Only redirect away from auth screens when BOTH Firebase session and SthalSync DB profile exist.
   if (isAuthenticated && isProfileRegistered && backendUser) {
+    if (!backendUser.email_verified || !backendUser.phone_verified) {
+      return <Navigate to="/verify-account" replace />;
+    }
     const isOpsAllowed =
       backendUser.role === 'ADMIN' ||
       (backendUser.role === 'GOV_EMPLOYEE' &&
@@ -246,7 +265,7 @@ export function GuestRoute({ children }: { children: ReactNode }) {
     const requestedPath = state?.from?.pathname;
     if (
       requestedPath &&
-      !['/login', '/register', '/forgot-password'].includes(requestedPath) &&
+      !['/login', '/register', '/forgot-password', '/verify-account'].includes(requestedPath) &&
       (!requestedPath.startsWith('/admin') || isOpsAllowed)
     ) {
       return <Navigate to={requestedPath} replace />;

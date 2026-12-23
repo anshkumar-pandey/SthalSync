@@ -9,6 +9,7 @@ import type {
   AdminParkingZone,
   AdminReportStatus,
   AdminSpaceFormDraft,
+  AdminUserVerificationItem,
   AdminZoneFormDraft,
 } from '@/types/admin';
 import type {
@@ -285,6 +286,13 @@ export const adminApi = {
 
   async fetchEmployeesDirectory(): Promise<BackendEmployeesDirectoryOut> {
     return apiRequest<BackendEmployeesDirectoryOut>('/admin/employees', {
+      method: 'GET',
+      requireAuth: true,
+    });
+  },
+
+  async fetchUsersDirectory(): Promise<AdminUserVerificationItem[]> {
+    return apiRequest<AdminUserVerificationItem[]>('/admin/users', {
       method: 'GET',
       requireAuth: true,
     });

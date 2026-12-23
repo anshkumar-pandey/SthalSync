@@ -6,13 +6,17 @@ import {
   getAuth,
   getIdToken,
   GoogleAuthProvider,
+  linkWithCredential,
   onAuthStateChanged,
+  PhoneAuthProvider,
+  RecaptchaVerifier,
   sendEmailVerification,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updatePhoneNumber,
   updateProfile,
   type Auth,
   type Unsubscribe,
@@ -146,6 +150,60 @@ export async function reloadFirebaseUser(): Promise<User | null> {
   return auth.currentUser;
 }
 
+export function createPhoneRecaptchaVerifier(
+  containerId: string,
+  size: 'invisible' | 'normal' = 'invisible'
+): RecaptchaVerifier {
+  const auth = ensureFirebaseAuth();
+  return new RecaptchaVerifier(auth, containerId, { size });
+}
+
+export function clearPhoneRecaptchaVerifier(
+  verifier: RecaptchaVerifier | null
+): void {
+  if (!verifier) return;
+  try {
+    verifier.clear();
+  } catch {
+    // Ignore already-cleared widget handles.
+  }
+}
+
+export async function startFirebasePhoneOtp(
+  phoneNumberE164: string,
+  verifier: RecaptchaVerifier
+): Promise<string> {
+  const auth = ensureFirebaseAuth();
+  if (!auth.currentUser) {
+    throw new Error('Sign in before initiating mobile OTP verification.');
+  }
+  const provider = new PhoneAuthProvider(auth);
+  return provider.verifyPhoneNumber(phoneNumberE164, verifier);
+}
+
+export async function confirmFirebasePhoneOtp(
+  verificationId: string,
+  otpCode: string
+): Promise<User> {
+  const auth = ensureFirebaseAuth();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Sign in before confirming mobile OTP verification.');
+  }
+  const credential = PhoneAuthProvider.credential(verificationId, otpCode.trim());
+  const hasLinkedPhone = user.providerData.some(
+    (info) => info.providerId === PhoneAuthProvider.PROVIDER_ID
+  );
+  if (hasLinkedPhone) {
+    await updatePhoneNumber(user, credential);
+  } else {
+    await linkWithCredential(user, credential);
+  }
+  await user.reload();
+  await getIdToken(user, true);
+  return user;
+}
+
 export function mapFirebaseAuthError(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
@@ -160,7 +218,7 @@ export function mapFirebaseAuthError(error: unknown): string {
       case 'auth/weak-password':
         return 'Password is too weak. Choose a stronger password (at least 8 characters with letters and numbers).';
       case 'auth/too-many-requests':
-        return 'Too many authentication attempts. Please wait a moment before trying again.';
+        return 'Too many authentication or OTP attempts. Please wait before trying again.';
       case 'auth/popup-closed-by-user':
         return 'Google sign-in window was closed before completing authentication.';
       case 'auth/popup-blocked':
@@ -171,6 +229,23 @@ export function mapFirebaseAuthError(error: unknown): string {
         return 'Network error communicating with Firebase Authentication. Check your connection.';
       case 'auth/user-disabled':
         return 'This Firebase account has been disabled.';
+      case 'auth/invalid-verification-code':
+        return 'Incorrect verification code. Enter the exact 6-digit OTP sent to your mobile number.';
+      case 'auth/code-expired':
+        return 'This OTP code has expired. Click Resend OTP to receive a new code.';
+      case 'auth/credential-already-in-use':
+        return 'This mobile number is already verified with another SthalSync account.';
+      case 'auth/invalid-phone-number':
+        return 'Invalid mobile number format. Include your country code (for example, +91 98230 00000).';
+      case 'auth/missing-app-credential':
+      case 'auth/captcha-check-failed':
+        return 'Firebase reCAPTCHA check failed. Refresh and verify this domain is authorized in Firebase Console.';
+      case 'auth/operation-not-allowed':
+        return 'Phone authentication is disabled in Firebase Console. Enable Phone sign-in provider to send OTPs.';
+      case 'auth/quota-exceeded':
+        return 'Firebase SMS quota exceeded for this project. Try again later or check Firebase Phone Auth quota.';
+      case 'auth/requires-recent-login':
+        return 'For your security, sign out and sign back in before changing your verified mobile number.';
       default:
         return error.message || 'Authentication request failed.';
     }

@@ -5,6 +5,7 @@ import { useAdmin } from '@/context/AdminContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import type { AdminUserVerificationFilter } from '@/types/admin';
 import { cn } from '@/utils/cn';
 
 function formatAuditTime(iso: string | null): string {
@@ -25,6 +26,7 @@ export function AdminGovernancePage() {
   const {
     verifications,
     invites,
+    userAccounts,
     auditLogs,
     adminOnlyError,
     loading,
@@ -54,7 +56,30 @@ export function AdminGovernancePage() {
   const [decisionBusyUser, setDecisionBusyUser] = useState<string | null>(null);
   const [decisionError, setDecisionError] = useState<string | null>(null);
 
+  const [userVerifFilter, setUserVerifFilter] =
+    useState<AdminUserVerificationFilter>('ALL');
+  const [userRoleFilter, setUserRoleFilter] = useState<
+    'ALL' | 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN'
+  >('ALL');
+  const [userQuery, setUserQuery] = useState('');
   const [auditQuery, setAuditQuery] = useState('');
+
+  const filteredUsers = useMemo(() => {
+    const q = userQuery.trim().toLowerCase();
+    return userAccounts.filter((usr) => {
+      if (userRoleFilter !== 'ALL' && usr.role !== userRoleFilter) return false;
+      if (userVerifFilter === 'VERIFIED' && !usr.account_verified) return false;
+      if (userVerifFilter === 'UNVERIFIED' && usr.account_verified) return false;
+      if (userVerifFilter === 'EMAIL_PENDING' && usr.email_verified) return false;
+      if (userVerifFilter === 'MOBILE_PENDING' && usr.phone_verified) return false;
+      if (!q) return true;
+      return (
+        usr.full_name.toLowerCase().includes(q) ||
+        (usr.email ?? '').toLowerCase().includes(q) ||
+        (usr.phone_number ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [userAccounts, userQuery, userRoleFilter, userVerifFilter]);
 
   const pendingVerifications = useMemo(
     () => verifications.filter((v) => v.status === 'PENDING_APPROVAL'),
@@ -495,11 +520,43 @@ export function AdminGovernancePage() {
                           {emp.designation ? ` · ${emp.designation}` : ''}
                         </span>
                         <span className="font-mono text-mono-sm text-on-surface-variant block">
-                          {emp.email || 'No email'} · Consent:{' '}
+                          {emp.email || 'No email'} · {emp.phone_number || 'No mobile'} · Consent:{' '}
                           {emp.consent_recorded_at
                             ? formatAuditTime(emp.consent_recorded_at)
                             : 'Not recorded'}
                         </span>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                          <span
+                            className={cn(
+                              'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border',
+                              emp.email_verified
+                                ? 'border-available text-available'
+                                : 'border-unknown text-unknown'
+                            )}
+                          >
+                            {emp.email_verified ? 'EMAIL VERIFIED' : 'EMAIL PENDING'}
+                          </span>
+                          <span
+                            className={cn(
+                              'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border',
+                              emp.phone_verified
+                                ? 'border-available text-available'
+                                : 'border-unknown text-unknown'
+                            )}
+                          >
+                            {emp.phone_verified ? 'MOBILE VERIFIED' : 'MOBILE PENDING'}
+                          </span>
+                          <span
+                            className={cn(
+                              'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border',
+                              emp.account_verified
+                                ? 'border-primary text-primary'
+                                : 'border-outline-variant text-on-surface-variant'
+                            )}
+                          >
+                            {emp.account_verified ? 'CONTACT COMPLETE' : 'CONTACT INCOMPLETE'}
+                          </span>
+                        </div>
                       </div>
 
                       <span
@@ -570,6 +627,180 @@ export function AdminGovernancePage() {
             </div>
           )}
         </div>
+      </section>
+
+      {/* Account Verification Directory (All Registered Users) */}
+      <section
+        aria-label="Account verification status directory"
+        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden flex flex-col"
+      >
+        <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <span className="font-mono text-mono-sm text-primary">
+              CONTACT &amp; ACCOUNT VERIFICATION · ADMIN ONLY
+            </span>
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Registered User Verification Status ({filteredUsers.length})
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1 flex-wrap">
+              {(
+                [
+                  { id: 'ALL', label: 'ALL' },
+                  { id: 'VERIFIED', label: 'VERIFIED' },
+                  { id: 'UNVERIFIED', label: 'UNVERIFIED' },
+                  { id: 'EMAIL_PENDING', label: 'EMAIL PENDING' },
+                  { id: 'MOBILE_PENDING', label: 'MOBILE PENDING' },
+                ] as const
+              ).map((flt) => (
+                <button
+                  key={flt.id}
+                  type="button"
+                  aria-pressed={userVerifFilter === flt.id}
+                  onClick={() => setUserVerifFilter(flt.id)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-sm font-mono text-mono-sm',
+                    userVerifFilter === flt.id
+                      ? 'bg-primary text-on-primary'
+                      : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant'
+                  )}
+                >
+                  {flt.label}
+                </button>
+              ))}
+            </div>
+
+            <select
+              aria-label="Filter users by role"
+              value={userRoleFilter}
+              onChange={(e) =>
+                setUserRoleFilter(
+                  e.target.value as 'ALL' | 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN'
+                )
+              }
+              className="min-h-9 px-2.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary"
+            >
+              <option value="ALL">All Roles</option>
+              <option value="DRIVER">DRIVER</option>
+              <option value="GOV_EMPLOYEE">GOV_EMPLOYEE</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+
+            <div className="relative w-full sm:w-60">
+              <MaterialIcon
+                name="search"
+                size={18}
+                className="text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                type="search"
+                value={userQuery}
+                onChange={(e) => setUserQuery(e.target.value)}
+                placeholder="Search name, email, phone..."
+                aria-label="Filter registered users"
+                className="w-full min-h-9 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+        </div>
+
+        {filteredUsers.length === 0 ? (
+          <div className="p-8 flex flex-col items-center text-center gap-2">
+            <MaterialIcon
+              name="verified_user"
+              size={28}
+              className="text-on-surface-variant"
+            />
+            <span className="font-label text-label-lg text-on-surface">
+              No Matching Registered Accounts
+            </span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Adjust verification or role filters to inspect other SthalSync accounts.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container">
+                  <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-variant">
+                    Account
+                  </th>
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    ROLE
+                  </th>
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    EMAIL VERIFICATION
+                  </th>
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    MOBILE VERIFICATION
+                  </th>
+                  <th className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-variant">
+                    ACCOUNT STATUS
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {filteredUsers.map((usr) => (
+                  <tr
+                    key={usr.id}
+                    className="hover:bg-surface-container-low dark:hover:bg-surface-container"
+                  >
+                    <td className="px-3 py-2.5 font-body text-body-sm text-on-surface">
+                      <span className="font-label text-label-lg block">
+                        {usr.full_name}
+                      </span>
+                      <span className="font-mono text-mono-sm text-on-surface-variant block">
+                        {usr.email || 'No email'} · {usr.phone_number || 'No mobile'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-mono-sm text-primary whitespace-nowrap">
+                      {usr.role}
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          usr.email_verified
+                            ? 'border-available text-available'
+                            : 'border-unknown text-unknown'
+                        )}
+                      >
+                        {usr.email_verified ? 'VERIFIED' : 'UNVERIFIED'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          usr.phone_verified
+                            ? 'border-available text-available'
+                            : 'border-unknown text-unknown'
+                        )}
+                      >
+                        {usr.phone_verified ? 'VERIFIED' : 'UNVERIFIED'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          usr.account_verified
+                            ? 'border-available bg-available-container/40 text-available'
+                            : 'border-restricted text-restricted'
+                        )}
+                      >
+                        {usr.account_verified ? 'COMPLETE' : 'INCOMPLETE'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Append-Only Audit Log Trail */}

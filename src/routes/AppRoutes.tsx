@@ -9,6 +9,7 @@ import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { VerifyAccountPage } from '@/pages/auth/VerifyAccountPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { LandingPage } from '@/pages/LandingPage';
 import { PermitsPage } from '@/pages/PermitsPage';
@@ -69,6 +70,17 @@ export function AppRoutes() {
           <GuestRoute>
             <ForgotPasswordPage />
           </GuestRoute>
+        }
+      />
+      <Route
+        path="/verify-account"
+        element={
+          <ProtectedRoute
+            requireRegisteredProfile
+            requireVerifiedContact={false}
+          >
+            <VerifyAccountPage />
+          </ProtectedRoute>
         }
       />
       <Route path="/admin" element={<AdminRoutesWrapper />}>

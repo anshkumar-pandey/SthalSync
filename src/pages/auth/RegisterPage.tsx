@@ -7,13 +7,15 @@ import {
 } from '@/components/auth/AuthFeedback';
 import { AuthInput } from '@/components/auth/AuthInput';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { MobileNumberInput } from '@/components/auth/MobileNumberInput';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import {
+  formatE164Phone,
+  validateCountryMobile,
   validateEmail,
-  validateMobile,
   validatePasswordRequirement,
   validateRequiredText,
 } from '@/utils/authValidation';
@@ -66,7 +68,8 @@ export function RegisterPage() {
   const [mode, setMode] = useState<RegistrationMode>('driver');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [mobile, setMobile] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [nationalMobile, setNationalMobile] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
@@ -106,11 +109,13 @@ export function RegisterPage() {
     setNotice(null);
     clearAuthError();
 
+    const formattedMobile = formatE164Phone(countryCode, nationalMobile);
+
     const nextErrors: RegisterErrors = {
       ...EMPTY_ERRORS,
       fullName: validateRequiredText(fullName, 'Full name'),
       email: needsProfileCompletionOnly ? null : validateEmail(email),
-      mobile: mobile.trim() ? validateMobile(mobile) : null,
+      mobile: validateCountryMobile(countryCode, nationalMobile, true),
       password: needsProfileCompletionOnly
         ? null
         : validatePasswordRequirement(password, 'register'),
@@ -149,33 +154,43 @@ export function RegisterPage() {
         if (needsProfileCompletionOnly) {
           const principal = await completeDriverProfile({
             fullName: fullName.trim(),
-            phoneNumber: mobile.trim() || undefined,
+            phoneNumber: formattedMobile || undefined,
           });
-          setConfirmedState({
-            email: principal?.email || firebaseUser?.email || email.trim(),
-            role: 'DRIVER',
-          });
+          if (principal && principal.email_verified && principal.phone_verified) {
+            setConfirmedState({
+              email: principal.email || firebaseUser?.email || email.trim(),
+              role: 'DRIVER',
+            });
+          } else {
+            navigate('/verify-account', { replace: true });
+          }
         } else {
           const result = await register({
             fullName: fullName.trim(),
             email: email.trim(),
-            mobile: mobile.trim() || undefined,
+            mobile: formattedMobile || undefined,
             password,
           });
           setPassword('');
           setConfirmPassword('');
-          if (result.backendUser) {
+          if (
+            result.backendUser &&
+            result.backendUser.email_verified &&
+            result.backendUser.phone_verified
+          ) {
             setConfirmedState({
               email: result.backendUser.email || email.trim(),
               role: 'DRIVER',
             });
+          } else {
+            navigate('/verify-account', { replace: true });
           }
         }
       } else {
         const identity = needsProfileCompletionOnly
           ? await completeEmployeeOnboarding({
               full_name: fullName.trim(),
-              phone_number: mobile.trim() || undefined,
+              phone_number: formattedMobile || undefined,
               invite_code: inviteCode.trim(),
               employee_code: employeeCode.trim(),
               department_name: departmentName.trim(),
@@ -185,7 +200,7 @@ export function RegisterPage() {
           : await registerEmployee({
               fullName: fullName.trim(),
               email: email.trim(),
-              mobile: mobile.trim() || undefined,
+              mobile: formattedMobile || undefined,
               password,
               invite_code: inviteCode.trim(),
               employee_code: employeeCode.trim(),
@@ -195,10 +210,14 @@ export function RegisterPage() {
             });
         setPassword('');
         setConfirmPassword('');
-        setConfirmedState({
-          email: identity.email || firebaseUser?.email || email.trim(),
-          role: 'GOV_EMPLOYEE',
-        });
+        if (identity.email_verified && identity.phone_verified) {
+          setConfirmedState({
+            email: identity.email || firebaseUser?.email || email.trim(),
+            role: 'GOV_EMPLOYEE',
+          });
+        } else {
+          navigate('/verify-account', { replace: true });
+        }
       }
     } catch (err) {
       setPassword('');
@@ -223,7 +242,15 @@ export function RegisterPage() {
       const { hasProfile, backendUser, profileStatus: nextStatus } =
         await loginWithGoogle(true);
       if (hasProfile && backendUser) {
-        navigate('/explore', { replace: true });
+        if (!backendUser.email_verified || !backendUser.phone_verified) {
+          navigate('/verify-account', { replace: true });
+        } else {
+          const isOpsAllowed =
+            backendUser.role === 'ADMIN' ||
+            (backendUser.role === 'GOV_EMPLOYEE' &&
+              backendUser.employee_verification_status === 'VERIFIED');
+          navigate(isOpsAllowed ? '/admin/overview' : '/explore', { replace: true });
+        }
       } else if (nextStatus === 'missing_profile') {
         setNotice({
           tone: 'info',
@@ -416,21 +443,21 @@ export function RegisterPage() {
               />
             ) : null}
 
-            <AuthInput
+            <MobileNumberInput
               id="register-mobile"
-              label="Mobile Number (Optional)"
-              iconName="call"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+91 98230 00000"
-              value={mobile}
-              onChange={(e) => {
-                setMobile(e.target.value);
+              label="Mobile Number (+91 default)"
+              countryCode={countryCode}
+              onCountryCodeChange={(nextCode) => {
+                setCountryCode(nextCode);
+                if (errors.mobile) setErrors((prev) => ({ ...prev, mobile: null }));
+              }}
+              nationalNumber={nationalMobile}
+              onNationalNumberChange={(nextNumber) => {
+                setNationalMobile(nextNumber);
                 if (errors.mobile) setErrors((prev) => ({ ...prev, mobile: null }));
               }}
               error={errors.mobile}
               surfaceTone="cinematic"
-              monoValue
               labelSize="sm"
               compactDesktop={isDesktop}
             />

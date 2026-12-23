@@ -84,6 +84,10 @@ export interface AdminEmployeeVerificationItem {
   full_name: string;
   email: string | null;
   phone_number: string | null;
+  email_verified?: boolean;
+  phone_verified?: boolean;
+  account_verified?: boolean;
+  is_active?: boolean;
   role: 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN';
   employee_code: string;
   department_name: string;
@@ -93,6 +97,27 @@ export interface AdminEmployeeVerificationItem {
   reviewed_by_admin_id: string | null;
   review_notes: string | null;
   reviewed_at: string | null;
+  created_at: string;
+}
+
+export type AdminUserVerificationFilter =
+  | 'ALL'
+  | 'VERIFIED'
+  | 'UNVERIFIED'
+  | 'EMAIL_PENDING'
+  | 'MOBILE_PENDING';
+
+export interface AdminUserVerificationItem {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone_number: string | null;
+  role: 'DRIVER' | 'GOV_EMPLOYEE' | 'ADMIN';
+  employee_verification_status: 'NOT_APPLICABLE' | 'PENDING_APPROVAL' | 'VERIFIED' | 'REJECTED';
+  email_verified: boolean;
+  phone_verified: boolean;
+  account_verified: boolean;
+  is_active: boolean;
   created_at: string;
 }
 

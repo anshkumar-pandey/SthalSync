@@ -4,6 +4,7 @@ import type {
   BackendUserIdentity,
   DriverRegisterPayload,
   EmployeeRegisterPayload,
+  PhoneVerificationPrepareResponse,
   ProfileUpdatePayload,
 } from '@/types/auth';
 
@@ -218,5 +219,20 @@ export const authApi = {
       method: 'PATCH',
       body: JSON.stringify(payload),
       requireAuth: true,
+    }),
+
+  syncVerificationStatus: (explicitToken?: string) =>
+    apiRequest<BackendPrincipal>('/auth/verification/sync', {
+      method: 'POST',
+      requireAuth: true,
+      explicitToken,
+    }),
+
+  preparePhoneVerification: (phoneNumber: string, explicitToken?: string) =>
+    apiRequest<PhoneVerificationPrepareResponse>('/auth/verification/phone/prepare', {
+      method: 'POST',
+      body: JSON.stringify({ phone_number: phoneNumber }),
+      requireAuth: true,
+      explicitToken,
     }),
 };

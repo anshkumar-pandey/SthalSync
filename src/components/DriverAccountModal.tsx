@@ -98,6 +98,15 @@ export function DriverAccountModal({
     }
   }, [open, tab, isProfileRegistered, loadReports]);
 
+  const emailVerified = Boolean(
+    backendUser?.email_verified ?? firebaseUser?.emailVerified
+  );
+  const phoneVerified = Boolean(backendUser?.phone_verified);
+  const canOpenAdmin =
+    backendUser?.role === 'ADMIN' ||
+    (backendUser?.role === 'GOV_EMPLOYEE' &&
+      backendUser?.employee_verification_status === 'VERIFIED');
+
   if (!open) return null;
 
   const handleSaveProfile = async (e: FormEvent) => {
@@ -111,10 +120,14 @@ export function DriverAccountModal({
       });
       return;
     }
-    if (cleanPhone && (cleanPhone.length < 8 || cleanPhone.length > 24)) {
+    if (
+      !phoneVerified &&
+      cleanPhone &&
+      !/^\+[1-9]\d{6,14}$/.test(cleanPhone.replace(/[\s\-()]+/g, ''))
+    ) {
       setProfileNotice({
         tone: 'error',
-        message: 'Phone number must be between 8 and 24 characters.',
+        message: 'Include country code in E.164 format (for example, +919823000000).',
       });
       return;
     }
@@ -124,7 +137,11 @@ export function DriverAccountModal({
     try {
       await updateProfile({
         full_name: cleanName,
-        phone_number: cleanPhone || undefined,
+        ...(phoneVerified
+          ? {}
+          : {
+              phone_number: cleanPhone ? cleanPhone.replace(/[\s\-()]+/g, '') : undefined,
+            }),
       });
       setProfileNotice({
         tone: 'success',
@@ -193,14 +210,6 @@ export function DriverAccountModal({
     await logout();
     navigate('/login', { replace: true });
   };
-
-  const emailVerified = Boolean(
-    backendUser?.email_verified ?? firebaseUser?.emailVerified
-  );
-  const canOpenAdmin =
-    backendUser?.role === 'ADMIN' ||
-    (backendUser?.role === 'GOV_EMPLOYEE' &&
-      backendUser?.employee_verification_status === 'VERIFIED');
 
   return (
     <div
@@ -333,37 +342,64 @@ export function DriverAccountModal({
 
             {tab === 'profile' ? (
               <div className="flex flex-col gap-gutter-md">
-                {/* Identity Summary & Email Verification */}
+                {/* Identity Summary, Email & Mobile Verification */}
                 <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="font-mono text-mono-sm text-primary">
                       ROLE: {backendUser?.role}
                     </span>
-                    <span
-                      className={cn(
-                        'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
-                        emailVerified
-                          ? 'border-available text-available bg-available-container/40'
-                          : 'border-unknown text-unknown bg-unknown-container/40'
-                      )}
-                    >
-                      {emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED'}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          emailVerified
+                            ? 'border-available text-available bg-available-container/40'
+                            : 'border-unknown text-unknown bg-unknown-container/40'
+                        )}
+                      >
+                        {emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED'}
+                      </span>
+                      <span
+                        className={cn(
+                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          phoneVerified
+                            ? 'border-available text-available bg-available-container/40'
+                            : 'border-unknown text-unknown bg-unknown-container/40'
+                        )}
+                      >
+                        {phoneVerified ? 'MOBILE VERIFIED' : 'MOBILE UNVERIFIED'}
+                      </span>
+                    </div>
                   </div>
                   <span className="font-body text-body-sm text-on-surface">
                     {backendUser?.email || firebaseUser?.email || 'No email on file'}
                   </span>
+                  {backendUser?.phone_number ? (
+                    <span className="font-mono text-mono-sm text-on-surface-variant">
+                      Mobile: {backendUser.phone_number}
+                    </span>
+                  ) : null}
 
-                  {!emailVerified && firebaseUser?.email ? (
+                  {(!emailVerified || !phoneVerified) ? (
                     <div className="pt-2 border-t border-outline-variant flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        disabled={verificationBusy}
-                        onClick={() => void handleSendVerification()}
-                        className="px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm disabled:opacity-60"
+                      <Link
+                        to="/verify-account"
+                        onClick={onClose}
+                        className="px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm inline-flex items-center gap-1"
                       >
-                        Send Verification Email
-                      </button>
+                        <MaterialIcon name="verified_user" size={14} />
+                        <span>Verify Email / Mobile</span>
+                      </Link>
+                      {!emailVerified && firebaseUser?.email ? (
+                        <button
+                          type="button"
+                          disabled={verificationBusy}
+                          onClick={() => void handleSendVerification()}
+                          className="px-2.5 py-1 rounded-sm border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-label text-label-sm disabled:opacity-60"
+                        >
+                          Send Verification Email
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         disabled={verificationBusy}
@@ -412,20 +448,38 @@ export function DriverAccountModal({
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="driver-profile-phone"
-                      className="font-mono text-mono-sm text-on-surface-variant block mb-1"
-                    >
-                      PHONE NUMBER
-                    </label>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label
+                        htmlFor="driver-profile-phone"
+                        className="font-mono text-mono-sm text-on-surface-variant"
+                      >
+                        PHONE NUMBER
+                      </label>
+                      {phoneVerified ? (
+                        <Link
+                          to="/verify-account"
+                          onClick={onClose}
+                          className="font-label text-label-sm text-primary hover:underline"
+                        >
+                          Change Number via OTP
+                        </Link>
+                      ) : null}
+                    </div>
                     <input
                       id="driver-profile-phone"
                       type="tel"
                       value={phoneNumber}
+                      disabled={phoneVerified}
+                      readOnly={phoneVerified}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="+91 98XXXXXXXX"
-                      className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary"
+                      className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary disabled:opacity-75 disabled:cursor-not-allowed"
                     />
+                    {phoneVerified ? (
+                      <p className="font-body text-body-sm text-on-surface-variant mt-1">
+                        Verified numbers can only be updated using Firebase Phone OTP verification.
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant flex-wrap">

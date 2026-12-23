@@ -25,13 +25,16 @@ function resolvePostLoginDestination(
   principal: BackendPrincipal,
   fromPath?: string
 ): string {
+  if (!principal.email_verified || !principal.phone_verified) {
+    return '/verify-account';
+  }
   const canAccessAdmin =
     principal.role === 'ADMIN' ||
     (principal.role === 'GOV_EMPLOYEE' &&
       principal.employee_verification_status === 'VERIFIED');
   if (
     fromPath &&
-    !['/login', '/register', '/forgot-password'].includes(fromPath) &&
+    !['/login', '/register', '/forgot-password', '/verify-account'].includes(fromPath) &&
     (!fromPath.startsWith('/admin') || canAccessAdmin)
   ) {
     return fromPath;

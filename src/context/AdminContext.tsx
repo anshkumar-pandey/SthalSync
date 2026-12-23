@@ -21,6 +21,7 @@ import type {
   AdminParkingZone,
   AdminReportStatus,
   AdminSpaceFormDraft,
+  AdminUserVerificationItem,
   AdminZoneFormDraft,
 } from '@/types/admin';
 import type { LegalVerificationStatus } from '@/types/parking';
@@ -30,6 +31,7 @@ interface AdminContextValue {
   reports: AdminCitizenReport[];
   verifications: AdminEmployeeVerificationItem[];
   invites: AdminEmployeeInviteItem[];
+  userAccounts: AdminUserVerificationItem[];
   auditLogs: AdminAuditLogItem[];
   analyticsSummary: AdminAnalyticsSummaryOut | null;
   notifications: AdminNotificationItem[];
@@ -93,6 +95,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [reports, setReports] = useState<AdminCitizenReport[]>([]);
   const [verifications, setVerifications] = useState<AdminEmployeeVerificationItem[]>([]);
   const [invites, setInvites] = useState<AdminEmployeeInviteItem[]>([]);
+  const [userAccounts, setUserAccounts] = useState<AdminUserVerificationItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
   const [analyticsSummary, setAnalyticsSummary] =
     useState<AdminAnalyticsSummaryOut | null>(null);
@@ -138,6 +141,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       setReports([]);
       setVerifications([]);
       setInvites([]);
+      setUserAccounts([]);
       setAuditLogs([]);
       setAnalyticsSummary(null);
       setSelectedZoneId('');
@@ -177,12 +181,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
       if (isAdmin) {
         try {
-          const [empDir, logs] = await Promise.all([
+          const [empDir, usersDir, logs] = await Promise.all([
             adminApi.fetchEmployeesDirectory(),
+            adminApi.fetchUsersDirectory(),
             adminApi.fetchAuditLogs(40),
           ]);
           setVerifications(empDir.verifications);
           setInvites(empDir.invites);
+          setUserAccounts(usersDir);
           setAuditLogs(logs);
         } catch (adminErr) {
           setAdminOnlyError(
@@ -194,6 +200,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       } else {
         setVerifications([]);
         setInvites([]);
+        setUserAccounts([]);
         setAuditLogs([]);
       }
 
@@ -365,6 +372,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       reports,
       verifications,
       invites,
+      userAccounts,
       auditLogs,
       analyticsSummary,
       notifications,
@@ -398,6 +406,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       reports,
       verifications,
       invites,
+      userAccounts,
       auditLogs,
       analyticsSummary,
       notifications,

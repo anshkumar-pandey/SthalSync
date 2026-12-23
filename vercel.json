@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
-      "source": "/(explore|saved|routes|permits|admin|admin/.*)",
+      "source": "/(explore|saved|routes|permits|verify-account|admin|admin/.*)",
       "headers": [
         {
           "key": "Cache-Control",
