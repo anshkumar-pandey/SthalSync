@@ -22,6 +22,13 @@ import {
   type Unsubscribe,
   type User,
 } from 'firebase/auth';
+import {
+  PhoneRecaptchaManager,
+  RecaptchaLifecycleAbortedError,
+  type PhoneRecaptchaEvents,
+} from './phoneRecaptchaManager';
+
+export { RecaptchaLifecycleAbortedError };
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() ?? '',
@@ -103,6 +110,7 @@ export async function sendFirebasePasswordReset(email: string): Promise<void> {
 }
 
 export async function logoutFromFirebase(): Promise<void> {
+  clearAllPhoneRecaptchaVerifiers();
   if (!isFirebaseClientConfigured) return;
   const auth = ensureFirebaseAuth();
   await signOut(auth);
@@ -150,23 +158,57 @@ export async function reloadFirebaseUser(): Promise<User | null> {
   return auth.currentUser;
 }
 
-export function createPhoneRecaptchaVerifier(
-  containerId: string,
-  size: 'invisible' | 'normal' = 'invisible'
-): RecaptchaVerifier {
+const phoneRecaptchaManager = new PhoneRecaptchaManager((slotElement, options) => {
   const auth = ensureFirebaseAuth();
-  return new RecaptchaVerifier(auth, containerId, { size });
+  return new RecaptchaVerifier(auth, slotElement, {
+    size: options.size,
+    'expired-callback': () => options.onExpired(),
+    'error-callback': (err?: unknown) => options.onError(err),
+  });
+});
+
+export async function ensurePhoneRecaptchaVerifier(
+  hostElement: HTMLElement,
+  events?: PhoneRecaptchaEvents
+): Promise<RecaptchaVerifier> {
+  const verifier = await phoneRecaptchaManager.ensureVerifier(hostElement, events);
+  return verifier as RecaptchaVerifier;
 }
 
-export function clearPhoneRecaptchaVerifier(
-  verifier: RecaptchaVerifier | null
+export function clearPhoneRecaptchaVerifierForHost(
+  hostElement: HTMLElement | null
 ): void {
-  if (!verifier) return;
-  try {
-    verifier.clear();
-  } catch {
-    // Ignore already-cleared widget handles.
+  phoneRecaptchaManager.disposeForHost(hostElement);
+}
+
+export function invalidatePhoneRecaptchaVerifierForHost(
+  hostElement: HTMLElement | null
+): void {
+  phoneRecaptchaManager.invalidateForHost(hostElement);
+}
+
+export function clearAllPhoneRecaptchaVerifiers(): void {
+  phoneRecaptchaManager.disposeAll();
+}
+
+export function isRecaptchaRecoverableError(error: unknown): boolean {
+  if (error instanceof FirebaseError) {
+    return (
+      error.code === 'auth/captcha-check-failed' ||
+      error.code === 'auth/missing-app-credential' ||
+      error.code === 'auth/invalid-app-credential' ||
+      error.code === 'auth/app-not-authorized' ||
+      error.code === 'auth/unauthorized-domain' ||
+      error.code === 'auth/timeout' ||
+      error.code === 'auth/internal-error'
+    );
   }
+  if (error instanceof Error) {
+    return /reCAPTCHA has already been rendered|reCAPTCHA.*expired|grecaptcha/i.test(
+      error.message
+    );
+  }
+  return false;
 }
 
 export async function startFirebasePhoneOtp(
@@ -230,20 +272,33 @@ export function mapFirebaseAuthError(error: unknown): string {
       case 'auth/user-disabled':
         return 'This Firebase account has been disabled.';
       case 'auth/invalid-verification-code':
-        return 'Incorrect verification code. Enter the exact 6-digit OTP sent to your mobile number.';
+      case 'auth/missing-verification-code':
+        return 'Incorrect verification code. Enter the exact 6-digit OTP sent to your mobile number or configured Firebase test number.';
       case 'auth/code-expired':
-        return 'This OTP code has expired. Click Resend OTP to receive a new code.';
+      case 'auth/session-expired':
+        return 'This OTP code has expired. Click Resend OTP to request a new verification code.';
       case 'auth/credential-already-in-use':
         return 'This mobile number is already verified with another SthalSync account.';
       case 'auth/invalid-phone-number':
-        return 'Invalid mobile number format. Include your country code (for example, +91 98230 00000).';
+      case 'auth/missing-phone-number':
+        return 'Invalid mobile number format. Include your country code in E.164 format (for example, +91 98230 00000).';
       case 'auth/missing-app-credential':
       case 'auth/captcha-check-failed':
-        return 'Firebase reCAPTCHA check failed. Refresh and verify this domain is authorized in Firebase Console.';
+      case 'auth/invalid-app-credential':
+        return 'Firebase reCAPTCHA verification failed. Check that this domain is authorized in Firebase Console and try sending the OTP again.';
+      case 'auth/app-not-authorized':
+      case 'auth/unauthorized-domain':
+        return 'This domain is not authorized for Firebase Phone Authentication. Verify Authorized domains in Firebase Console and retry.';
+      case 'auth/timeout':
+        return 'reCAPTCHA verification expired before completing. Click Send Verification OTP to start a fresh check.';
+      case 'auth/internal-error':
+        return 'Unable to initialize Firebase reCAPTCHA security check. Check your connection or browser content blockers and try again.';
       case 'auth/operation-not-allowed':
-        return 'Phone authentication is disabled in Firebase Console. Enable Phone sign-in provider to send OTPs.';
+        return 'Phone authentication is disabled in Firebase Console. Enable the Phone sign-in provider to send OTPs.';
+      case 'auth/billing-not-enabled':
+        return 'Firebase SMS delivery requires billing for live numbers, or an exact E.164 match under Firebase Console Test Phone Numbers (for example, +918208875189).';
       case 'auth/quota-exceeded':
-        return 'Firebase SMS quota exceeded for this project. Try again later or check Firebase Phone Auth quota.';
+        return 'Firebase SMS quota exceeded for this project. Try again later or use an exact Firebase Console Test Phone Number.';
       case 'auth/requires-recent-login':
         return 'For your security, sign out and sign back in before changing your verified mobile number.';
       default:
@@ -251,6 +306,15 @@ export function mapFirebaseAuthError(error: unknown): string {
     }
   }
   if (error instanceof Error) {
+    if (/reCAPTCHA has already been rendered/i.test(error.message)) {
+      return 'Verification security widget was reset cleanly. Click Send Verification OTP to try again.';
+    }
+    if (/reCAPTCHA.*expired/i.test(error.message)) {
+      return 'reCAPTCHA verification expired. Click Send Verification OTP to try again.';
+    }
+    if (/failed to fetch|networkerror/i.test(error.message)) {
+      return 'Network error while contacting verification services. Check your connection and try again.';
+    }
     return error.message;
   }
   return 'An unexpected authentication error occurred.';

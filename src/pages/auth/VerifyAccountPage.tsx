@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { RecaptchaVerifier } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from '@/components/auth/AuthButton';
@@ -10,10 +9,13 @@ import { MobileNumberInput } from '@/components/auth/MobileNumberInput';
 import { useAuth } from '@/context/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
-  clearPhoneRecaptchaVerifier,
+  clearPhoneRecaptchaVerifierForHost,
   confirmFirebasePhoneOtp,
-  createPhoneRecaptchaVerifier,
+  ensurePhoneRecaptchaVerifier,
+  invalidatePhoneRecaptchaVerifierForHost,
+  isRecaptchaRecoverableError,
   mapFirebaseAuthError,
+  RecaptchaLifecycleAbortedError,
   startFirebasePhoneOtp,
 } from '@/services/firebase';
 import {
@@ -75,7 +77,8 @@ export function VerifyAccountPage() {
     message: string;
   } | null>(null);
 
-  const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
+  const [recaptchaHost, setRecaptchaHost] = useState<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
   const phoneHydratedRef = useRef(false);
 
   const emailVerified = Boolean(backendUser?.email_verified);
@@ -109,11 +112,18 @@ export function VerifyAccountPage() {
   }, [otpCooldown]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      clearPhoneRecaptchaVerifier(recaptchaRef.current);
-      recaptchaRef.current = null;
+      mountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!recaptchaHost) return;
+    return () => {
+      clearPhoneRecaptchaVerifierForHost(recaptchaHost);
+    };
+  }, [recaptchaHost]);
 
   const handleResendEmail = async () => {
     if (emailCooldown > 0) return;
@@ -181,20 +191,44 @@ export function VerifyAccountPage() {
       setPhoneInputError(mobileErr);
       return;
     }
-    if (otpCooldown > 0) return;
+    if (otpCooldown > 0 || otpSending) return;
+    if (!recaptchaHost) {
+      setPhoneNotice({
+        tone: 'error',
+        message: 'Verification security container is still initializing. Please try again.',
+      });
+      return;
+    }
 
     const e164Phone = formatE164Phone(countryCode, nationalNumber);
     setOtpSending(true);
     try {
-      // 1. Server-side OTP rate limit & duplicate-number check before sending SMS.
+      // 1. Server-side OTP rate limit & duplicate-number check before invoking Firebase reCAPTCHA/SMS.
       await preparePhoneOtp(e164Phone);
 
-      // 2. Recreate clean Firebase reCAPTCHA verifier and send real SMS OTP.
-      clearPhoneRecaptchaVerifier(recaptchaRef.current);
-      const verifier = createPhoneRecaptchaVerifier(RECAPTCHA_CONTAINER_ID, 'invisible');
-      recaptchaRef.current = verifier;
+      // 2. Reuse the active RecaptchaVerifier for this host container, or initialize/render once.
+      const verifier = await ensurePhoneRecaptchaVerifier(recaptchaHost, {
+        onExpired: () => {
+          if (!mountedRef.current) return;
+          setPhoneNotice({
+            tone: 'error',
+            message:
+              'reCAPTCHA verification expired. Click Send Verification OTP to start a fresh verification check.',
+          });
+        },
+        onError: (widgetError) => {
+          if (!mountedRef.current) return;
+          setPhoneNotice({
+            tone: 'error',
+            message: widgetError
+              ? mapFirebaseAuthError(widgetError)
+              : 'Unable to initialize Firebase reCAPTCHA. Check your network or domain authorization and try again.',
+          });
+        },
+      });
 
       const nextVerificationId = await startFirebasePhoneOtp(e164Phone, verifier);
+      if (!mountedRef.current) return;
       setVerificationId(nextVerificationId);
       setActiveTargetE164(e164Phone);
       setOtpCode('');
@@ -205,14 +239,20 @@ export function VerifyAccountPage() {
         message: `6-digit SMS verification OTP requested for ${e164Phone}.`,
       });
     } catch (err) {
-      clearPhoneRecaptchaVerifier(recaptchaRef.current);
-      recaptchaRef.current = null;
+      if (err instanceof RecaptchaLifecycleAbortedError || !mountedRef.current) {
+        return;
+      }
+      if (isRecaptchaRecoverableError(err)) {
+        invalidatePhoneRecaptchaVerifierForHost(recaptchaHost);
+      }
       setPhoneNotice({
         tone: 'error',
         message: mapFirebaseAuthError(err),
       });
     } finally {
-      setOtpSending(false);
+      if (mountedRef.current) {
+        setOtpSending(false);
+      }
     }
   };
 
@@ -260,8 +300,6 @@ export function VerifyAccountPage() {
       setActiveTargetE164(null);
       setOtpCode('');
       setEditingVerifiedPhone(false);
-      clearPhoneRecaptchaVerifier(recaptchaRef.current);
-      recaptchaRef.current = null;
       setPhoneNotice({
         tone: 'success',
         message: `Mobile number ${
@@ -322,8 +360,6 @@ export function VerifyAccountPage() {
     setPhoneNotice(null);
     setOtpAttempts(0);
     setEditingVerifiedPhone(true);
-    clearPhoneRecaptchaVerifier(recaptchaRef.current);
-    recaptchaRef.current = null;
   };
 
   const handleContinue = () => {
@@ -589,7 +625,11 @@ export function VerifyAccountPage() {
         )}
 
         {/* Dedicated Firebase invisible reCAPTCHA mount node */}
-        <div id={RECAPTCHA_CONTAINER_ID} aria-hidden="true" />
+        <div
+          ref={setRecaptchaHost}
+          id={RECAPTCHA_CONTAINER_ID}
+          aria-hidden="true"
+        />
       </section>
 
       {backendUser?.role === 'GOV_EMPLOYEE' &&
