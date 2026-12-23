@@ -39,7 +39,20 @@ function MapResizeSync({
         { animate: false }
       );
     }, 60);
-    return () => window.clearTimeout(timer);
+
+    const container = map.getContainer();
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ animate: false });
+          })
+        : null;
+    observer?.observe(container);
+
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, [map, isMobile, onMapReady]);
 
   return null;

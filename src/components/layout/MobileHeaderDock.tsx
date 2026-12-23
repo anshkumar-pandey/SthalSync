@@ -18,6 +18,7 @@ interface MobileHeaderDockProps {
   unreadAlerts: boolean;
   onToggleNotifications: () => void;
   onOpenAccount?: () => void;
+  onOpenMenu?: () => void;
 }
 
 const MOBILE_FILTERS: Array<{ id: ZoneFilterId; label: string }> = [
@@ -41,6 +42,7 @@ export function MobileHeaderDock({
   unreadAlerts,
   onToggleNotifications,
   onOpenAccount,
+  onOpenMenu,
 }: MobileHeaderDockProps) {
   const { isDark, toggleTheme } = useTheme();
   const vehicleIconName =
@@ -56,6 +58,16 @@ export function MobileHeaderDock({
     <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant z-30 flex flex-col gap-gutter-sm shrink-0">
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm min-w-0">
+          {onOpenMenu ? (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Open navigation menu"
+              className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface flex items-center justify-center shrink-0 hover:border-primary transition-colors duration-state-change"
+            >
+              <MaterialIcon name="menu" size={20} />
+            </button>
+          ) : null}
           <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center shrink-0">
             <SthalSyncBrandMark size={18} variant="mobile" />
           </div>

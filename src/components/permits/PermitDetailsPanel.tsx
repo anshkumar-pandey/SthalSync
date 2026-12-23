@@ -41,7 +41,7 @@ export function PermitDetailsPanel({
   return (
     <aside
       aria-label="Issued permit inspector"
-      className="w-[410px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 overflow-y-auto"
+      className="w-[300px] lg:w-[360px] xl:w-[410px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 overflow-y-auto"
     >
       <div className="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
         <div className="flex items-center gap-gutter-xs">

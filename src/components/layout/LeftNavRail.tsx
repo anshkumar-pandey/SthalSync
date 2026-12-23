@@ -1,7 +1,14 @@
-import { Link } from 'react-router-dom';
-import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { useMemo } from 'react';
+import {
+  CollapsibleSidebar,
+  MobileNavDrawer,
+  type SidebarBrandConfig,
+  type SidebarNavItem,
+  type SidebarUtilityAction,
+} from '@/components/layout/CollapsibleSidebar';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useAuth } from '@/context/AuthContext';
+import { useSidebarPreference } from '@/hooks/useSidebarPreference';
 import type { NavSectionId } from '@/types/parking';
 import { cn } from '@/utils/cn';
 
@@ -13,7 +20,12 @@ interface LeftNavRailProps {
   onOpenSettings: () => void;
 }
 
-const NAV_ITEMS: Array<{
+interface DriverMobileDrawerProps extends LeftNavRailProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+const DRIVER_NAV_ITEMS: Array<{
   id: NavSectionId;
   label: string;
   to: string;
@@ -25,13 +37,15 @@ const NAV_ITEMS: Array<{
   { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user' },
 ];
 
-export function LeftNavRail({
-  activeSection,
+function useDriverSidebarModel({
   onSelectSection,
   onOpenPermits,
   onOpenAccount,
   onOpenSettings,
-}: LeftNavRailProps) {
+}: Pick<
+  LeftNavRailProps,
+  'onSelectSection' | 'onOpenPermits' | 'onOpenAccount' | 'onOpenSettings'
+>) {
   const { backendUser, firebaseUser, isAuthenticated } = useAuth();
   const displayName =
     backendUser?.full_name || firebaseUser?.displayName || firebaseUser?.email || '';
@@ -44,61 +58,66 @@ export function LeftNavRail({
 
   const handleAccountClick = onOpenAccount ?? onOpenPermits;
 
-  return (
-    <aside
-      aria-label="Primary navigation"
-      className="w-16 shrink-0 min-h-screen border-r border-outline-variant bg-surface-container-lowest flex flex-col items-center justify-between py-gutter-lg z-30"
-    >
-      <div className="flex flex-col items-center gap-gutter-xl">
-        <Link
-          to="/"
-          onClick={() => onSelectSection('explore')}
-          aria-label="SthalSync Home"
-          className="w-10 h-10 rounded bg-surface-container-lowest dark:bg-surface-container border border-outline-variant flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:border-primary transition-colors duration-state-change"
-        >
-          <SthalSyncBrandMark size={26} variant="desktop" />
-        </Link>
+  const brand = useMemo<SidebarBrandConfig>(
+    () => ({
+      to: '/',
+      ariaLabel: 'SthalSync Home',
+      title: 'SthalSync',
+      subtitle: 'NAGPUR DRIVER',
+      iconVariant: 'desktop',
+      brandSurface: 'card',
+      onClick: () => onSelectSection('explore'),
+    }),
+    [onSelectSection]
+  );
 
-        <nav className="flex flex-col items-center gap-gutter-sm">
-          {NAV_ITEMS.map(({ id, label, to, iconName }) => {
-            const active = activeSection === id;
-            return (
-              <Link
-                key={id}
-                to={to}
-                aria-label={label}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => onSelectSection(id)}
-                className={cn(
-                  'w-11 h-11 rounded border flex items-center justify-center transition-colors duration-state-change ease-state-change',
-                  active
-                    ? 'border-transparent bg-primary text-on-primary'
-                    : 'border-transparent text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface'
-                )}
-              >
-                <MaterialIcon name={iconName} size={20} filled={active} />
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+  const items = useMemo<SidebarNavItem[]>(
+    () =>
+      DRIVER_NAV_ITEMS.map(({ id, label, to, iconName }) => ({
+        id,
+        label,
+        to,
+        icon: iconName,
+        onSelect: () => onSelectSection(id),
+      })),
+    [onSelectSection]
+  );
 
-      <div className="flex flex-col items-center gap-gutter-sm">
+  const utilityActions = useMemo<SidebarUtilityAction[]>(
+    () => [
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: 'tune',
+        onClick: onOpenSettings,
+      },
+    ],
+    [onOpenSettings]
+  );
+
+  const renderFooter = (expanded: boolean, closeDrawer?: () => void) => {
+    const accountLabel = isAuthenticated
+      ? displayName || 'Driver Account'
+      : 'Sign In / Driver Account';
+
+    const onTriggerAccount = () => {
+      closeDrawer?.();
+      handleAccountClick?.();
+    };
+
+    if (!expanded) {
+      return (
         <button
           type="button"
-          onClick={onOpenSettings}
-          aria-label="Settings"
-          className="w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change"
-        >
-          <MaterialIcon name="tune" size={20} />
-        </button>
-        <button
-          type="button"
-          onClick={handleAccountClick}
-          aria-label={isAuthenticated ? 'Driver account and reports' : 'Sign in or driver account'}
-          title={isAuthenticated ? displayName || 'Driver Account' : 'Sign In / Driver Account'}
+          onClick={onTriggerAccount}
+          aria-label={
+            isAuthenticated
+              ? 'Driver account and reports'
+              : 'Sign in or driver account'
+          }
+          title={accountLabel}
           className={cn(
-            'w-9 h-9 rounded border font-label text-label-sm flex items-center justify-center transition-colors duration-state-change',
+            'group relative w-10 h-10 rounded border font-label text-label-sm flex items-center justify-center transition-colors duration-state-change',
             isAuthenticated
               ? 'bg-primary/10 border-primary text-primary'
               : 'bg-surface-container-high border-outline-variant text-on-surface hover:border-primary'
@@ -110,7 +129,119 @@ export function LeftNavRail({
             <MaterialIcon name="person" size={18} />
           )}
         </button>
-      </div>
-    </aside>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={onTriggerAccount}
+        aria-label={
+          isAuthenticated
+            ? 'Driver account and reports'
+            : 'Sign in or driver account'
+        }
+        className="w-full flex items-center justify-between gap-2.5 rounded p-1.5 hover:bg-surface-container transition-colors duration-state-change text-left"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={cn(
+              'w-8 h-8 rounded border font-label text-label-sm flex items-center justify-center shrink-0',
+              isAuthenticated
+                ? 'bg-primary/10 border-primary text-primary'
+                : 'bg-surface-container-high border-outline-variant text-on-surface'
+            )}
+          >
+            {isAuthenticated && initials ? (
+              <span>{initials}</span>
+            ) : (
+              <MaterialIcon name="person" size={18} />
+            )}
+          </div>
+          <div className="min-w-0">
+            <span className="font-label text-label-lg text-on-surface block leading-tight truncate">
+              {displayName || 'Driver Account'}
+            </span>
+            <span className="font-mono text-mono-sm text-primary block truncate">
+              {backendUser?.role ?? (isAuthenticated ? 'DRIVER' : 'SIGN IN')}
+            </span>
+          </div>
+        </div>
+        <MaterialIcon
+          name="chevron_right"
+          size={18}
+          className="text-on-surface-variant shrink-0"
+        />
+      </button>
+    );
+  };
+
+  return {
+    brand,
+    items,
+    utilityActions,
+    renderFooter,
+  };
+}
+
+export function LeftNavRail({
+  activeSection,
+  onSelectSection,
+  onOpenPermits,
+  onOpenAccount,
+  onOpenSettings,
+}: LeftNavRailProps) {
+  const { expanded, toggleExpanded } = useSidebarPreference('driver');
+  const { brand, items, utilityActions, renderFooter } = useDriverSidebarModel({
+    onSelectSection,
+    onOpenPermits,
+    onOpenAccount,
+    onOpenSettings,
+  });
+
+  return (
+    <CollapsibleSidebar
+      ariaLabel="Primary navigation"
+      expanded={expanded}
+      onToggleExpand={toggleExpanded}
+      brand={brand}
+      sectionHeading="NAVIGATION"
+      items={items}
+      activeId={activeSection}
+      utilityActions={utilityActions}
+      footerSlot={(isExpanded) => renderFooter(isExpanded)}
+      containerClassName="bg-surface-container-lowest"
+    />
+  );
+}
+
+export function DriverMobileDrawer({
+  open,
+  onClose,
+  activeSection,
+  onSelectSection,
+  onOpenPermits,
+  onOpenAccount,
+  onOpenSettings,
+}: DriverMobileDrawerProps) {
+  const { brand, items, utilityActions, renderFooter } = useDriverSidebarModel({
+    onSelectSection,
+    onOpenPermits,
+    onOpenAccount,
+    onOpenSettings,
+  });
+
+  return (
+    <MobileNavDrawer
+      open={open}
+      onClose={onClose}
+      ariaLabel="Mobile driver navigation drawer"
+      brand={brand}
+      sectionHeading="NAVIGATION"
+      items={items}
+      activeId={activeSection}
+      utilityActions={utilityActions}
+      footerSlot={renderFooter(true, onClose)}
+    />
   );
 }

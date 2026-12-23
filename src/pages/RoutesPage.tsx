@@ -3,7 +3,7 @@ import type L from 'leaflet';
 import { useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
-import { LeftNavRail } from '@/components/layout/LeftNavRail';
+import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { NagpurMap } from '@/components/map/NagpurMap';
 import { MaterialIcon } from '@/components/MaterialIcon';
@@ -55,7 +55,7 @@ const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
 
 export function RoutesPage() {
   const navigate = useNavigate();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
   const mapRef = useRef<L.Map | null>(null);
   const mobileDestRef = useRef<HTMLDivElement | null>(null);
@@ -122,6 +122,7 @@ export function RoutesPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [permitsOpen, setPermitsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const effectiveOrigin: LatLngTuple = useMemo(
     () => userLocation ?? DESKTOP_MAP_CENTER,
@@ -345,7 +346,7 @@ export function RoutesPage() {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen lg:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
           <LeftNavRail
             activeSection={permitsOpen ? 'permits' : 'routes'}
             onSelectSection={() => {}}
@@ -356,13 +357,13 @@ export function RoutesPage() {
 
           <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
             {/* Top Contextual Telemetry Header */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg z-20">
-              <div className="flex items-center gap-gutter-lg shrink-0">
+            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+              <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
                 <div className="flex items-baseline gap-gutter-sm">
                   <span className="font-headline text-headline-md text-on-surface tracking-tight">
                     SthalSync
                   </span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant">
+                  <span className="hidden lg:inline font-mono text-mono-sm text-on-surface-variant">
                     URBAN INTEL
                   </span>
                 </div>
@@ -618,6 +619,15 @@ export function RoutesPage() {
           <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant z-30 shrink-0 flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  aria-label="Open navigation menu"
+                  aria-expanded={mobileDrawerOpen}
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface flex items-center justify-center shrink-0 hover:border-primary transition-colors duration-state-change"
+                >
+                  <MaterialIcon name="menu" size={20} />
+                </button>
                 <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center shrink-0">
                   <SthalSyncBrandMark size={18} variant="mobile" />
                 </div>
@@ -897,6 +907,18 @@ export function RoutesPage() {
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
       />
+
+      {isMobile ? (
+        <DriverMobileDrawer
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          activeSection={permitsOpen ? 'permits' : 'routes'}
+          onSelectSection={() => {}}
+          onOpenPermits={() => setPermitsOpen(true)}
+          onOpenAccount={() => setAccountOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : null}
 
       <ToastBanner message={toastMessage} onDismiss={dismissToast} />
     </>

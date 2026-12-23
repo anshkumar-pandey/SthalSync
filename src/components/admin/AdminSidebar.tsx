@@ -1,16 +1,28 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  CollapsibleSidebar,
+  MobileNavDrawer,
+  type SidebarBrandConfig,
+  type SidebarNavItem,
+  type SidebarUtilityAction,
+} from '@/components/layout/CollapsibleSidebar';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { useAuth } from '@/context/AuthContext';
 import { NAGPUR_COORDS_FULL } from '@/data/nagpurCartography';
+import { useSidebarPreference } from '@/hooks/useSidebarPreference';
 import type { AdminSectionId } from '@/types/admin';
-import { cn } from '@/utils/cn';
 
 interface AdminSidebarProps {
   activeSection: AdminSectionId;
   activeReportCount: number;
   pendingEmployeeCount: number;
   onOpenSettings: () => void;
+}
+
+interface AdminMobileDrawerProps extends AdminSidebarProps {
+  open: boolean;
+  onClose: () => void;
 }
 
 const ADMIN_NAV: Array<{
@@ -43,12 +55,23 @@ const ADMIN_NAV: Array<{
   },
 ];
 
-export function AdminSidebar({
-  activeSection,
+const ADMIN_BRAND: SidebarBrandConfig = {
+  to: '/admin/overview',
+  ariaLabel: 'SthalSync Admin Console Home',
+  title: 'SthalSync',
+  subtitle: 'NAGPUR OPS',
+  iconVariant: 'desktop',
+  brandSurface: 'primary',
+};
+
+function useAdminSidebarModel({
   activeReportCount,
   pendingEmployeeCount,
   onOpenSettings,
-}: AdminSidebarProps) {
+}: Pick<
+  AdminSidebarProps,
+  'activeReportCount' | 'pendingEmployeeCount' | 'onOpenSettings'
+>) {
   const { backendUser, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -63,94 +86,68 @@ export function AdminSidebar({
       .join('') || 'OP';
   const roleLabel = backendUser?.role ?? 'VERIFIED';
 
+  const items = useMemo<SidebarNavItem[]>(
+    () =>
+      ADMIN_NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => ({
+        id: item.id,
+        label: item.label,
+        to: item.to,
+        icon: item.icon,
+        badgeCount:
+          item.id === 'reports'
+            ? activeReportCount
+            : item.id === 'governance'
+              ? pendingEmployeeCount
+              : null,
+      })),
+    [activeReportCount, isAdmin, pendingEmployeeCount]
+  );
+
+  const utilityActions = useMemo<SidebarUtilityAction[]>(
+    () => [
+      {
+        id: 'theme-display',
+        label: 'Theme & Display',
+        icon: 'tune',
+        onClick: onOpenSettings,
+      },
+    ],
+    [onOpenSettings]
+  );
+
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
   };
 
-  return (
-    <aside
-      aria-label="Admin navigation"
-      className="w-60 shrink-0 min-h-screen border-r border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex flex-col justify-between z-30"
-    >
-      <div className="flex flex-col">
-        {/* Brand Lockup */}
-        <div className="px-5 py-4 border-b border-outline-variant flex items-center gap-3">
-          <Link
-            to="/admin/overview"
-            className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            aria-label="SthalSync Admin Console Home"
+  const renderFooter = (expanded: boolean) => {
+    if (!expanded) {
+      return (
+        <>
+          <div
+            title={`${displayName} (${roleLabel})`}
+            aria-label={`${displayName} (${roleLabel})`}
+            className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-mono text-mono-sm"
           >
-            <SthalSyncBrandMark size={20} variant="desktop" />
-          </Link>
-          <div>
-            <span className="font-headline text-headline-md text-on-surface block leading-none">
-              SthalSync
-            </span>
-            <span className="font-mono text-mono-sm text-primary">
-              NAGPUR OPS
-            </span>
+            {initials}
           </div>
-        </div>
-
-        {/* Primary Admin Links */}
-        <nav className="p-3 flex flex-col gap-1">
-          {ADMIN_NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
-            const active = activeSection === item.id;
-            const badgeCount =
-              item.id === 'reports'
-                ? activeReportCount
-                : item.id === 'governance'
-                  ? pendingEmployeeCount
-                  : null;
-
-            return (
-              <Link
-                key={item.id}
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'min-h-10 px-3 rounded flex items-center justify-between gap-2 font-label text-label-lg transition-colors duration-state-change',
-                  active
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-                )}
-              >
-                <span className="flex items-center gap-2.5">
-                  <MaterialIcon name={item.icon} size={18} filled={active} />
-                  <span>{item.label}</span>
-                </span>
-                {badgeCount !== null && badgeCount > 0 ? (
-                  <span
-                    className={cn(
-                      'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border tabular-nums',
-                      active
-                        ? 'bg-on-primary/15 border-on-primary/30 text-on-primary'
-                        : 'bg-surface-container border-outline-variant text-on-surface'
-                    )}
-                  >
-                    {badgeCount}
-                  </span>
-                ) : null}
-              </Link>
-            );
-          })}
-
           <button
             type="button"
-            onClick={onOpenSettings}
-            className="min-h-10 px-3 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-between gap-2 font-label text-label-lg transition-colors duration-state-change text-left"
+            onClick={() => {
+              void handleLogout();
+            }}
+            aria-label="Sign out"
+            title="Sign out"
+            className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
           >
-            <span className="flex items-center gap-2.5">
-              <MaterialIcon name="tune" size={18} />
-              <span>Theme &amp; Display</span>
-            </span>
+            <MaterialIcon name="logout" size={16} />
           </button>
-        </nav>
-      </div>
+        </>
+      );
+    }
 
-      {/* Bottom Authenticated Operator Block */}
-      <div className="p-4 border-t border-outline-variant flex flex-col gap-2 bg-surface-container dark:bg-surface-container-low">
+    return (
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">
@@ -160,7 +157,7 @@ export function AdminSidebar({
               <span className="font-label text-label-lg text-on-surface block leading-tight truncate">
                 {displayName}
               </span>
-              <span className="font-mono text-mono-sm text-primary block">
+              <span className="font-mono text-mono-sm text-primary block truncate">
                 {roleLabel}
               </span>
             </div>
@@ -181,6 +178,69 @@ export function AdminSidebar({
           {NAGPUR_COORDS_FULL}
         </span>
       </div>
-    </aside>
+    );
+  };
+
+  return {
+    items,
+    utilityActions,
+    renderFooter,
+  };
+}
+
+export function AdminSidebar({
+  activeSection,
+  activeReportCount,
+  pendingEmployeeCount,
+  onOpenSettings,
+}: AdminSidebarProps) {
+  const { expanded, toggleExpanded } = useSidebarPreference('admin');
+  const { items, utilityActions, renderFooter } = useAdminSidebarModel({
+    activeReportCount,
+    pendingEmployeeCount,
+    onOpenSettings,
+  });
+
+  return (
+    <CollapsibleSidebar
+      ariaLabel="Admin navigation"
+      expanded={expanded}
+      onToggleExpand={toggleExpanded}
+      brand={ADMIN_BRAND}
+      sectionHeading="OPERATIONS"
+      items={items}
+      activeId={activeSection}
+      utilityActions={utilityActions}
+      footerSlot={renderFooter}
+    />
+  );
+}
+
+export function AdminMobileDrawer({
+  open,
+  onClose,
+  activeSection,
+  activeReportCount,
+  pendingEmployeeCount,
+  onOpenSettings,
+}: AdminMobileDrawerProps) {
+  const { items, utilityActions, renderFooter } = useAdminSidebarModel({
+    activeReportCount,
+    pendingEmployeeCount,
+    onOpenSettings,
+  });
+
+  return (
+    <MobileNavDrawer
+      open={open}
+      onClose={onClose}
+      ariaLabel="Mobile admin navigation drawer"
+      brand={ADMIN_BRAND}
+      sectionHeading="OPERATIONS"
+      items={items}
+      activeId={activeSection}
+      utilityActions={utilityActions}
+      footerSlot={renderFooter(true)}
+    />
   );
 }

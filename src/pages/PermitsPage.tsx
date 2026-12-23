@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
-import { LeftNavRail } from '@/components/layout/LeftNavRail';
+import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import {
@@ -37,7 +37,7 @@ const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
 ];
 
 export function PermitsPage() {
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktop = useMediaQuery('(min-width: 768px)');
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const { isAuthenticated, isProfileRegistered, backendUser } = useAuth();
@@ -82,6 +82,7 @@ export function PermitsPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const loadPermitsData = useCallback(async () => {
     setLoading(true);
@@ -210,7 +211,7 @@ export function PermitsPage() {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen lg:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
           <LeftNavRail
             activeSection="permits"
             onSelectSection={() => {}}
@@ -221,7 +222,7 @@ export function PermitsPage() {
 
           <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
             {/* Top Search & Telemetry Bar */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
               <div className="flex items-center gap-gutter-md flex-1 max-w-2xl">
                 <div className="relative flex-1 max-w-md">
                   <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
@@ -499,6 +500,15 @@ export function PermitsPage() {
           <header className="shrink-0 border-b border-outline-variant bg-surface-container-lowest px-gutter-md pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-xs z-20">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-gutter-xs min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  aria-label="Open navigation menu"
+                  aria-expanded={mobileDrawerOpen}
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface flex items-center justify-center shrink-0 hover:border-primary transition-colors duration-state-change"
+                >
+                  <MaterialIcon name="menu" size={20} />
+                </button>
                 <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center shrink-0">
                   <SthalSyncBrandMark size={18} variant="mobile" />
                 </div>
@@ -742,6 +752,17 @@ export function PermitsPage() {
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
       />
+      {!isDesktop ? (
+        <DriverMobileDrawer
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          activeSection="permits"
+          onSelectSection={() => {}}
+          onOpenPermits={() => setWalletOpen(true)}
+          onOpenAccount={() => setAccountOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : null}
       <ToastBanner message={toastMessage} onDismiss={dismissToast} />
     </>
   );

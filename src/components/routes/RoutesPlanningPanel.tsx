@@ -83,7 +83,7 @@ export function RoutesPlanningPanel({
   return (
     <section
       aria-label="Route planning and alternatives"
-      className="w-[460px] shrink-0 border-r border-outline-variant bg-surface flex flex-col min-h-0"
+      className="w-[310px] lg:w-[390px] xl:w-[460px] shrink-0 border-r border-outline-variant bg-surface flex flex-col min-h-0"
     >
       {/* Top Planner Form */}
       <div className="px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-gutter-md shrink-0">

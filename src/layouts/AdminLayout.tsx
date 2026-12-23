@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { AdminMobileNav } from '@/components/admin/AdminMobileNav';
-import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { AdminMobileDrawer, AdminSidebar } from '@/components/admin/AdminSidebar';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { SettingsModal, ToastBanner } from '@/components/Overlays';
 import { useAdmin } from '@/context/AdminContext';
@@ -43,7 +43,7 @@ export function AdminLayout({
   hideNotificationsOnMobile = false,
   children,
 }: AdminLayoutProps) {
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktopOrTablet = useMediaQuery('(min-width: 768px)');
   const { isDark, toggleTheme } = useTheme();
   const { backendUser, logout } = useAuth();
   const navigate = useNavigate();
@@ -67,6 +67,7 @@ export function AdminLayout({
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const wardOptions = useMemo(() => {
     const unique = Array.from(new Set(zones.map((z) => z.localityShort))).sort();
@@ -126,7 +127,7 @@ export function AdminLayout({
 
   return (
     <>
-      {isDesktop ? (
+      {isDesktopOrTablet ? (
         <div className="min-h-screen w-full flex bg-surface text-on-surface overflow-x-hidden">
           <AdminSidebar
             activeSection={activeSection}
@@ -136,8 +137,8 @@ export function AdminLayout({
           />
 
           <div className="flex-1 min-w-0 flex flex-col">
-            <header className="px-6 py-3.5 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex items-center justify-between gap-4 relative z-20">
-              <div>
+            <header className="px-4 lg:px-6 py-3.5 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex items-center justify-between gap-3 flex-wrap relative z-20">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className="font-headline text-headline-md text-on-surface">
                     {title}
@@ -245,19 +246,30 @@ export function AdminLayout({
         <div className="h-[100dvh] w-full flex flex-col bg-surface text-on-surface overflow-hidden">
           <header className="px-4 pt-4 pb-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex flex-col gap-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
-              <Link to="/admin/overview" className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
-                  <SthalSyncBrandMark size={16} variant="mobile" />
-                </div>
-                <div>
-                  <span className="font-label text-label-lg text-on-surface block leading-none">
-                    SthalSync Ops
-                  </span>
-                  <span className="font-mono text-mono-sm text-primary">
-                    NAGPUR · {backendUser?.role ?? 'AUTH'}
-                  </span>
-                </div>
-              </Link>
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  aria-label="Open navigation menu"
+                  aria-expanded={mobileDrawerOpen}
+                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center shrink-0 hover:border-primary transition-colors duration-state-change"
+                >
+                  <MaterialIcon name="menu" size={20} />
+                </button>
+                <Link to="/admin/overview" className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <SthalSyncBrandMark size={16} variant="mobile" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-label text-label-lg text-on-surface block leading-none truncate">
+                      SthalSync Ops
+                    </span>
+                    <span className="font-mono text-mono-sm text-primary block truncate">
+                      NAGPUR · {backendUser?.role ?? 'AUTH'}
+                    </span>
+                  </div>
+                </Link>
+              </div>
 
               <div className="flex items-center gap-1.5">
                 <button
@@ -395,6 +407,17 @@ export function AdminLayout({
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
       />
+
+      {!isDesktopOrTablet ? (
+        <AdminMobileDrawer
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          activeSection={activeSection}
+          activeReportCount={openReportCount}
+          pendingEmployeeCount={pendingEmployeeCount}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : null}
 
       <ToastBanner message={toastMessage} onDismiss={dismissAdminToast} />
     </>

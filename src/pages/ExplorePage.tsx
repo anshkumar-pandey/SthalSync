@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type L from 'leaflet';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
-import { LeftNavRail } from '@/components/layout/LeftNavRail';
+import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { MobileHeaderDock } from '@/components/layout/MobileHeaderDock';
 import { TopTelemetryHeader } from '@/components/layout/TopTelemetryHeader';
@@ -37,7 +37,7 @@ interface ExplorePageProps {
 }
 
 export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
   const mapRef = useRef<L.Map | null>(null);
   const { isProfileRegistered } = useAuth();
@@ -46,6 +46,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [permitsOpen, setPermitsOpen] = useState(initialSection === 'permits');
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [reportZone, setReportZone] = useState<ParkingZone | null>(null);
 
   const {
@@ -186,7 +187,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen lg:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
           <LeftNavRail
             activeSection={activeSection}
             onSelectSection={setActiveSection}
@@ -281,6 +282,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
             unreadAlerts={unreadAlerts}
             onToggleNotifications={handleToggleNotifications}
             onOpenAccount={() => setAccountOpen(true)}
+            onOpenMenu={() => setMobileDrawerOpen(true)}
           />
 
           <main className="flex-1 relative bg-surface-container-low dark:bg-surface-container-lowest min-h-[260px] overflow-hidden">
@@ -365,6 +367,18 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
       />
+
+      {isMobile ? (
+        <DriverMobileDrawer
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          activeSection={activeSection}
+          onSelectSection={setActiveSection}
+          onOpenPermits={() => setPermitsOpen(true)}
+          onOpenAccount={() => setAccountOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : null}
 
       <ToastBanner
         message={toastMessage}

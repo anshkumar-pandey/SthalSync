@@ -36,14 +36,14 @@ export function TopTelemetryHeader({
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-gutter-xl flex items-center justify-between gap-gutter-lg z-30 relative">
+    <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative">
       {/* Brand Wordmark + Contextual Location */}
-      <div className="flex items-center gap-gutter-lg shrink-0">
+      <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
         <div className="flex items-baseline gap-gutter-sm">
           <span className="font-headline text-headline-md text-on-surface tracking-tight">
             SthalSync
           </span>
-          <span className="font-mono text-mono-sm text-on-surface-variant">
+          <span className="hidden lg:inline font-mono text-mono-sm text-on-surface-variant">
             URBAN INTEL
           </span>
         </div>

@@ -68,7 +68,7 @@ export function ZoneInspectorPanel({
   return (
     <aside
       aria-label="Nagpur parking discovery and zone details"
-      className="w-[400px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 z-20"
+      className="w-[300px] lg:w-[360px] xl:w-[400px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 z-20"
     >
       {/* Contextual Selected Zone Detail Drawer */}
       {loading && totalCatalogCount === 0 ? (
