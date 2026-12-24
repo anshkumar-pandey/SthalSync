@@ -21,10 +21,10 @@ export function AuthInlineNotice({
       role={isError ? 'alert' : 'status'}
       className={
         isError
-          ? 'rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
+          ? 'rounded-xl border border-restricted/50 bg-restricted-container/75 text-on-restricted-container px-3.5 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
           : isSuccess
-            ? 'rounded border border-available bg-available-container/70 text-on-available-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
-            : 'rounded border border-unknown/40 bg-unknown-container/70 text-on-unknown-container px-3 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
+            ? 'rounded-xl border border-available/45 bg-available-container/75 text-on-available-container px-3.5 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
+            : 'rounded-xl border border-info/40 bg-info-container/75 text-on-info-container px-3.5 py-2.5 flex items-start justify-between gap-2 animate-surface-enter'
       }
     >
       <div className="flex items-start gap-2 min-w-0">
@@ -77,10 +77,10 @@ export function AuthConfirmationPanel({
   return (
     <div
       role="status"
-      className="rounded border border-primary/40 bg-surface-container-low dark:bg-surface-container-lowest/90 p-5 sm:p-6 flex flex-col gap-4 animate-surface-enter"
+      className="rounded-xl border border-primary/35 bg-surface-container-low/85 dark:bg-surface-container-lowest/85 backdrop-blur-md p-5 sm:p-6 flex flex-col gap-4 animate-surface-enter"
     >
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
           <MaterialIcon name={iconName} size={22} />
         </div>
         <div>
@@ -93,7 +93,7 @@ export function AuthConfirmationPanel({
         </div>
       </div>
 
-      <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface p-3.5 flex flex-col gap-2">
+      <div className="rounded-xl border border-outline-variant bg-surface-container-lowest/90 dark:bg-surface/80 p-3.5 flex flex-col gap-2">
         <p className="font-body text-body-sm text-on-surface">{description}</p>
         {profileValue ? (
           <div className="pt-2 border-t border-outline-variant flex items-center justify-between gap-2">

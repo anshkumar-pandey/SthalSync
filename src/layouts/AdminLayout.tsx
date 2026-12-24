@@ -7,7 +7,8 @@ import { MaterialIcon } from '@/components/MaterialIcon';
 import { SettingsModal, ToastBanner } from '@/components/Overlays';
 import { useAdmin } from '@/context/AdminContext';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { AdminSectionId } from '@/types/admin';
 
@@ -44,7 +45,6 @@ export function AdminLayout({
   children,
 }: AdminLayoutProps) {
   const isDesktopOrTablet = useMediaQuery('(min-width: 768px)');
-  const { isDark, toggleTheme } = useTheme();
   const { backendUser, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -128,7 +128,8 @@ export function AdminLayout({
   return (
     <>
       {isDesktopOrTablet ? (
-        <div className="min-h-screen w-full flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="relative min-h-screen w-full flex bg-surface text-on-surface overflow-x-hidden">
+      <AuroraBackdrop intensity="subtle" />
           <AdminSidebar
             activeSection={activeSection}
             activeReportCount={openReportCount}
@@ -137,7 +138,7 @@ export function AdminLayout({
           />
 
           <div className="flex-1 min-w-0 flex flex-col">
-            <header className="px-4 lg:px-6 py-3.5 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex items-center justify-between gap-3 flex-wrap relative z-20">
+            <header className="px-4 lg:px-6 py-3.5 border-b border-outline-variant bg-surface-container-low/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl flex items-center justify-between gap-3 flex-wrap relative z-20">
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className="font-headline text-headline-md text-on-surface">
@@ -209,30 +210,17 @@ export function AdminLayout({
                   onClick={handleToggleNotifications}
                   aria-label="Notification centre"
                   aria-expanded={notificationsOpen}
-                  className="relative w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change"
+                  className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/90 text-on-surface flex items-center justify-center hover:border-amber-accent/60 transition-colors duration-state-change"
                 >
                   <MaterialIcon name="notifications" size={18} />
                   {unreadNotifications > 0 ? (
-                    <span className="font-mono text-mono-sm absolute -top-1.5 -right-1.5 px-1 rounded-sm bg-primary text-on-primary tabular-nums leading-tight">
+                    <span className="font-mono text-mono-sm absolute -top-1.5 -right-1.5 px-1.5 rounded-full bg-amber-accent text-on-amber tabular-nums leading-tight shadow-sm">
                       {unreadNotifications}
                     </span>
                   ) : null}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={18}
-                  />
-                </button>
+                <ThemeModeSelector variant="pill" />
               </div>
             </header>
 
@@ -302,20 +290,7 @@ export function AdminLayout({
                   </button>
                 ) : null}
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={18}
-                  />
-                </button>
+                <ThemeModeSelector variant="compact" />
 
                 <button
                   type="button"

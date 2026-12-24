@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Mobile Navigation Open (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-background text-dark-on-background font-body antialiased overflow-x-hidden">
+
+  <!-- Ambient Aurora & Nag River Backdrop -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-emerald/20 blur-3xl"></div>
+    <div class="absolute top-64 -right-24 w-72 h-72 rounded-full bg-brand-blue/15 blur-3xl"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 390 844" fill="none" preserveAspectRatio="none">
+      <path d="M-30 180 C 120 120, 240 260, 420 190" stroke="#10D6A0" stroke-width="1.5" stroke-dasharray="6 6"/>
+    </svg>
+  </div>
+
+  <!-- Compact Floating Mobile Navigation + Open Glass Dropdown -->
+  <header class="fixed top-gutter-md inset-x-0 z-50 px-gutter-md">
+    <nav aria-label="Mobile Navigation" class="w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-low/85 backdrop-blur-xl border border-dark-outline-variant shadow-lg">
+      <a href="#home" class="flex items-center gap-gutter-sm">
+        <span class="w-8 h-8 rounded-full bg-brand-emerald/20 border border-brand-emerald/50 flex items-center justify-center text-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_parking</span>
+        </span>
+        <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">SthalSync</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Dark theme active" class="w-10 h-10 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Close navigation menu" aria-expanded="true" class="w-10 h-10 rounded-full bg-brand-emerald/20 border border-brand-emerald/50 flex items-center justify-center text-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Open Rounded Glass Dropdown Menu -->
+    <div role="dialog" aria-label="Navigation Menu" class="mt-gutter-sm p-gutter-md rounded-xl bg-dark-surface-container-low/95 backdrop-blur-xl border border-dark-outline-variant shadow-2xl flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <a href="#home" class="min-h-[44px] px-gutter-md py-gutter-sm rounded-lg bg-brand-emerald/15 border border-brand-emerald/40 flex items-center justify-between font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">
+          <span>Home</span>
+          <span class="w-2 h-2 rounded-full bg-brand-emerald" aria-hidden="true"></span>
+        </a>
+        <a href="#features" class="min-h-[44px] px-gutter-md py-gutter-sm rounded-lg flex items-center font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container" data-design-text-token="label-lg">Features</a>
+        <a href="#how-it-works" class="min-h-[44px] px-gutter-md py-gutter-sm rounded-lg flex items-center font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container" data-design-text-token="label-lg">How It Works</a>
+        <a href="#why-sthalsync" class="min-h-[44px] px-gutter-md py-gutter-sm rounded-lg flex items-center font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container" data-design-text-token="label-lg">Why SthalSync</a>
+        <a href="#contact" class="min-h-[44px] px-gutter-md py-gutter-sm rounded-lg flex items-center font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container" data-design-text-token="label-lg">Contact</a>
+      </div>
+
+      <!-- Theme Selector inside Mobile Menu -->
+      <div class="pt-gutter-sm border-t border-dark-outline-variant flex items-center justify-between">
+        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Appearance</span>
+        <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Theme selector">
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Light</button>
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-brand-emerald/20 border border-brand-emerald/40 font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">Dark</button>
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">System</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <a href="#home" class="min-h-[44px] inline-flex items-center justify-center rounded-full border border-dark-outline-variant font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Sign In</a>
+        <a href="#home" class="min-h-[44px] inline-flex items-center justify-center rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg" data-design-text-token="label-lg">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dimmed Hero Content Behind Open Navigation -->
+  <main class="relative z-10 px-gutter-md pt-24 pb-section-sm flex flex-col gap-gutter-md opacity-35 pointer-events-none" aria-hidden="true">
+    <span class="inline-flex w-fit items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-low/80 border border-dark-outline-variant">
+      <span class="material-symbols-outlined text-title-md text-dark-primary">location_on</span>
+      <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Nagpur City</span>
+    </span>
+    <h1 class="font-display text-display-lg-mobile text-dark-on-surface" data-design-text-token="display-lg-mobile">
+      Find. Park. Move.<br>Smarter in Nagpur.
+    </h1>
+    <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+      A unified urban parking discovery, route navigation, and operational management platform built for Nagpur's streets and civic zones.
+    </p>
+  </main>
+
+</body>
+</html>

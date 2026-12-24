@@ -1,7 +1,7 @@
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { CommandSearch } from '@/components/CommandSearch';
 import { MaterialIcon } from '@/components/MaterialIcon';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import type { GoogleSelectedPlace } from '@/services/googlePlaces';
 import type { ParkingZone, VehicleMode, ZoneFilterId } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -47,7 +47,6 @@ export function MobileHeaderDock({
   onOpenAccount,
   onOpenMenu,
 }: MobileHeaderDockProps) {
-  const { isDark, toggleTheme } = useTheme();
   const vehicleIconName =
     vehicleMode === 'bike'
       ? 'two_wheeler'
@@ -58,7 +57,7 @@ export function MobileHeaderDock({
     vehicleMode === 'bike' ? '2W' : vehicleMode === 'ev' ? 'EV' : '4W';
 
   return (
-    <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant z-30 flex flex-col gap-gutter-sm shrink-0">
+    <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl border-b border-outline-variant z-30 flex flex-col gap-gutter-sm shrink-0">
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm min-w-0">
           {onOpenMenu ? (
@@ -89,27 +88,19 @@ export function MobileHeaderDock({
             type="button"
             onClick={onCycleVehicle}
             aria-label={`Vehicle type: ${vehicleLabel}`}
-            className="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-primary font-label text-label-sm"
+            className="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 text-primary font-label text-label-sm"
           >
             <MaterialIcon name={vehicleIconName} size={16} />
             <span>{vehicleLabel}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-pressed={isDark}
-            className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
-          >
-            <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
-          </button>
+          <ThemeModeSelector variant="compact" />
 
           <button
             type="button"
             onClick={onToggleNotifications}
             aria-label="Notifications"
-            className="relative w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
+            className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-on-surface flex items-center justify-center"
           >
             <MaterialIcon name="notifications" size={18} />
             {unreadAlerts ? (
@@ -122,7 +113,7 @@ export function MobileHeaderDock({
               type="button"
               onClick={onOpenAccount}
               aria-label="Driver account and reports"
-              className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary flex items-center justify-center"
+              className="w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-primary flex items-center justify-center"
             >
               <MaterialIcon name="person" size={18} />
             </button>

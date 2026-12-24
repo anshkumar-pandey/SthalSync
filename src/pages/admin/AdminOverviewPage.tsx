@@ -225,8 +225,8 @@ export function AdminOverviewPage() {
             aria-label="Nagpur operations map and zone inspector"
             className="grid grid-cols-12 gap-5"
           >
-            <div className="col-span-8 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-3">
+            <div className="col-span-8 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md overflow-hidden flex flex-col shadow-sm">
+              <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low/85 dark:bg-surface-container/85 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <MaterialIcon
                     name="satellite_alt"

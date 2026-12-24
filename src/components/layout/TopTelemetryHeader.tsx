@@ -1,6 +1,6 @@
 import { CommandSearch } from '@/components/CommandSearch';
 import { MaterialIcon } from '@/components/MaterialIcon';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import type { GoogleSelectedPlace } from '@/services/googlePlaces';
 import type { ParkingZone, VehicleMode } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -36,10 +36,8 @@ export function TopTelemetryHeader({
   unreadAlerts,
   onToggleNotifications,
 }: TopTelemetryHeaderProps) {
-  const { isDark, toggleTheme } = useTheme();
-
   return (
-    <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative">
+    <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative">
       {/* Brand Wordmark + Contextual Location */}
       <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
         <div className="flex items-baseline gap-gutter-sm">
@@ -78,7 +76,7 @@ export function TopTelemetryHeader({
         <div
           role="group"
           aria-label="Vehicle type"
-          className="inline-flex rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-0.5"
+          className="inline-flex rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 p-0.5"
         >
           {VEHICLES.map(({ id, label, iconName }) => {
             const active = vehicleMode === id;
@@ -89,9 +87,9 @@ export function TopTelemetryHeader({
                 aria-pressed={active}
                 onClick={() => onVehicleChange(id)}
                 className={cn(
-                  'inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                  'inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-lg font-label text-label-sm transition-colors duration-state-change',
                   active
-                    ? 'bg-surface-container-lowest dark:bg-surface-container-highest text-primary border border-outline-variant'
+                    ? 'bg-surface-container-lowest dark:bg-surface-container-highest text-primary border border-card-border shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface border border-transparent'
                 )}
               >
@@ -102,21 +100,13 @@ export function TopTelemetryHeader({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          aria-pressed={isDark}
-          className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
-        >
-          <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
-        </button>
+        <ThemeModeSelector variant="pill" />
 
         <button
           type="button"
           onClick={onToggleNotifications}
           aria-label="Notifications"
-          className="relative w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
+          className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-on-surface hover:border-border-hover flex items-center justify-center transition-colors duration-state-change"
         >
           <MaterialIcon name="notifications" size={18} />
           {unreadAlerts ? (

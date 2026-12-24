@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import {
   CollapsibleSidebar,
   MobileNavDrawer,
+  type SidebarAccentTone,
   type SidebarBrandConfig,
   type SidebarNavItem,
   type SidebarUtilityAction,
@@ -30,11 +31,12 @@ const DRIVER_NAV_ITEMS: Array<{
   label: string;
   to: string;
   iconName: string;
+  tone: SidebarAccentTone;
 }> = [
-  { id: 'explore', label: 'Explore map', to: '/explore', iconName: 'explore' },
-  { id: 'saved', label: 'Saved bays', to: '/saved', iconName: 'bookmark' },
-  { id: 'routes', label: 'Active routes', to: '/routes', iconName: 'alt_route' },
-  { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user' },
+  { id: 'explore', label: 'Explore map', to: '/explore', iconName: 'explore', tone: 'emerald' },
+  { id: 'saved', label: 'Saved bays', to: '/saved', iconName: 'bookmark', tone: 'violet' },
+  { id: 'routes', label: 'Active routes', to: '/routes', iconName: 'alt_route', tone: 'info' },
+  { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user', tone: 'amber' },
 ];
 
 function useDriverSidebarModel({
@@ -73,11 +75,12 @@ function useDriverSidebarModel({
 
   const items = useMemo<SidebarNavItem[]>(
     () =>
-      DRIVER_NAV_ITEMS.map(({ id, label, to, iconName }) => ({
+      DRIVER_NAV_ITEMS.map(({ id, label, to, iconName, tone }) => ({
         id,
         label,
         to,
         icon: iconName,
+        tone,
         onSelect: () => onSelectSection(id),
       })),
     [onSelectSection]

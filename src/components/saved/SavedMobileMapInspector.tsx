@@ -61,7 +61,7 @@ export function SavedMobileMapInspector({
           type="button"
           onClick={() => onRemoveBookmark(zone.id)}
           aria-label={`Remove ${zone.title} bookmark`}
-          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-primary flex items-center justify-center shrink-0 transition-colors duration-state-change"
+          className="w-9 h-9 rounded-xl border border-violet-accent/35 bg-violet-container/60 text-on-violet-container flex items-center justify-center shrink-0 transition-colors duration-state-change"
         >
           <MaterialIcon name="bookmark" size={18} filled />
         </button>
@@ -70,7 +70,7 @@ export function SavedMobileMapInspector({
       <button
         type="button"
         onClick={() => onNavigate(zone)}
-        className="w-full inline-flex items-center justify-center gap-1 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+        className="w-full inline-flex items-center justify-center gap-1 px-gutter-md py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
       >
         <MaterialIcon name="navigation" size={18} />
         <span>Navigate to Bay</span>

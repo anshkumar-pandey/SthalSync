@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { isWithinNagpurBounds } from '@/data/nagpurCartography';
 import type { LatLngTuple, ParkingZone, TelemetryAlert } from '@/types/parking';
-import { cn } from '@/utils/cn';
 
 export function ToastBanner({
   message,
@@ -20,7 +20,7 @@ export function ToastBanner({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-16 left-4 right-4 lg:right-auto lg:left-20 z-50 rounded border border-primary bg-inverse-surface dark:bg-surface-container-highest text-inverse-on-surface dark:text-on-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md animate-toast-enter"
+      className="fixed bottom-20 lg:bottom-16 left-4 right-4 lg:right-auto lg:left-20 z-50 rounded-xl border border-primary/50 bg-inverse-surface/95 dark:bg-surface-container-highest/95 backdrop-blur-xl text-inverse-on-surface dark:text-on-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md shadow-xl animate-toast-enter"
     >
       <div className="flex items-center gap-gutter-md min-w-0">
         <MaterialIcon name="check_circle" size={18} className="text-available shrink-0" />
@@ -45,7 +45,7 @@ export function SettingsModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const { isDark, setTheme } = useTheme();
+  const { theme, isDark } = useTheme();
   if (!open) return null;
 
   return (
@@ -58,76 +58,52 @@ export function SettingsModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg animate-surface-enter"
+        className="w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg animate-surface-enter"
       >
         <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
           <div>
             <h2 id="settings-title" className="font-headline text-headline-md text-on-surface">
-              Instrument Settings
+              Appearance &amp; Display
             </h2>
             <p className="font-body text-body-sm text-on-surface-variant">
-              Theme polarity and Satellite Editorial Serif display
+              Aurora Glass theme polarity &amp; Nagpur cartography
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+            className="w-9 h-9 rounded-xl border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary/50"
           >
             <MaterialIcon name="close" size={18} />
           </button>
         </div>
 
         <div className="flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm text-on-surface-variant">
-            APPEARANCE MODE
-          </span>
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <button
-              type="button"
-              onClick={() => setTheme('light')}
-              aria-pressed={!isDark}
-              className={cn(
-                'flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-md rounded border font-label text-label-lg transition-colors duration-state-change',
-                !isDark
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container'
-              )}
-            >
-              <MaterialIcon name="light_mode" size={16} />
-              <span>Light Mode</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('dark')}
-              aria-pressed={isDark}
-              className={cn(
-                'flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-md rounded border font-label text-label-lg transition-colors duration-state-change',
-                isDark
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container'
-              )}
-            >
-              <MaterialIcon name="dark_mode" size={16} />
-              <span>Dark Mode</span>
-            </button>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-label text-label-sm text-on-surface-variant">
+              APPEARANCE MODE
+            </span>
+            <span className="font-mono text-mono-sm text-primary uppercase">
+              {theme === 'system' ? `SYSTEM (${isDark ? 'DARK' : 'LIGHT'})` : theme}
+            </span>
           </div>
+          <ThemeModeSelector variant="cards" />
         </div>
 
-        <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md flex items-center justify-between">
+        <div className="rounded-xl border border-outline-variant bg-surface-container-low/85 dark:bg-surface-container/80 p-gutter-md flex items-center justify-between gap-2">
           <div>
             <span className="font-label text-label-sm text-on-surface-variant block">
               CARTOGRAPHIC LAYER
             </span>
             <span className="font-body text-body-sm text-on-surface">
               {isDark
-                ? 'Night Satellite · Graphite & Jade'
-                : 'Satellite · Limestone & Teal'}
+                ? 'Night Forest-Slate · Google Maps'
+                : 'Daylight Mint · Google Maps'}
             </span>
           </div>
-          <span className="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-sm bg-available-container text-on-available-container">
-            EDITORIAL SERIF
+          <span className="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container shrink-0">
+            AURORA GLASS
           </span>
         </div>
       </div>
@@ -157,7 +133,7 @@ export function PermitWalletModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
+        className="w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl shadow-2xl p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
       >
         <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
           <div className="flex items-center gap-gutter-sm">
@@ -237,7 +213,7 @@ export function NotificationsPopover({
     <div
       role="dialog"
       aria-label="Telemetry notifications"
-      className="fixed top-16 right-4 lg:right-6 z-50 w-80 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high divide-y divide-outline-variant animate-surface-enter"
+      className="fixed top-16 right-4 lg:right-6 z-50 w-80 rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-high/95 backdrop-blur-xl shadow-2xl divide-y divide-outline-variant animate-surface-enter overflow-hidden"
     >
       <div className="px-gutter-md py-gutter-sm flex items-center justify-between">
         <span className="font-label text-label-lg text-on-surface">
@@ -365,7 +341,7 @@ export function ReportIssueModal({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
+        className="w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl shadow-2xl p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
       >
         <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
           <div>

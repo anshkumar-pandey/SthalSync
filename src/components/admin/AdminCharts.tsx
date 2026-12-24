@@ -229,7 +229,7 @@ export function AdminCharts({
         {/* Category Mix + Telemetry Freshness */}
         <div
           className={cn(
-            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3',
+            'rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-4 flex flex-col gap-3 shadow-sm',
             isMobile ? '' : 'col-span-7'
           )}
         >
@@ -237,14 +237,22 @@ export function AdminCharts({
             <h2 className="font-label text-label-lg text-on-surface">
               Nagpur Infrastructure Mix &amp; Telemetry Freshness
             </h2>
-            <span className="font-mono text-mono-sm text-available">
+            <span className="font-mono text-mono-sm text-violet-accent">
               {freshZones} FRESH · {staleZones} STALE/UNKNOWN
             </span>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            {categoryBreakdown.map((item) => {
+            {categoryBreakdown.map((item, idx) => {
               const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+              const barColor =
+                idx % 4 === 0
+                  ? 'bg-primary'
+                  : idx % 4 === 1
+                    ? 'bg-info'
+                    : idx % 4 === 2
+                      ? 'bg-violet-accent'
+                      : 'bg-amber-accent';
               return (
                 <div key={item.label} className="flex flex-col gap-1">
                   <div className="flex items-center justify-between font-mono text-mono-sm">
@@ -253,9 +261,9 @@ export function AdminCharts({
                       {item.count} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-sm bg-surface-container overflow-hidden">
+                  <div className="h-2 rounded-full bg-surface-container overflow-hidden">
                     <div
-                      className="h-full bg-primary transition-all duration-state-change"
+                      className={cn('h-full rounded-full transition-all duration-state-change', barColor)}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

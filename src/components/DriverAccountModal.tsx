@@ -308,7 +308,7 @@ export function DriverAccountModal({
             <div
               role="tablist"
               aria-label="Account sections"
-              className="grid grid-cols-2 gap-gutter-xs p-1 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container"
+              className="grid grid-cols-2 gap-gutter-xs p-1 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container"
             >
               <button
                 type="button"
@@ -316,9 +316,9 @@ export function DriverAccountModal({
                 aria-selected={tab === 'profile'}
                 onClick={() => setTab('profile')}
                 className={cn(
-                  'py-1.5 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                  'py-1.5 rounded-lg font-label text-label-sm transition-colors duration-state-change',
                   tab === 'profile'
-                    ? 'bg-primary text-on-primary'
+                    ? 'bg-primary text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 )}
               >
@@ -330,9 +330,9 @@ export function DriverAccountModal({
                 aria-selected={tab === 'reports'}
                 onClick={() => setTab('reports')}
                 className={cn(
-                  'py-1.5 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                  'py-1.5 rounded-lg font-label text-label-sm transition-colors duration-state-change',
                   tab === 'reports'
-                    ? 'bg-primary text-on-primary'
+                    ? 'bg-primary text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 )}
               >

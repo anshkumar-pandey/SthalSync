@@ -151,8 +151,8 @@ export function AdminOperationsMap({
         html: makeAdminZoneHtml(zone, selected, isDark, isMobile),
         zIndex: selected ? 400 : 120,
         infoHtml: `
-          <div style="font-family:'Raleway',sans-serif;min-width:190px;max-width:250px;padding:2px;">
-            <div style="font-family:'Spline Sans Mono',monospace;font-size:10px;color:${
+          <div style="font-family:'Instrument Sans','Raleway',sans-serif;min-width:190px;max-width:250px;padding:2px;">
+            <div style="font-family:'Source Code Pro','Spline Sans Mono',monospace;font-size:10px;color:${
               isDark ? '#10B981' : '#065F46'
             };margin-bottom:2px;">${escapeHtml(zone.status)} · ${escapeHtml(
               zone.verificationStatus
@@ -183,8 +183,8 @@ export function AdminOperationsMap({
           html: makeIssueHtml(rpt, selected, isDark, isMobile),
           zIndex: selected ? 450 : 220,
           infoHtml: `
-            <div style="font-family:'Raleway',sans-serif;min-width:180px;max-width:240px;padding:2px;">
-              <div style="font-family:'Spline Sans Mono',monospace;font-size:10px;color:#B91C1C;margin-bottom:2px;">CITIZEN REPORT · ${escapeHtml(
+            <div style="font-family:'Instrument Sans','Raleway',sans-serif;min-width:180px;max-width:240px;padding:2px;">
+              <div style="font-family:'Source Code Pro','Spline Sans Mono',monospace;font-size:10px;color:#B91C1C;margin-bottom:2px;">CITIZEN REPORT · ${escapeHtml(
                 rpt.status
               )}</div>
               <div style="font-weight:700;font-size:13px;margin-bottom:2px;">${escapeHtml(
@@ -207,7 +207,7 @@ export function AdminOperationsMap({
   }, [isDark, isMobile, issueReports, onSelectTarget, selectedTargetId, zones]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest">
+    <div className="relative w-full h-full overflow-hidden rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container-lowest shadow-sm">
       <GoogleMapsView
         center={isMobile ? MOBILE_MAP_CENTER : DESKTOP_MAP_CENTER}
         zoom={isMobile ? DEFAULT_MOBILE_ZOOM : DEFAULT_DESKTOP_ZOOM}
@@ -225,7 +225,7 @@ export function AdminOperationsMap({
           type="button"
           onClick={() => mapRef.current?.zoomIn()}
           aria-label="Zoom in map"
-          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
+          className="w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/90 backdrop-blur-md text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change shadow-sm"
         >
           <MaterialIcon name="add" size={18} />
         </button>
@@ -233,7 +233,7 @@ export function AdminOperationsMap({
           type="button"
           onClick={() => mapRef.current?.zoomOut()}
           aria-label="Zoom out map"
-          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
+          className="w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/90 backdrop-blur-md text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change shadow-sm"
         >
           <MaterialIcon name="remove" size={18} />
         </button>
@@ -241,7 +241,7 @@ export function AdminOperationsMap({
           type="button"
           onClick={handleRecenter}
           aria-label="Recenter map on Nagpur"
-          className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-primary hover:border-primary flex items-center justify-center transition-colors duration-state-change"
+          className="w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/90 backdrop-blur-md text-info hover:border-info flex items-center justify-center transition-colors duration-state-change shadow-sm"
         >
           <MaterialIcon name="my_location" size={18} />
         </button>

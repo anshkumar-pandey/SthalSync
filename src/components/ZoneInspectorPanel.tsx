@@ -177,9 +177,9 @@ export function ZoneInspectorPanel({
                     aria-label={isSaved ? 'Remove from saved locations' : 'Save location'}
                     aria-pressed={isSaved}
                     className={cn(
-                      'w-8 h-8 rounded border flex items-center justify-center transition-colors duration-state-change',
+                      'w-8 h-8 rounded-xl border flex items-center justify-center transition-colors duration-state-change',
                       isSaved
-                        ? 'border-primary bg-primary/10 text-primary'
+                        ? 'border-violet-accent/60 bg-violet-container text-on-violet-container'
                         : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface-variant hover:text-on-surface'
                     )}
                   >
@@ -305,7 +305,7 @@ export function ZoneInspectorPanel({
                 <button
                   type="button"
                   onClick={() => onNavigate(selectedZone)}
-                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98]"
+                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container dark:hover:text-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98]"
                 >
                   <MaterialIcon name="navigation" size={18} />
                   <span>Navigate</span>
@@ -313,7 +313,7 @@ export function ZoneInspectorPanel({
                 <button
                   type="button"
                   onClick={() => onReport(selectedZone)}
-                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container dark:hover:bg-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl border border-amber-accent/35 bg-amber-container/45 text-on-amber-container font-label text-label-lg transition-colors duration-state-change hover:bg-amber-container/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent"
                 >
                   <MaterialIcon name="flag" size={18} />
                   <span>Report</span>

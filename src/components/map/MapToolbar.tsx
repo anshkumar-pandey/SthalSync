@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useTheme } from '@/context/ThemeContext';
 import { useMapTypePreference } from '@/hooks/useMapTypePreference';
 import { cn } from '@/utils/cn';
@@ -26,7 +27,7 @@ export function MapToolbar({
   onToggleCluster,
 }: MapToolbarProps) {
   const [layersOpen, setLayersOpen] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const { mapType, setMapType } = useMapTypePreference();
   const isMobile = variant === 'mobile';
 
@@ -43,7 +44,7 @@ export function MapToolbar({
         <div
           role="dialog"
           aria-label="Map layers and theme"
-          className="absolute right-12 bottom-0 w-64 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high p-gutter-md flex flex-col gap-gutter-md animate-surface-enter z-30"
+          className="absolute right-12 bottom-0 w-64 rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-high/95 backdrop-blur-xl shadow-xl p-gutter-md flex flex-col gap-gutter-md animate-surface-enter z-30"
         >
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-on-surface-variant">
@@ -56,16 +57,16 @@ export function MapToolbar({
                   ? 'Dark JSON Cartography · Google Maps active'
                   : 'Daylight JSON Cartography · Google Maps active'}
             </p>
-            <div className="grid grid-cols-2 gap-1 pt-1">
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
               <button
                 type="button"
                 aria-pressed={mapType === 'roadmap'}
                 onClick={() => setMapType('roadmap')}
                 className={cn(
-                  'px-2 py-1 rounded-sm font-mono text-mono-sm border transition-colors duration-state-change',
+                  'px-2 py-1 rounded-lg font-mono text-mono-sm border transition-colors duration-state-change',
                   mapType === 'roadmap'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant'
+                    ? 'bg-info text-on-info border-info'
+                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant hover:border-border-hover'
                 )}
               >
                 Roadmap
@@ -75,10 +76,10 @@ export function MapToolbar({
                 aria-pressed={mapType === 'satellite'}
                 onClick={() => setMapType('satellite')}
                 className={cn(
-                  'px-2 py-1 rounded-sm font-mono text-mono-sm border transition-colors duration-state-change',
+                  'px-2 py-1 rounded-lg font-mono text-mono-sm border transition-colors duration-state-change',
                   mapType === 'satellite'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant'
+                    ? 'bg-info text-on-info border-info'
+                    : 'bg-surface-container-low dark:bg-surface-container text-on-surface border-outline-variant hover:border-border-hover'
                 )}
               >
                 Satellite
@@ -86,18 +87,11 @@ export function MapToolbar({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+          <div className="flex items-center justify-between gap-2 pt-gutter-xs border-t border-outline-variant">
             <span className="font-body text-body-sm text-on-surface">
-              Theme polarity
+              Appearance
             </span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm hover:border-primary transition-colors duration-state-change"
-            >
-              <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={14} />
-              <span>{isDark ? 'LIGHT' : 'DARK'}</span>
-            </button>
+            <ThemeModeSelector variant="pill" />
           </div>
 
           {!isMobile ? (

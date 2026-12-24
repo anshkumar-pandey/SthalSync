@@ -32,16 +32,76 @@
   scrollbar-width: none;
 }
 
+.heritage-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.94) 15%,
+    rgba(0, 0, 0, 0.96) 85%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.94) 15%,
+    rgba(0, 0, 0, 0.96) 85%,
+    transparent 100%
+  );
+}
+
+.heritage-radial {
+  -webkit-mask-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.9) 70%, transparent 98%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, #000 18%, rgba(0, 0, 0, 0.78) 66%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.9) 70%, transparent 98%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, #000 18%, rgba(0, 0, 0, 0.78) 66%, transparent 96%);
+  mask-composite: intersect;
+}
+
+/* Feathered composite alpha masks for desktop and mobile hero monuments (zero hard seams) */
+.heritage-deeksha-desktop {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.95) 32%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 12%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.95) 32%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 12%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.heritage-deeksha-mobile {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.58) 26%,
+    rgba(0, 0, 0, 0.96) 54%,
+    rgba(0, 0, 0, 0.86) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.58) 26%,
+    rgba(0, 0, 0, 0.96) 54%,
+    rgba(0, 0, 0, 0.86) 78%,
+    transparent 100%
+  );
+}
+
 .ss-gmap-dark .gm-style .gm-style-iw-c {
-  background-color: rgb(var(--ss-surface-container-lowest));
+  background-color: rgba(var(--ss-glass-elevated), 0.94);
+  backdrop-filter: blur(14px) saturate(130%);
   color: rgb(var(--ss-on-surface));
-  border: 1px solid rgb(var(--ss-card-border));
-  border-radius: 14px;
-  box-shadow: var(--ss-shadow-floating);
+  border: 1px solid rgba(var(--ss-card-border), 0.85);
+  border-radius: 16px;
+  box-shadow: var(--ss-shadow-floating), var(--ss-inner-highlight);
 }
 
 .ss-gmap-dark .gm-style .gm-style-iw-tc::after {
-  background: rgb(var(--ss-surface-container-lowest));
+  background: rgba(var(--ss-glass-elevated), 0.94);
 }
 
 .ss-gmap-dark .gm-style .gm-ui-hover-effect > span {
@@ -49,18 +109,19 @@
 }
 
 .ss-gmap-light .gm-style .gm-style-iw-c {
-  background-color: rgb(var(--ss-surface-container-lowest));
+  background-color: rgba(var(--ss-glass-elevated), 0.94);
+  backdrop-filter: blur(14px) saturate(130%);
   color: rgb(var(--ss-on-surface));
-  border: 1px solid rgb(var(--ss-card-border));
-  border-radius: 14px;
-  box-shadow: var(--ss-shadow-floating);
+  border: 1px solid rgba(var(--ss-card-border), 0.88);
+  border-radius: 16px;
+  box-shadow: var(--ss-shadow-floating), var(--ss-inner-highlight);
 }
 
 .ss-gmap-light .gm-style .gm-style-iw-tc::after {
-  background: rgb(var(--ss-surface-container-lowest));
+  background: rgba(var(--ss-glass-elevated), 0.94);
 }
 
-/* Soft Glassmorphism, Layered Surfaces, Refined Radii & Emerald Accents (Light & Dark Themes) */
+/* Soft Glassmorphism, Layered Surfaces, Refined Radii & Multicolour Aurora Accents (Light & Dark Themes) */
 
 /* 1. Large cards, panels, table wrappers, forms, inspectors -> 16px radius + layered elevation */
 :where(
@@ -73,7 +134,7 @@
     div.col-span-7,
     div.col-span-8,
     div.col-span-12
-  ).rounded.border.border-outline-variant:where(
+  ):is(.rounded, .rounded-lg, .rounded-xl).border.border-outline-variant:where(
     .bg-surface-container-lowest,
     .bg-surface-container-lowest\/90,
     .bg-surface-container-lowest\/95,
@@ -89,8 +150,8 @@
     transform 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* 2. Smaller component cards, article cards, nested info boxes, KPI blocks -> 12px-14px radius */
-:where(article, div).rounded.border.border-outline-variant:where(
+/* 2. Smaller component cards, article cards, nested info boxes, KPI blocks -> 13px radius */
+:where(article, div):is(.rounded, .rounded-lg, .rounded-xl).border.border-outline-variant:where(
     .bg-surface-container-lowest,
     .bg-surface-container-lowest\/90,
     .bg-surface-container-lowest\/95,
@@ -109,7 +170,11 @@
 }
 
 /* 3. Modals, popovers, dropdown menus, auth cards -> 18px elevated surface */
-:is([role='dialog'], [role='listbox'], .max-w-\[460px\], .max-w-\[490px\]).rounded.border.border-outline-variant {
+:is([role='dialog'], [role='listbox'], .max-w-\[460px\], .max-w-\[490px\]):is(
+    .rounded,
+    .rounded-xl,
+    .rounded-2xl
+  ).border.border-outline-variant {
   border-radius: 18px;
   border-color: rgb(var(--ss-card-border));
   box-shadow: var(--ss-shadow-floating), var(--ss-inner-highlight);
@@ -119,22 +184,28 @@
 @supports (backdrop-filter: blur(1px)) {
   aside.bg-sidebar {
     background-color: rgba(var(--ss-glass-chrome), 0.9);
-    backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(16px) saturate(130%);
   }
 
-  :where(header.border-b.border-outline-variant, nav.border-t.border-outline-variant) {
+  :where(
+      header.border-b.border-outline-variant,
+      footer.border-t.border-outline-variant,
+      nav.border-t.border-outline-variant
+    ) {
     background-color: rgba(var(--ss-glass-panel), 0.86);
-    backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
   }
 
-  :where(.rounded, .rounded-lg).border.border-outline-variant:where(
+  :where(.rounded, .rounded-lg, .rounded-xl).border.border-outline-variant:where(
       .bg-surface-container-lowest,
       .bg-surface-container-lowest\/90,
       .bg-surface-container-lowest\/95
-    ):not(button):not(a):not(input):not(select):not(textarea) {
+    ):not(button):not(a):not(input):not(select):not(textarea):not(:has(> table)):not(
+      :has(> div > table)
+    ) {
     background-color: rgba(var(--ss-glass-panel), var(--ss-glass-alpha));
     border-color: rgba(var(--ss-card-border), var(--ss-glass-border-alpha));
-    backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(128%);
   }
 
   :is(
@@ -149,11 +220,11 @@
       .bg-surface-container-low
     ) {
     background-color: rgba(var(--ss-glass-elevated), var(--ss-glass-elevated-alpha));
-    backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(138%);
   }
 
   div.fixed.inset-0:where(.bg-black\/45, .bg-black\/50) {
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(4px);
   }
 }
 

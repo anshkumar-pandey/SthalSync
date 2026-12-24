@@ -32,7 +32,7 @@ export function SavedDesktopInspector({
   return (
     <section
       aria-label="Selected saved location inspector"
-      className="bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl shrink-0"
+      className="bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-gutter-xl shrink-0"
     >
       <div className="flex items-start justify-between gap-gutter-lg mb-gutter-md">
         <div>
@@ -85,7 +85,7 @@ export function SavedDesktopInspector({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-gutter-md py-gutter-sm px-gutter-md rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container mb-gutter-md">
+      <div className="grid grid-cols-3 gap-gutter-md py-gutter-sm px-gutter-md rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/85 mb-gutter-md">
         <div>
           <span className="font-mono text-mono-sm text-on-surface-variant block">
             DISTANCE
@@ -137,7 +137,7 @@ export function SavedDesktopInspector({
         <button
           type="button"
           onClick={() => onNavigate(zone)}
-          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
           <span>Navigate to Bay</span>
@@ -145,7 +145,7 @@ export function SavedDesktopInspector({
         <button
           type="button"
           onClick={() => onRemoveBookmark(zone.id)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
+          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl border border-violet-accent/35 bg-violet-container/45 hover:bg-violet-container/75 text-on-violet-container font-label text-label-lg transition-colors duration-state-change"
         >
           <MaterialIcon name="bookmark_remove" size={18} />
           <span>Remove Bookmark</span>

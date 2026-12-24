@@ -162,7 +162,7 @@ export function AdminZoneEditor({
       id="zone-form-panel"
       aria-label="Add or edit Nagpur parking location"
       className={cn(
-        'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col gap-4',
+        'rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md flex flex-col gap-4 shadow-sm',
         variant === 'mobile' ? 'p-4' : 'p-5'
       )}
     >

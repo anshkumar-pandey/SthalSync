@@ -90,12 +90,12 @@ export function PermitApplicationModal({
       aria-modal="true"
       aria-labelledby="permit-application-title"
       onClick={onCancel}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-gutter-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-gutter-lg"
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
+        className="w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl shadow-xl p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
       >
         <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
           <div>
@@ -113,7 +113,7 @@ export function PermitApplicationModal({
             type="button"
             onClick={onCancel}
             aria-label="Close application dialog"
-            className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+            className="w-9 h-9 rounded-xl border border-card-border flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-border-hover transition-colors"
           >
             <MaterialIcon name="close" size={18} />
           </button>
@@ -239,7 +239,7 @@ export function PermitApplicationModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-label text-label-lg"
+            className="px-gutter-md py-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-label text-label-lg hover:border-border-hover transition-colors"
           >
             Cancel
           </button>
@@ -251,7 +251,7 @@ export function PermitApplicationModal({
               !isProfileRegistered ||
               categories.length === 0
             }
-            className="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change disabled:opacity-60"
+            className="px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change disabled:opacity-60"
           >
             {submitting ? 'Submitting...' : 'Submit Application'}
           </button>

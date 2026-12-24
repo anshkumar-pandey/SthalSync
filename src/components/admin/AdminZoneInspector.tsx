@@ -100,7 +100,7 @@ export function AdminZoneInspector({
     return (
       <aside
         aria-label="Zone inspector"
-        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-5 flex flex-col gap-2"
+        className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-5 flex flex-col gap-2 shadow-sm"
       >
         <span className="font-mono text-mono-sm text-on-surface-variant">
           INSPECTOR READY
@@ -197,7 +197,7 @@ export function AdminZoneInspector({
     return (
       <aside
         aria-label="Zone details inspector"
-        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-5 flex flex-col gap-4"
+        className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-5 flex flex-col gap-4 shadow-sm"
       >
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
           <div className="min-w-0">

@@ -27,7 +27,7 @@ export function RoutesMobileSheet({
   return (
     <section
       aria-label="Route options and selected destination"
-      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-md rounded-t-xl border-t border-outline-variant z-30 shrink-0 flex flex-col shadow-lg"
+      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl rounded-t-2xl border-t border-card-border z-30 shrink-0 flex flex-col shadow-xl"
     >
       {/* Drag Handle + Expand Toggle */}
       <button
@@ -64,10 +64,10 @@ export function RoutesMobileSheet({
                 aria-pressed={selected}
                 onClick={() => onSelectRoute(r.id)}
                 className={cn(
-                  'flex-1 min-w-0 px-gutter-sm py-1 rounded-sm font-mono text-[11px] leading-[14px] tracking-normal tabular-nums text-center whitespace-nowrap transition-colors duration-state-change',
+                  'flex-1 min-w-0 px-gutter-sm py-1.5 rounded-xl font-mono text-[11px] leading-[14px] tracking-normal tabular-nums text-center whitespace-nowrap transition-colors duration-state-change',
                   routeOptions.length <= 3 && 'flex-auto',
                   selected
-                    ? 'bg-primary text-on-primary border border-primary'
+                    ? 'bg-info text-on-info border border-info shadow-sm'
                     : 'border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'
                 )}
               >
@@ -92,9 +92,9 @@ export function RoutesMobileSheet({
                   setExpanded(false);
                 }}
                 className={cn(
-                  'text-left rounded border p-gutter-sm transition-colors duration-state-change',
+                  'text-left rounded-xl border p-gutter-sm transition-colors duration-state-change',
                   selected
-                    ? 'border-primary bg-surface-container-low dark:bg-surface-container-high'
+                    ? 'border-info bg-info-container/45 dark:bg-surface-container-high'
                     : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container'
                 )}
               >
@@ -158,7 +158,7 @@ export function RoutesMobileSheet({
           <button
             type="button"
             onClick={() => onOpenGoogleMaps(zone)}
-            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
             <span>Get Directions</span>

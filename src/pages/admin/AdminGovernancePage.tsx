@@ -252,7 +252,7 @@ export function AdminGovernancePage() {
         {/* Issue Single-Use Invite (4 cols on desktop) */}
         <div
           className={cn(
-            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3',
+            'rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-4 flex flex-col gap-3 shadow-sm',
             isDesktop ? 'col-span-4' : ''
           )}
         >

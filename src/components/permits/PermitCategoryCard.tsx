@@ -35,13 +35,13 @@ export function PermitCategoryCard({
       <article
         data-category-id={category.id}
         className={cn(
-          'rounded border bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change',
-          expanded ? 'border-primary' : 'border-outline-variant'
+          'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md flex flex-col gap-gutter-xs transition-all duration-state-change shadow-sm',
+          expanded ? 'border-amber-accent shadow-md' : 'border-card-border hover:border-border-hover'
         )}
       >
         <div className="flex items-start justify-between gap-gutter-sm">
           <div className="flex items-center gap-gutter-sm">
-            <div className="w-8 h-8 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-primary shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-container/75 border border-amber-accent/35 flex items-center justify-center text-on-amber-container shrink-0">
               <MaterialIcon name={iconName} size={18} />
             </div>
             <div>
@@ -76,14 +76,14 @@ export function PermitCategoryCard({
             type="button"
             aria-expanded={expanded}
             onClick={() => onToggleExpand(category.id)}
-            className="px-gutter-md py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm hover:border-primary transition-colors duration-state-change"
+            className="px-gutter-md py-1 rounded-lg border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm hover:border-amber-accent transition-colors duration-state-change"
           >
             {expanded ? 'Hide Details' : 'Details'}
           </button>
           <button
             type="button"
             onClick={() => onApply(category.id)}
-            className="px-gutter-md py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change"
+            className="px-gutter-md py-1 rounded-lg bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container dark:hover:text-on-primary-container transition-colors duration-state-change"
           >
             Apply
           </button>
@@ -96,13 +96,13 @@ export function PermitCategoryCard({
     <article
       data-category-id={category.id}
       className={cn(
-        'rounded border bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-state-change',
-        expanded ? 'border-primary' : 'border-outline-variant'
+        'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md flex flex-col gap-gutter-sm transition-all duration-state-change shadow-sm',
+        expanded ? 'border-amber-accent shadow-md' : 'border-card-border hover:border-border-hover'
       )}
     >
       <div className="flex items-start justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm">
-          <div className="w-9 h-9 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-primary shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-amber-container/75 border border-amber-accent/35 flex items-center justify-center text-on-amber-container shrink-0">
             <MaterialIcon name={iconName} size={18} />
           </div>
           <div>
@@ -114,7 +114,7 @@ export function PermitCategoryCard({
             </span>
           </div>
         </div>
-        <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container text-primary shrink-0">
+        <span className="font-mono text-mono-sm px-2 py-0.5 rounded-lg bg-amber-container/70 border border-amber-accent/30 text-on-amber-container shrink-0">
           MUNICIPAL REVIEW
         </span>
       </div>

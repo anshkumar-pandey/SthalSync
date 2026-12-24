@@ -174,7 +174,7 @@ export function AdminInventoryPage() {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="min-h-10 px-3 rounded bg-primary text-on-primary font-label text-label-sm flex items-center gap-1 shrink-0"
+          className="min-h-10 px-3 rounded-xl bg-info text-on-info font-label text-label-sm flex items-center gap-1 shrink-0 shadow-sm"
         >
           <MaterialIcon name="add" size={16} />
           <span>Add Zone</span>
@@ -186,7 +186,7 @@ export function AdminInventoryPage() {
           {/* Search, Filters & Actions Bar */}
           <section
             aria-label="Inventory filters and actions"
-            className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex items-center justify-between gap-3 flex-wrap"
+            className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-4 flex items-center justify-between gap-3 flex-wrap shadow-sm"
           >
             <div className="flex items-center gap-2.5 flex-wrap">
               <div className="relative w-64">
@@ -201,7 +201,7 @@ export function AdminInventoryPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search slug, name, or ward..."
                   aria-label="Search zone slug, name, or ward"
-                  className="w-full min-h-10 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface placeholder:text-on-surface-variant font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full min-h-10 pl-9 pr-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface placeholder:text-on-surface-variant font-body text-body-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
                 />
               </div>
 
@@ -211,7 +211,7 @@ export function AdminInventoryPage() {
                 onChange={(e) =>
                   setStatusFilter(e.target.value as 'ALL' | AdminParkingStatus)
                 }
-                className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="min-h-10 px-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
               >
                 <option value="ALL">Status: All</option>
                 <option value="AVAILABLE">AVAILABLE</option>
@@ -229,7 +229,7 @@ export function AdminInventoryPage() {
                     e.target.value as 'ALL' | AdminParkingCategory
                   )
                 }
-                className="min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="min-h-10 px-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
               >
                 <option value="ALL">Category: All</option>
                 <option value="ON_STREET_CURB">On-Street Curb</option>
@@ -244,7 +244,7 @@ export function AdminInventoryPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="min-h-10 px-3.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-lg flex items-center gap-1.5 hover:border-primary"
+                className="min-h-10 px-3.5 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-lg flex items-center gap-1.5 hover:border-info transition-colors"
               >
                 <MaterialIcon name="download" size={18} />
                 <span>Export CSV</span>
@@ -252,7 +252,7 @@ export function AdminInventoryPage() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="min-h-10 px-4 rounded bg-primary text-on-primary font-label text-label-lg flex items-center gap-1.5 hover:bg-primary-container dark:hover:text-on-primary-container"
+                className="min-h-10 px-4 rounded-xl bg-primary text-on-primary font-label text-label-lg flex items-center gap-1.5 hover:bg-primary-container dark:hover:text-on-primary-container shadow-sm transition-colors"
               >
                 <MaterialIcon name="add" size={18} />
                 <span>Add Nagpur Zone</span>

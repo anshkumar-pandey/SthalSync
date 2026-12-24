@@ -4,14 +4,42 @@ import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { cn } from '@/utils/cn';
 
+export type SidebarAccentTone = 'emerald' | 'info' | 'violet' | 'amber';
+
 export interface SidebarNavItem {
   id: string;
   label: string;
   to: string;
   icon: string;
+  tone?: SidebarAccentTone;
   badgeCount?: number | null;
   onSelect?: () => void;
 }
+
+const ACTIVE_TONE_CLASSES: Record<SidebarAccentTone, string> = {
+  emerald:
+    'bg-primary text-on-primary shadow-sm',
+  info:
+    'bg-info text-on-info shadow-sm',
+  violet:
+    'bg-violet-accent text-on-violet shadow-sm',
+  amber:
+    'bg-amber-accent text-on-amber shadow-sm',
+};
+
+const ACTIVE_RAIL_INDICATOR: Record<SidebarAccentTone, string> = {
+  emerald: 'bg-primary',
+  info: 'bg-info',
+  violet: 'bg-violet-accent',
+  amber: 'bg-amber-accent',
+};
+
+const ACTIVE_BADGE_CLASSES: Record<SidebarAccentTone, string> = {
+  emerald: 'bg-on-primary/15 border-on-primary/30 text-on-primary',
+  info: 'bg-on-info/15 border-on-info/30 text-on-info',
+  violet: 'bg-on-violet/15 border-on-violet/30 text-on-violet',
+  amber: 'bg-on-amber/15 border-on-amber/30 text-on-amber',
+};
 
 export interface SidebarUtilityAction {
   id: string;
@@ -177,19 +205,22 @@ export function CollapsibleSidebar({
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative rounded flex items-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                  'group relative rounded-xl flex items-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                   expanded
                     ? 'w-full min-h-10 px-3 justify-between gap-2 font-label text-label-lg'
                     : 'w-11 h-11 justify-center',
                   active
-                    ? 'bg-primary text-on-primary shadow-sm'
-                    : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                    ? ACTIVE_TONE_CLASSES[item.tone ?? 'emerald']
+                    : 'text-on-surface-variant hover:bg-surface-container/85 hover:text-on-surface'
                 )}
               >
                 {active && !expanded ? (
                   <span
                     aria-hidden="true"
-                    className="absolute -left-2 top-2 bottom-2 w-1 rounded-r bg-primary"
+                    className={cn(
+                      'absolute -left-2 top-2 bottom-2 w-1 rounded-r',
+                      ACTIVE_RAIL_INDICATOR[item.tone ?? 'emerald']
+                    )}
                   />
                 ) : null}
 
@@ -215,7 +246,7 @@ export function CollapsibleSidebar({
                     className={cn(
                       'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border tabular-nums shrink-0',
                       active
-                        ? 'bg-on-primary/15 border-on-primary/30 text-on-primary'
+                        ? ACTIVE_BADGE_CLASSES[item.tone ?? 'emerald']
                         : 'bg-surface-container border-outline-variant text-on-surface'
                     )}
                   >
@@ -228,7 +259,9 @@ export function CollapsibleSidebar({
                     aria-hidden="true"
                     className={cn(
                       'absolute top-1.5 right-1.5 w-2 h-2 rounded-full',
-                      active ? 'bg-on-primary' : 'bg-primary'
+                      active
+                        ? 'bg-surface-container-lowest'
+                        : ACTIVE_RAIL_INDICATOR[item.tone ?? 'emerald']
                     )}
                   />
                 ) : null}
@@ -426,9 +459,9 @@ export function MobileNavDrawer({
                     onClose();
                   }}
                   className={cn(
-                    'min-h-11 px-3 rounded flex items-center justify-between gap-2 font-label text-label-lg transition-colors duration-state-change',
+                    'min-h-11 px-3 rounded-xl flex items-center justify-between gap-2 font-label text-label-lg transition-colors duration-state-change',
                     active
-                      ? 'bg-primary text-on-primary'
+                      ? ACTIVE_TONE_CLASSES[item.tone ?? 'emerald']
                       : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
                   )}
                 >
@@ -441,7 +474,7 @@ export function MobileNavDrawer({
                       className={cn(
                         'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm border tabular-nums',
                         active
-                          ? 'bg-on-primary/15 border-on-primary/30 text-on-primary'
+                          ? ACTIVE_BADGE_CLASSES[item.tone ?? 'emerald']
                           : 'bg-surface-container border-outline-variant text-on-surface'
                       )}
                     >

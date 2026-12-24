@@ -79,12 +79,12 @@ export function AdminAnalyticsPage() {
       {/* Category Filter & Refresh Strip */}
       <section
         aria-label="Analytics filters"
-        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-4 py-3 flex items-center justify-between gap-4 flex-wrap"
+        className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-4 flex-wrap shadow-sm"
       >
         <div className="flex items-center gap-3 flex-wrap">
           <label
             htmlFor="analytics-category-filter"
-            className="font-mono text-mono-sm text-on-surface-variant"
+            className="font-mono text-mono-sm text-violet-accent"
           >
             CATEGORY FILTER
           </label>
@@ -94,7 +94,7 @@ export function AdminAnalyticsPage() {
             onChange={(e) =>
               setCategory(e.target.value as AdminAnalyticsCategoryFilter)
             }
-            className="min-h-9 px-3 py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-9 px-3 py-1 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:ring-2 focus:ring-violet-accent/40 focus:border-violet-accent"
           >
             <option value="all">All Categories ({zones.length})</option>
             <option value="ON_STREET_CURB">On-Street Curb</option>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Mobile Landing (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .heritage-mask { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 25%, rgba(0,0,0,0.85) 75%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 25%, rgba(0,0,0,0.85) 75%, transparent 100%); }
+    .heritage-radial { -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 25%, transparent 100%); mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 25%, transparent 100%); }
+  </style>
+</head>
+<body class="min-h-screen bg-light-background text-light-on-background font-body antialiased overflow-x-hidden">
+
+  <!-- Soft Mint Aurora, Nag River & Nagpur Orange Backdrop -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-emerald/15 blur-3xl"></div>
+    <div class="absolute top-64 -right-24 w-72 h-72 rounded-full bg-brand-blue/15 blur-3xl"></div>
+    <div class="absolute bottom-24 -left-16 w-60 h-60 rounded-full bg-brand-amber/10 blur-3xl"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-[0.08]" viewBox="0 0 390 844" fill="none" preserveAspectRatio="none">
+      <path d="M-30 180 C 120 120, 240 260, 420 190" stroke="#006C4F" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <path d="M-30 620 C 140 560, 260 680, 420 600" stroke="#1F6FB8" stroke-width="1.2"/>
+    </svg>
+  </div>
+
+  <!-- Compact Floating Mobile Navigation -->
+  <header class="fixed top-gutter-md inset-x-0 z-50 px-gutter-md">
+    <nav aria-label="Mobile Navigation" class="w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low/90 backdrop-blur-xl border border-light-outline-variant shadow-md">
+      <a href="#home" class="flex items-center gap-gutter-sm">
+        <span class="w-8 h-8 rounded-full bg-brand-emerald/20 border border-light-primary/30 flex items-center justify-center text-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_parking</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">SthalSync</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        </button>
+        <button type="button" onclick="toggleMobileMenu()" aria-label="Open navigation menu" class="w-10 h-10 rounded-full bg-brand-emerald/15 border border-light-primary/30 flex items-center justify-center text-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" hidden class="mt-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant shadow-xl flex flex-col gap-gutter-xs">
+      <a href="#home" class="px-gutter-md py-gutter-sm rounded-lg bg-brand-emerald/15 border border-light-primary/30 font-label text-label-lg text-light-primary" data-design-text-token="label-lg">Home</a>
+      <a href="#features" class="px-gutter-md py-gutter-sm rounded-lg font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Features</a>
+      <a href="#how-it-works" class="px-gutter-md py-gutter-sm rounded-lg font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">How It Works</a>
+      <a href="#why-sthalsync" class="px-gutter-md py-gutter-sm rounded-lg font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Why SthalSync</a>
+      <a href="#contact" class="px-gutter-md py-gutter-sm rounded-lg font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Contact</a>
+      <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant grid grid-cols-2 gap-gutter-sm">
+        <a href="#home" class="min-h-[44px] inline-flex items-center justify-center rounded-full border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Sign In</a>
+        <a href="#home" class="min-h-[44px] inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 px-gutter-md pt-24 pb-section-sm flex flex-col gap-section-sm">
+
+    <!-- Single-Column Hero with Subtle Zero Mile Stone & Sitabuldi Fort Backdrop -->
+    <section id="home" class="relative flex flex-col gap-gutter-md">
+      <div class="pointer-events-none select-none absolute -top-16 -inset-x-gutter-md h-80 -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_zero_mile_sitabuldi.jpg" alt="" class="w-full h-full object-cover opacity-[0.07] heritage-radial">
+      </div>
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex w-fit items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low/90 backdrop-blur-xl border border-light-outline-variant shadow-sm">
+        <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">location_on</span>
+        <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Nagpur City</span>
+      </span>
+
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface text-balance">
+        Find. Park. Move.<br>
+        <span class="bg-gradient-to-r from-light-primary via-light-secondary to-light-tertiary bg-clip-text text-transparent">Smarter in Nagpur.</span>
+      </h1>
+
+      <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+        A unified urban parking discovery, route navigation, and operational management platform built for Nagpur's streets and civic zones.
+      </p>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="#features" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">near_me</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Parking</span>
+        </a>
+        <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low/90 backdrop-blur-xl border border-light-outline-variant text-light-on-surface shadow-sm">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">play_circle</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">See How It Works</span>
+        </a>
+      </div>
+
+      <!-- Preserved Dikshabhoomi Hero Visual within Hero Sequence -->
+      <div class="relative rounded-xl overflow-hidden bg-gradient-to-b from-light-surface-container-low/95 via-brand-blue/5 to-brand-emerald/10 backdrop-blur-xl border border-light-primary/35 shadow-md p-gutter-sm">
+        <img src="../../images/dikshabhoomi_nagpur.jpg" alt="Dikshabhoomi monument in Nagpur, Maharashtra, India" class="w-full aspect-video object-cover rounded-lg">
+        <div class="pt-gutter-sm px-gutter-xs flex items-center justify-between">
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Dikshabhoomi • Nagpur</span>
+          <span class="font-mono text-mono-sm text-light-on-secondary-container" data-design-text-token="mono-sm">NAGPUR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Features -->
+    <section id="features" class="flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-lg-mobile text-light-on-surface text-balance" data-design-text-token="headline-lg-mobile">Everything You Need for Smarter Parking</h2>
+
+      <div class="flex flex-col gap-gutter-md">
+        <article class="p-gutter-md rounded-xl bg-gradient-to-b from-light-surface-container-low/95 to-brand-emerald/15 backdrop-blur-xl border border-light-primary/35 shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-brand-emerald/15 border border-light-primary/30 flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Discover Parking</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Find nearby parking locations and review relevant location information.</p>
+        </article>
+
+        <article class="p-gutter-md rounded-xl bg-gradient-to-b from-light-surface-container-low/95 to-brand-blue/15 backdrop-blur-xl border border-light-secondary/35 shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-brand-blue/15 border border-light-secondary/30 flex items-center justify-center text-light-secondary">
+              <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Navigate Easily</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Understand routes and navigate towards selected destinations.</p>
+        </article>
+
+        <article class="p-gutter-md rounded-xl bg-gradient-to-b from-light-surface-container-low/95 to-brand-violet/15 backdrop-blur-xl border border-light-tertiary/35 shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-brand-violet/15 border border-light-tertiary/30 flex items-center justify-center text-light-tertiary">
+              <span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Manage &amp; Save</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Save favourite locations and access them easily.</p>
+        </article>
+
+        <article class="p-gutter-md rounded-xl bg-gradient-to-b from-light-surface-container-low/95 to-brand-amber/15 backdrop-blur-xl border border-light-amber/35 shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-brand-amber/15 border border-light-amber/30 flex items-center justify-center text-light-amber">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Admin Operations</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Manage parking resources and operational information.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="relative flex flex-col gap-gutter-md">
+      <div class="pointer-events-none select-none absolute -inset-y-8 -inset-x-gutter-md -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_futala_lake.jpg" alt="" class="w-full h-full object-cover opacity-[0.06] heritage-mask">
+      </div>
+      <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">How It Works</h2>
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="p-gutter-md rounded-xl bg-light-surface-container-low/90 border border-light-outline-variant shadow-sm flex items-start gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-primary pt-gutter-xs" data-design-text-token="mono-sm">01</span>
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Discover</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Explore parking locations in Nagpur.</p>
+          </div>
+        </div>
+        <div class="p-gutter-md rounded-xl bg-light-surface-container-low/90 border border-light-outline-variant shadow-sm flex items-start gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-secondary pt-gutter-xs" data-design-text-token="mono-sm">02</span>
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Review</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Understand available location information.</p>
+          </div>
+        </div>
+        <div class="p-gutter-md rounded-xl bg-light-surface-container-low/90 border border-light-outline-variant shadow-sm flex items-start gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-tertiary pt-gutter-xs" data-design-text-token="mono-sm">03</span>
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Navigate</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Proceed towards your selected destination.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why SthalSync & Nagpur Urban Map -->
+    <section id="why-sthalsync" class="flex flex-col gap-gutter-md">
+      <div class="p-gutter-sm rounded-xl bg-light-surface-container-low/90 border border-light-outline-variant shadow-sm">
+        <img src="../../images/nagpur_hero_map_light.jpg" alt="Stylized 3D Nagpur urban parking map in light theme" class="w-full aspect-video object-cover rounded-lg">
+        <div class="pt-gutter-sm px-gutter-xs flex items-center justify-between">
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Nagpur Urban Corridors</span>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">NAGPUR</span>
+        </div>
+      </div>
+      <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Why SthalSync</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Nagpur-focused urban parking discovery, saved locations, integrated navigation, and dedicated administrative tools.</p>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="p-gutter-lg rounded-xl bg-light-surface-container-low/90 border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+      <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">SthalSync</span>
+      <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Nagpur, Maharashtra, India • contact@sthalsync.in</p>
+      <a href="#home" class="w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-sm">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Parking</span>
+      </a>
+    </footer>
+
+  </main>
+
+  <script>
+    function toggleMobileMenu() {
+      var menu = document.getElementById('mobile-menu');
+      if (menu) menu.hidden = !menu.hidden;
+    }
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+  </script>
+</body>
+</html>

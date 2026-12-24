@@ -24,7 +24,7 @@ export function RoutesDesktopInspector({
     : `-- · ${zone.routeDistanceFromUser}`;
 
   return (
-    <div className="bg-surface-container-lowest dark:bg-surface-container-low px-gutter-xl py-gutter-lg shrink-0">
+    <div className="bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md px-gutter-xl py-gutter-lg shrink-0">
       <div className="flex items-start justify-between gap-gutter-lg mb-gutter-md">
         <div>
           <div className="flex items-center gap-gutter-xs mb-1 flex-wrap">
@@ -77,9 +77,9 @@ export function RoutesDesktopInspector({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-gutter-md py-gutter-sm px-gutter-md rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container mb-gutter-md">
+      <div className="grid grid-cols-3 gap-gutter-md py-gutter-sm px-gutter-md rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/85 mb-gutter-md">
         <div>
-          <span className="font-mono text-mono-sm text-on-surface-variant block">
+          <span className="font-mono text-mono-sm text-info block">
             EST. APPROACH
           </span>
           <span className="font-mono text-mono-md text-on-surface tabular-nums">
@@ -133,7 +133,7 @@ export function RoutesDesktopInspector({
         <button
           type="button"
           onClick={() => onOpenGoogleMaps(zone)}
-          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
           <span>Get Directions</span>
@@ -142,9 +142,9 @@ export function RoutesDesktopInspector({
         <button
           type="button"
           onClick={() => onViewParkingDetails(zone.id)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
+          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container hover:border-info/50 text-on-surface font-label text-label-lg transition-colors duration-state-change"
         >
-          <MaterialIcon name="info" size={18} />
+          <MaterialIcon name="info" size={18} className="text-info" />
           <span>Zone Details</span>
         </button>
       </div>

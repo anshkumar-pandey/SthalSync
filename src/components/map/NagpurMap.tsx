@@ -35,7 +35,7 @@ interface NagpurMapProps {
 
 const MAP_PALETTE = {
   light: {
-    monoFont: "'Spline Sans Mono', monospace",
+    monoFont: "'Source Code Pro', 'Spline Sans Mono', monospace",
     primary: '#065F46',
     onPrimary: '#FFFFFF',
     pulseDot: '#6EE7B7',
@@ -53,7 +53,7 @@ const MAP_PALETTE = {
     youPillFg: '#F5FAF7',
   },
   dark: {
-    monoFont: "'Spline Sans Mono', monospace",
+    monoFont: "'Source Code Pro', 'Spline Sans Mono', monospace",
     primary: '#10B981',
     onPrimary: '#071A13',
     pulseDot: '#064E3B',
@@ -176,7 +176,7 @@ function createZoneInfoHtml(zone: ParkingZone, palette: MapPalette): string {
       ? `${zone.availableBays} AVAILABLE`
       : zone.backendStatus;
   return `
-    <div style="font-family: 'Raleway', sans-serif; min-width: 190px; max-width: 250px; padding: 2px;">
+    <div style="font-family: 'Instrument Sans', 'Raleway', sans-serif; min-width: 190px; max-width: 250px; padding: 2px;">
       <div style="font-family: ${palette.monoFont}; font-size: 10px; color: ${
         palette.primary
       }; margin-bottom: 3px;">${escapeHtml(statusTag)} · ${escapeHtml(

@@ -121,7 +121,7 @@ export function PermitApplicationHistory({
           <h2 className="font-headline text-headline-md text-on-surface">
             Submitted Permit Applications
           </h2>
-          <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+          <span className="font-mono text-mono-sm px-2 py-0.5 rounded-lg bg-violet-container border border-violet-accent/30 text-on-violet-container">
             MUNICIPAL QUEUE
           </span>
         </div>
@@ -162,7 +162,7 @@ export function PermitApplicationHistory({
             actionLabel={hasCategories ? 'Submit Permit Application' : undefined}
           />
         ) : (
-          <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden">
+          <div className="rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden shadow-sm">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container">

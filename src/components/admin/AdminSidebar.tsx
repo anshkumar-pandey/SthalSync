@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   CollapsibleSidebar,
   MobileNavDrawer,
+  type SidebarAccentTone,
   type SidebarBrandConfig,
   type SidebarNavItem,
   type SidebarUtilityAction,
@@ -30,27 +31,31 @@ const ADMIN_NAV: Array<{
   label: string;
   to: string;
   icon: string;
+  tone: SidebarAccentTone;
   adminOnly?: boolean;
 }> = [
-  { id: 'overview', label: 'Overview', to: '/admin/overview', icon: 'dashboard' },
+  { id: 'overview', label: 'Overview', to: '/admin/overview', icon: 'dashboard', tone: 'emerald' },
   {
     id: 'inventory',
     label: 'Parking Inventory',
     to: '/admin/inventory',
     icon: 'local_parking',
+    tone: 'info',
   },
   {
     id: 'reports',
     label: 'Reports & Issues',
     to: '/admin/reports',
     icon: 'flag',
+    tone: 'amber',
   },
-  { id: 'analytics', label: 'Analytics', to: '/admin/analytics', icon: 'analytics' },
+  { id: 'analytics', label: 'Analytics', to: '/admin/analytics', icon: 'analytics', tone: 'violet' },
   {
     id: 'governance',
     label: 'Employees & Audit',
     to: '/admin/governance',
     icon: 'admin_panel_settings',
+    tone: 'emerald',
     adminOnly: true,
   },
 ];
@@ -93,6 +98,7 @@ function useAdminSidebarModel({
         label: item.label,
         to: item.to,
         icon: item.icon,
+        tone: item.tone,
         badgeCount:
           item.id === 'reports'
             ? activeReportCount

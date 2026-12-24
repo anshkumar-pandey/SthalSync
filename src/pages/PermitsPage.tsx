@@ -18,8 +18,9 @@ import { PermitCategoryCard } from '@/components/permits/PermitCategoryCard';
 import { PermitDetailsPanel } from '@/components/permits/PermitDetailsPanel';
 import { PermitOverviewCards } from '@/components/permits/PermitOverviewCards';
 import { useAuth } from '@/context/AuthContext';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useParking } from '@/context/ParkingContext';
-import { useTheme } from '@/context/ThemeContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { permitsApi } from '@/services/permitsApi';
 import type { VehicleMode } from '@/types/parking';
@@ -39,7 +40,6 @@ const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
 export function PermitsPage() {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const navigate = useNavigate();
-  const { isDark, toggleTheme } = useTheme();
   const { isAuthenticated, isProfileRegistered, backendUser } = useAuth();
   const {
     alerts,
@@ -220,9 +220,10 @@ export function PermitsPage() {
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
-          <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+          <div className="relative flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+            <AuroraBackdrop intensity="subtle" />
             {/* Top Search & Telemetry Bar */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
               <div className="flex items-center gap-gutter-md flex-1 max-w-2xl">
                 <div className="relative flex-1 max-w-md">
                   <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
@@ -265,7 +266,7 @@ export function PermitsPage() {
                 <div
                   role="group"
                   aria-label="Vehicle type"
-                  className="inline-flex rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-0.5"
+                  className="inline-flex rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/85 p-0.5"
                 >
                   {VEHICLES.map(({ id, label, iconName }) => {
                     const selected = vehicleMode === id;
@@ -275,9 +276,9 @@ export function PermitsPage() {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setVehicleMode(id)}
-                        className={`inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ${
+                        className={`inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-lg font-label text-label-sm transition-colors duration-state-change ${
                           selected
-                            ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary border border-outline-variant'
+                            ? 'bg-primary-container text-on-primary-container border border-primary/35 shadow-sm'
                             : 'text-on-surface-variant hover:text-on-surface border border-transparent'
                         }`}
                       >
@@ -288,20 +289,7 @@ export function PermitsPage() {
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={18}
-                  />
-                </button>
+                <ThemeModeSelector variant="pill" />
 
                 <button
                   type="button"
@@ -496,8 +484,9 @@ export function PermitsPage() {
         </div>
       ) : (
         /* Mobile Viewport Layout (< 1024px) */
-        <div className="h-[100dvh] w-full flex flex-col bg-surface text-on-surface overflow-x-hidden">
-          <header className="shrink-0 border-b border-outline-variant bg-surface-container-lowest px-gutter-md pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-xs z-20">
+        <div className="relative h-[100dvh] w-full flex flex-col bg-surface text-on-surface overflow-x-hidden">
+          <AuroraBackdrop intensity="subtle" />
+          <header className="shrink-0 border-b border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl px-gutter-md pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-xs z-20">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-gutter-xs min-w-0">
                 <button
@@ -532,20 +521,7 @@ export function PermitsPage() {
                   <MaterialIcon name={vehicleIconName} size={16} />
                   <span>{vehicleLabel}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface flex items-center justify-center"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={17}
-                  />
-                </button>
+                <ThemeModeSelector variant="compact" />
                 <button
                   type="button"
                   onClick={handleToggleNotifications}

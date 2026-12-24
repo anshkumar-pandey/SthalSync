@@ -137,7 +137,7 @@ export function AdminReportsPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by ID, Nagpur zone, or category..."
                 aria-label="Search citizen reports"
-                className="w-full min-h-9 pl-9 pr-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full min-h-9 pl-9 pr-3 rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-amber-accent focus:ring-2 focus:ring-amber-accent/25"
               />
             </div>
 
@@ -151,10 +151,10 @@ export function AdminReportsPage() {
                   aria-pressed={statusFilter === st}
                   onClick={() => setStatusFilter(st)}
                   className={cn(
-                    'px-2.5 py-1 rounded-sm font-mono text-mono-sm transition-colors duration-state-change',
+                    'px-2.5 py-1 rounded-lg font-mono text-mono-sm transition-colors duration-state-change',
                     statusFilter === st
-                      ? 'bg-primary text-on-primary'
-                      : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-amber-accent text-on-amber shadow-sm'
+                      : 'border border-card-border bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-border-hover'
                   )}
                 >
                   {st}
@@ -168,7 +168,7 @@ export function AdminReportsPage() {
             aria-label="Reports queue and inspector"
             className="grid grid-cols-12 gap-5 items-start"
           >
-            <div className="col-span-7 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden">
+            <div className="col-span-7 rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden shadow-sm">
               <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
                 <span className="font-label text-label-lg text-on-surface">
                   Citizen Issue Queue

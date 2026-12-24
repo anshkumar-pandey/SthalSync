@@ -31,11 +31,11 @@ export function SavedLocationCard({
       data-zone-id={zone.id}
       onClick={() => onSelect(zone.id)}
       className={cn(
-        'rounded border bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md transition-colors duration-state-change cursor-pointer',
+        'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md transition-all duration-state-change cursor-pointer',
         isMobile && 'flex flex-col gap-gutter-xs',
         selected
-          ? 'border-primary'
-          : 'border-outline-variant hover:border-on-surface-variant'
+          ? 'border-violet-accent ring-1 ring-violet-accent/30 shadow-md'
+          : 'border-outline-variant hover:border-border-hover'
       )}
     >
       <div
@@ -80,7 +80,7 @@ export function SavedLocationCard({
           }}
           aria-label={`Remove ${zone.title} from saved locations`}
           title="Remove bookmark"
-          className="shrink-0 w-8 h-8 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:bg-surface-container dark:hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors duration-state-change"
+          className="shrink-0 w-8 h-8 rounded-lg border border-violet-accent/30 bg-violet-container/60 dark:bg-violet-container/40 hover:border-violet-accent text-violet-accent flex items-center justify-center transition-colors duration-state-change"
         >
           <MaterialIcon name="bookmark" size={18} filled />
         </button>

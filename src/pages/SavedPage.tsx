@@ -17,9 +17,9 @@ import { SavedEmptyState } from '@/components/saved/SavedEmptyState';
 import { SavedLocationCard } from '@/components/saved/SavedLocationCard';
 import { SavedMapLegend } from '@/components/saved/SavedMapLegend';
 import { SavedMobileMapInspector } from '@/components/saved/SavedMobileMapInspector';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useAuth } from '@/context/AuthContext';
 import { useParking } from '@/context/ParkingContext';
-import { useTheme } from '@/context/ThemeContext';
 import {
   DEFAULT_DESKTOP_ZOOM,
   DEFAULT_MOBILE_ZOOM,
@@ -47,7 +47,6 @@ export function SavedPage() {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const isMobile = !isDesktop;
   const mapRef = useRef<SthalSyncMapController | null>(null);
-  const { isDark, toggleTheme } = useTheme();
   const { isAuthenticated, isProfileRegistered } = useAuth();
 
   const {
@@ -229,7 +228,7 @@ export function SavedPage() {
 
           <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
             {/* Top Contextual Telemetry & Search Header */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
               <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
                 <div className="flex items-baseline gap-gutter-sm">
                   <span className="font-headline text-headline-md text-on-surface tracking-tight">
@@ -293,7 +292,7 @@ export function SavedPage() {
                 <div
                   role="group"
                   aria-label="Vehicle type"
-                  className="inline-flex rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-0.5"
+                  className="inline-flex rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 p-0.5"
                 >
                   {VEHICLES.map(({ id, label, iconName }) => {
                     const active = vehicleMode === id;
@@ -304,9 +303,9 @@ export function SavedPage() {
                         aria-pressed={active}
                         onClick={() => setVehicleMode(id)}
                         className={cn(
-                          'inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                          'inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-lg font-label text-label-sm transition-colors duration-state-change',
                           active
-                            ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary border border-outline-variant'
+                            ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary border border-card-border shadow-sm'
                             : 'text-on-surface-variant hover:text-on-surface border border-transparent'
                         )}
                       >
@@ -317,26 +316,13 @@ export function SavedPage() {
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={18}
-                  />
-                </button>
+                <ThemeModeSelector variant="pill" />
 
                 <button
                   type="button"
                   onClick={handleToggleNotifications}
                   aria-label="Notifications"
-                  className="relative w-10 h-10 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low dark:hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors duration-state-change"
+                  className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 hover:border-border-hover text-on-surface flex items-center justify-center transition-colors duration-state-change"
                 >
                   <MaterialIcon name="notifications" size={20} />
                   {unreadAlerts ? (
@@ -575,32 +561,19 @@ export function SavedPage() {
                   type="button"
                   onClick={cycleVehicleMode}
                   aria-label={`Vehicle type: ${vehicleLabel}`}
-                  className="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-primary font-label text-label-sm"
+                  className="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 text-primary font-label text-label-sm"
                 >
                   <MaterialIcon name={vehicleIconName} size={16} />
                   <span>{vehicleLabel}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={18}
-                  />
-                </button>
+                <ThemeModeSelector variant="compact" />
 
                 <button
                   type="button"
                   onClick={handleToggleNotifications}
                   aria-label="Notifications"
-                  className="relative w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface flex items-center justify-center"
+                  className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-on-surface flex items-center justify-center"
                 >
                   <MaterialIcon name="notifications" size={18} />
                   {unreadAlerts ? (

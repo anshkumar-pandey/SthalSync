@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SthalSync — Find Parking. Move Smarter. (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .heritage-mask { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.9) 24%, rgba(0,0,0,0.9) 76%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.9) 24%, rgba(0,0,0,0.9) 76%, transparent 100%); }
+    .heritage-radial { -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 30%, transparent 100%); mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 30%, transparent 100%); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-brand-emerald/30">
+
+  <!-- Ambient Aurora, Nag River & Nagpur Orange Backdrop -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-brand-emerald/15 blur-3xl"></div>
+    <div class="absolute top-32 -right-40 w-[520px] h-[520px] rounded-full bg-brand-blue/15 blur-3xl"></div>
+    <div class="absolute top-1/2 -left-24 w-[420px] h-[420px] rounded-full bg-brand-amber/10 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-[480px] h-[480px] rounded-full bg-brand-violet/10 blur-3xl"></div>
+    <!-- Subtle Nag River Flowing Route Motif -->
+    <svg class="absolute inset-0 w-full h-full opacity-[0.09]" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none">
+      <path d="M-80 220 C 260 120, 480 340, 820 240 C 1100 160, 1280 290, 1520 190" stroke="#10D6A0" stroke-width="2" stroke-dasharray="8 8"/>
+      <path d="M-80 680 C 300 580, 560 760, 920 640 C 1180 550, 1340 690, 1520 610" stroke="#35B8FF" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- Floating Glass Navigation Capsule -->
+  <header class="fixed top-gutter-md inset-x-0 z-50 flex justify-center px-gutter-md pointer-events-none">
+    <nav aria-label="Primary Navigation" class="pointer-events-auto inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/75 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline-variant shadow-lg">
+      <a href="#home" class="flex items-center gap-gutter-sm pr-gutter-md border-r border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+        <span class="w-8 h-8 rounded-full bg-brand-emerald/20 border border-brand-emerald/50 flex items-center justify-center text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_parking</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="title-md">SthalSync</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight" data-design-text-token="label-sm">Urban Parking • Nagpur</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-gutter-xs">
+        <a href="#home" class="px-gutter-sm py-gutter-xs rounded-full bg-brand-emerald/15 border border-brand-emerald/40 font-label text-label-lg text-light-primary dark:text-dark-primary" data-design-text-token="label-lg">Home</a>
+        <a href="#features" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Features</a>
+        <a href="#how-it-works" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">How It Works</a>
+        <a href="#why-sthalsync" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Why SthalSync</a>
+        <a href="#contact" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Contact</a>
+      </div>
+
+      <!-- Accessible Theme Selector -->
+      <div class="flex items-center gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant shrink-0" role="group" aria-label="Theme selector">
+        <button type="button" onclick="setTheme('light')" aria-label="Light theme" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        </button>
+        <button type="button" onclick="setTheme('dark')" aria-label="Dark theme" class="w-8 h-8 rounded-full flex items-center justify-center bg-brand-emerald/20 border border-brand-emerald/40 text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" onclick="setTheme('system')" aria-label="System theme" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+
+      <!-- Sign In & Get Started Actions -->
+      <div class="flex items-center gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+        <a href="#showcase" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-lg text-dark-on-surface hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Sign In</a>
+        <a href="#showcase" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity" data-design-text-token="label-lg">Get Started</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-page-margin pt-32 pb-section-lg flex flex-col gap-section-lg">
+
+    <!-- Hero Section with Seamless Zero Mile Stone & Sitabuldi Fort Environmental Backdrop -->
+    <section id="home" class="relative grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <div class="pointer-events-none select-none absolute -top-24 left-1/2 -translate-x-1/2 w-screen h-[560px] -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_zero_mile_sitabuldi.jpg" alt="" class="w-full h-full object-cover opacity-[0.16] heritage-radial">
+      </div>
+      <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
+        <!-- COMPONENT: badge-status -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">location_on</span>
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Nagpur City</span>
+        </span>
+
+        <!-- COMPONENT: typography-display -->
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+          Find. Park. Move.<br>
+          <span class="bg-gradient-to-r from-brand-emerald via-brand-blue to-brand-violet bg-clip-text text-transparent">Smarter in Nagpur.</span>
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+          A unified urban parking discovery, route navigation, and operational management platform built for Nagpur's streets and civic zones.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <!-- COMPONENT: button-with-icon -->
+          <a href="#showcase" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">near_me</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Parking</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-brand-emerald transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">play_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">See How It Works</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Preserved Dikshabhoomi Hero Visual with Aurora Glass Framing -->
+      <div class="lg:col-span-6 relative">
+        <div class="absolute -inset-3 rounded-xl bg-gradient-to-tr from-brand-emerald/20 via-brand-blue/15 to-brand-violet/20 blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="relative rounded-xl overflow-hidden bg-gradient-to-b from-dark-surface-container-low/80 via-brand-blue/5 to-brand-emerald/10 backdrop-blur-xl border border-brand-emerald/40 shadow-2xl p-gutter-md">
+          <img src="../../images/dikshabhoomi_nagpur.jpg" alt="Dikshabhoomi monument in Nagpur, Maharashtra, India" class="w-full aspect-video object-cover rounded-lg">
+          <div class="pt-gutter-md px-gutter-xs flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald" aria-hidden="true"></span>
+              <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Dikshabhoomi • Nagpur</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container/90 border border-brand-blue/40 font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">MAHARASHTRA, INDIA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Features — Multicolour Glass Bento Grid -->
+    <section id="features" class="relative flex flex-col gap-gutter-xl">
+      <!-- Subtle Chitnavis Wada Architectural Geometry & Nagpur Orange Ambient Lighting -->
+      <div class="pointer-events-none select-none absolute -inset-y-12 left-1/2 -translate-x-1/2 w-screen -z-10 overflow-hidden" aria-hidden="true">
+        <div class="absolute right-1/4 top-0 w-96 h-96 rounded-full bg-brand-amber/10 blur-3xl"></div>
+        <svg class="w-full h-full opacity-[0.05] heritage-mask" viewBox="0 0 1200 400" fill="none">
+          <pattern id="chitnavis-lattice-dark" width="80" height="80" patternUnits="userSpaceOnUse">
+            <path d="M40 4 L76 40 L40 76 L4 40 Z" stroke="#FFBD59" stroke-width="0.8"/>
+            <circle cx="40" cy="40" r="12" stroke="#10D6A0" stroke-width="0.6"/>
+          </pattern>
+          <rect width="1200" height="400" fill="url(#chitnavis-lattice-dark)"/>
+        </svg>
+      </div>
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Everything You Need for Smarter Parking</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose" data-design-text-token="body-md">
+          Four connected capabilities uniting urban discovery, route clarity, saved spots, and administrative operations.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Emerald: Discover Parking -->
+        <a href="#showcase" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-xl bg-gradient-to-b from-dark-surface-container-low/95 to-brand-emerald/10 backdrop-blur-xl border border-brand-emerald/40 hover:border-brand-emerald transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-md bg-brand-emerald/15 border border-brand-emerald/40 flex items-center justify-center text-dark-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">DISCOVER</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Discover Parking</h3>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Find nearby parking locations and review relevant location information.</p>
+          </div>
+          <footer class="flex justify-end">
+            <span class="w-9 h-9 rounded-full border border-brand-emerald/40 flex items-center justify-center text-dark-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </span>
+          </footer>
+        </a>
+
+        <!-- Electric Blue: Navigate Easily -->
+        <a href="#showcase" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-xl bg-gradient-to-b from-dark-surface-container-low/95 to-brand-blue/10 backdrop-blur-xl border border-brand-blue/40 hover:border-brand-blue transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-md bg-brand-blue/15 border border-brand-blue/40 flex items-center justify-center text-dark-secondary">
+              <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">NAVIGATE</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Navigate Easily</h3>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Understand routes and navigate towards selected destinations.</p>
+          </div>
+          <footer class="flex justify-end">
+            <span class="w-9 h-9 rounded-full border border-brand-blue/40 flex items-center justify-center text-dark-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </span>
+          </footer>
+        </a>
+
+        <!-- Soft Violet: Manage & Save -->
+        <a href="#showcase" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-xl bg-gradient-to-b from-dark-surface-container-low/95 to-brand-violet/10 backdrop-blur-xl border border-brand-violet/40 hover:border-brand-violet transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-md bg-brand-violet/15 border border-brand-violet/40 flex items-center justify-center text-dark-tertiary">
+              <span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-tertiary-container" data-design-text-token="mono-sm">SAVE</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Manage &amp; Save</h3>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Save favourite locations and access them easily.</p>
+          </div>
+          <footer class="flex justify-end">
+            <span class="w-9 h-9 rounded-full border border-brand-violet/40 flex items-center justify-center text-dark-tertiary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </span>
+          </footer>
+        </a>
+
+        <!-- Warm Amber: Admin Operations -->
+        <a href="#showcase" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-xl bg-gradient-to-b from-dark-surface-container-low/95 to-brand-amber/10 backdrop-blur-xl border border-brand-amber/40 hover:border-brand-amber transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-md bg-brand-amber/15 border border-brand-amber/40 flex items-center justify-center text-dark-amber">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-amber" data-design-text-token="mono-sm">ADMIN</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Admin Operations</h3>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Manage parking resources and operational information.</p>
+          </div>
+          <footer class="flex justify-end">
+            <span class="w-9 h-9 rounded-full border border-brand-amber/40 flex items-center justify-center text-dark-amber">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </span>
+          </footer>
+        </a>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="relative flex flex-col gap-gutter-xl">
+      <!-- Seamless Futala Lake Reflection Backdrop -->
+      <div class="pointer-events-none select-none absolute -inset-y-14 left-1/2 -translate-x-1/2 w-screen -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_futala_lake.jpg" alt="" class="w-full h-full object-cover opacity-[0.14] heritage-mask">
+      </div>
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">How It Works</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose" data-design-text-token="body-md">Three clear steps from searching a neighbourhood in Nagpur to arriving at your destination.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-brand-emerald/15 border border-brand-emerald/40 font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">STEP 01</span>
+            <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">explore</span>
+          </div>
+          <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Discover</h3>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Explore parking locations in Nagpur across key commercial and civic zones.</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-brand-blue/15 border border-brand-blue/40 font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">STEP 02</span>
+            <span class="material-symbols-outlined text-dark-secondary" aria-hidden="true">fact_check</span>
+          </div>
+          <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Review</h3>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Understand available location information, access notes, and saved preferences.</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-brand-violet/15 border border-brand-violet/40 font-mono text-mono-sm text-dark-on-tertiary-container" data-design-text-token="mono-sm">STEP 03</span>
+            <span class="material-symbols-outlined text-dark-tertiary" aria-hidden="true">directions</span>
+          </div>
+          <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Navigate</h3>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Proceed towards your selected destination with integrated route guidance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Why SthalSync & Nagpur Urban Mobility Map -->
+    <section id="why-sthalsync" class="relative grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <!-- Seamless Ambazari Lake & Kasturchand Park Heritage Backdrop -->
+      <div class="pointer-events-none select-none absolute -inset-y-14 left-1/2 -translate-x-1/2 w-screen -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_ambazari_kasturchand.jpg" alt="" class="w-full h-full object-cover opacity-[0.14] heritage-mask">
+      </div>
+      <div class="lg:col-span-6 p-gutter-md rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-dark-outline-variant">
+        <img src="../../images/nagpur_hero_map_dark.jpg" alt="Stylized 3D urban parking map of Nagpur with emerald, blue, violet, and amber parking markers" class="w-full aspect-video object-cover rounded-lg">
+        <div class="pt-gutter-md px-gutter-xs flex items-center justify-between">
+          <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Nagpur Urban Corridors</span>
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">URBAN MOBILITY HUB</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+        <span class="inline-flex w-fit items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-brand-emerald/15 border border-brand-emerald/40 font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">Built for Nagpur</span>
+        <h2 class="font-headline text-headline-lg text-dark-on-surface text-balance" data-design-text-token="headline-lg">Why SthalSync</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Designed around Nagpur's urban corridors, SthalSync brings together everyday parking discovery and structured administrative oversight in one calm interface.
+        </p>
+        <ul class="flex flex-col gap-gutter-sm">
+          <li class="flex items-center gap-gutter-md p-gutter-md rounded-lg bg-dark-surface-container-low/60 border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">location_city</span>
+            <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Nagpur-focused urban parking discovery</span>
+          </li>
+          <li class="flex items-center gap-gutter-md p-gutter-md rounded-lg bg-dark-surface-container-low/60 border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-dark-secondary" aria-hidden="true">map</span>
+            <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Convenient location exploration &amp; integrated navigation</span>
+          </li>
+          <li class="flex items-center gap-gutter-md p-gutter-md rounded-lg bg-dark-surface-container-low/60 border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-dark-tertiary" aria-hidden="true">bookmark</span>
+            <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Saved parking locations for frequent trips</span>
+          </li>
+          <li class="flex items-center gap-gutter-md p-gutter-md rounded-lg bg-dark-surface-container-low/60 border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-dark-amber" aria-hidden="true">admin_panel_settings</span>
+            <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Dedicated administrative experience for operational records</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Product Showcase (Illustrative UI Mockups) -->
+    <section id="showcase" class="relative flex flex-col gap-gutter-xl">
+      <!-- Restrained Regional Pench Forest & Peripheral Dragon Palace Temple (Kamptee) Backdrop -->
+      <div class="pointer-events-none select-none absolute -inset-y-14 left-1/2 -translate-x-1/2 w-screen -z-10 overflow-hidden" aria-hidden="true">
+        <img src="../../images/bg_pench_dragon_regional.jpg" alt="" class="w-full h-full object-cover opacity-[0.13] heritage-mask">
+      </div>
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Platform Showcase</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose" data-design-text-token="body-md">Illustrative workspace views across Explore, Driver Dashboard, Saved Locations, and Admin Operations.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Explore Page Mockup -->
+        <article class="p-gutter-lg rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-emerald/35 flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Explore Locations</span>
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">ILLUSTRATIVE PREVIEW</span>
+          </header>
+          <div class="p-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-dark-outline-variant">
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Sitabuldi Central Zone</span>
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">4-Wheeler • 2-Wheeler</span>
+            </div>
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-dark-outline-variant">
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Dharampeth Civic Lot</span>
+              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Route Ready</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Civil Lines North</span>
+              <span class="font-mono text-mono-sm text-dark-tertiary" data-design-text-token="mono-sm">Saved Spot</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Driver & Saved Locations Mockup -->
+        <article class="p-gutter-lg rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-blue/35 flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Driver Dashboard &amp; Saved</span>
+            <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DRIVER VIEW</span>
+          </header>
+          <div class="p-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Saved Locations</span>
+              <span class="material-symbols-outlined text-dark-tertiary" aria-hidden="true">bookmarks</span>
+            </div>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Quick-access cards for frequent Nagpur destinations with one-tap route handoff.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- User Experiences: Driver & Admin -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-emerald/40 flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <header class="flex items-center gap-gutter-md">
+            <span class="w-11 h-11 rounded-md bg-brand-emerald/15 border border-brand-emerald/40 flex items-center justify-center text-dark-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+            </span>
+            <div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Driver Experience</h3>
+              <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Urban commuter workflow</p>
+            </div>
+          </header>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-dark-on-surface-variant">
+            <li data-design-text-token="body-md">• Discover parking across Nagpur</li>
+            <li data-design-text-token="body-md">• Search and filter locations</li>
+            <li data-design-text-token="body-md">• Save favourite locations</li>
+            <li data-design-text-token="body-md">• Navigate directly to destinations</li>
+          </ul>
+        </div>
+      </article>
+
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-amber/40 flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <header class="flex items-center gap-gutter-md">
+            <span class="w-11 h-11 rounded-md bg-brand-amber/15 border border-brand-amber/40 flex items-center justify-center text-dark-amber">
+              <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Admin Experience</h3>
+              <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Operational management tools</p>
+            </div>
+          </header>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-dark-on-surface-variant">
+            <li data-design-text-token="body-md">• Manage parking resources</li>
+            <li data-design-text-token="body-md">• Review operational information</li>
+            <li data-design-text-token="body-md">• Manage relevant location records</li>
+            <li data-design-text-token="body-md">• Access dedicated administrative tools</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- Final CTA & Contact Footer -->
+    <footer id="contact" class="p-gutter-xl rounded-xl bg-dark-surface-container-low/85 backdrop-blur-xl border border-dark-outline-variant flex flex-col gap-gutter-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg pb-gutter-xl border-b border-dark-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Ready to move smarter in Nagpur?</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Explore parking locations and platform tools built for urban clarity.</p>
+        </div>
+        <a href="#home" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex w-fit items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 transition-opacity">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Parking</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">SthalSync</span>
+          <span class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Nagpur, Maharashtra, India • contact@sthalsync.in</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg font-label text-label-sm text-dark-on-surface-variant">
+          <a href="#features" class="hover:text-dark-on-surface" data-design-text-token="label-sm">Features</a>
+          <a href="#how-it-works" class="hover:text-dark-on-surface" data-design-text-token="label-sm">How It Works</a>
+          <a href="#why-sthalsync" class="hover:text-dark-on-surface" data-design-text-token="label-sm">Why SthalSync</a>
+          <span data-design-text-token="label-sm">Privacy Policy</span>
+          <span data-design-text-token="label-sm">Terms of Use</span>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function setTheme(mode) {
+      try { localStorage.setItem('sthalsync-theme', mode); } catch (e) {}
+      if (mode === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else if (mode === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', prefersDark);
+      }
+    }
+  </script>
+</body>
+</html>

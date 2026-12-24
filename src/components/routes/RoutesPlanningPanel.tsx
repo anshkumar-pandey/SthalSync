@@ -103,11 +103,11 @@ export function RoutesPlanningPanel({
 
         {/* Origin & Destination Inputs */}
         <div className="flex flex-col gap-gutter-xs relative">
-          <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+          <div className="flex items-center rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-info focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
             <span
               className={cn(
                 'w-2.5 h-2.5 rounded-full mr-gutter-sm shrink-0',
-                gpsStatus === 'granted' ? 'bg-available' : 'bg-primary'
+                gpsStatus === 'granted' ? 'bg-available' : 'bg-info'
               )}
             />
             <input
@@ -133,11 +133,11 @@ export function RoutesPlanningPanel({
           </div>
 
           <div ref={destContainerRef} className="relative">
-            <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+            <div className="flex items-center rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-info focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
               <MaterialIcon
                 name="local_parking"
                 size={16}
-                className="text-primary mr-gutter-sm shrink-0"
+                className="text-info mr-gutter-sm shrink-0"
               />
               <input
                 type="text"
@@ -170,7 +170,7 @@ export function RoutesPlanningPanel({
               <ul
                 role="listbox"
                 aria-label="Nagpur parking destinations"
-                className="absolute left-0 right-0 top-full mt-1 border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high rounded divide-y divide-outline-variant z-40 max-h-56 overflow-y-auto animate-surface-enter"
+                className="absolute left-0 right-0 top-full mt-1 border border-card-border bg-surface-container-lowest/95 dark:bg-surface-container-high/95 backdrop-blur-xl rounded-2xl shadow-lg divide-y divide-outline-variant z-40 max-h-56 overflow-y-auto animate-surface-enter"
               >
                 {suggestions.length === 0 ? (
                   <li className="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">

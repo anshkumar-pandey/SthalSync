@@ -26,13 +26,13 @@ export function AuthButton({
       type={type}
       disabled={isDisabled}
       className={cn(
-        'w-full min-h-11 px-4 py-2 rounded font-label text-label-lg flex items-center justify-center gap-2.5 transition-colors duration-state-change active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed',
+        'w-full min-h-11 px-4 py-2 rounded-xl font-label text-label-lg flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.99] motion-reduce:active:scale-100 disabled:opacity-75 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         variant === 'primary' &&
-          'bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container',
+          'bg-primary text-on-primary shadow-sm hover:bg-primary-container dark:hover:text-on-primary-container',
         variant === 'secondary' &&
-          'border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container hover:border-primary',
+          'border border-card-border bg-surface-container-low/85 dark:bg-surface-container/75 text-on-surface hover:bg-surface-container hover:border-border-hover',
         variant === 'google' &&
-          'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface hover:bg-surface-container hover:border-primary'
+          'border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/80 text-on-surface hover:bg-surface-container hover:border-border-hover'
       )}
       {...props}
     >

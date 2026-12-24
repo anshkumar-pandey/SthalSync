@@ -5,7 +5,9 @@ import cityAerialDayWide from '@/assets/city_aerial_day_wide.jpg';
 import cityAerialNightPortrait from '@/assets/city_aerial_night_portrait.jpg';
 import cityAerialNightWide from '@/assets/city_aerial_night_wide.jpg';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useTheme } from '@/context/ThemeContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
@@ -19,9 +21,24 @@ interface AuthLayoutProps {
 }
 
 const FEATURE_HIGHLIGHTS = [
-  { icon: 'explore', text: 'Discover parking intelligently.' },
-  { icon: 'local_parking', text: 'Find your next parking destination.' },
-  { icon: 'alt_route', text: 'Navigate the city seamlessly.' },
+  {
+    icon: 'explore',
+    text: 'Discover parking intelligently.',
+    badgeClass:
+      'bg-available-container/80 border border-available/30 text-available',
+  },
+  {
+    icon: 'local_parking',
+    text: 'Find your next parking destination.',
+    badgeClass:
+      'bg-info-container/80 border border-info/30 text-info',
+  },
+  {
+    icon: 'alt_route',
+    text: 'Navigate the city seamlessly.',
+    badgeClass:
+      'bg-violet-container/80 border border-violet-accent/30 text-violet-accent',
+  },
 ];
 
 export function AuthLayout({
@@ -33,7 +50,7 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
 
   if (variant === 'cinematic') {
     const desktopBg = isDark ? cityAerialNightWide : cityAerialDayWide;
@@ -94,27 +111,14 @@ export function AuthLayout({
                 </Link>
 
                 <div className="flex items-center gap-2.5">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-surface-container-lowest/90 border border-outline-variant dark:border-primary/25">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 dark:bg-surface-container/80 backdrop-blur-md border border-card-border dark:border-primary/25 shadow-sm">
                     <span className="w-2 h-2 rounded-full bg-available dark:bg-primary" />
                     <span className="font-mono text-mono-sm text-on-surface">
                       {gatewayTag}
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    aria-label={
-                      isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                    }
-                    aria-pressed={isDark}
-                    className="w-9 h-9 rounded border border-outline-variant dark:border-primary/25 bg-surface-container-lowest/90 text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
-                  >
-                    <MaterialIcon
-                      name={isDark ? 'light_mode' : 'dark_mode'}
-                      size={18}
-                    />
-                  </button>
+                  <ThemeModeSelector variant="pill" />
                 </div>
               </header>
 
@@ -132,9 +136,9 @@ export function AuthLayout({
                 </div>
 
                 <ul className="flex flex-col gap-3 pt-4 border-t border-outline-variant dark:border-primary/20 max-w-md">
-                  {FEATURE_HIGHLIGHTS.map(({ icon, text }) => (
+                  {FEATURE_HIGHLIGHTS.map(({ icon, text, badgeClass }) => (
                     <li key={icon} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-sm bg-primary dark:bg-primary-container/80 dark:border dark:border-primary/30 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${badgeClass}`}>
                         <MaterialIcon name={icon} size={18} />
                       </div>
                       <span className="font-body text-body-md text-on-surface">
@@ -168,7 +172,7 @@ export function AuthLayout({
               aria-label="Account registration"
               className="w-[46%] flex items-center justify-center px-10 py-8"
             >
-              <div className="w-full max-w-[490px] rounded-xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-lg dark:shadow-2xl p-8 flex flex-col gap-4 animate-surface-enter">
+              <div className="w-full max-w-[490px] rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border dark:border-primary/25 shadow-lg dark:shadow-2xl p-8 flex flex-col gap-4 animate-surface-enter">
                 {children}
               </div>
             </section>
@@ -212,22 +216,9 @@ export function AuthLayout({
               </Link>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-                  }
-                  aria-pressed={isDark}
-                  className="w-8 h-8 rounded border border-outline-variant dark:border-primary/25 bg-surface-container-lowest/90 text-on-surface flex items-center justify-center"
-                >
-                  <MaterialIcon
-                    name={isDark ? 'light_mode' : 'dark_mode'}
-                    size={16}
-                  />
-                </button>
-                <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container-lowest/90 border border-outline-variant dark:border-primary/25 text-primary">
-                  DEMO
+                <ThemeModeSelector variant="compact" />
+                <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-card-border dark:border-primary/25 text-primary">
+                  NAGPUR
                 </span>
               </div>
             </div>
@@ -245,7 +236,7 @@ export function AuthLayout({
           </header>
 
           <main className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
-            <div className="rounded-xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant dark:border-primary/25 shadow-md p-5 flex flex-col gap-4">
+            <div className="rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border dark:border-primary/25 shadow-md p-5 flex flex-col gap-4">
               {children}
             </div>
           </main>
@@ -254,16 +245,18 @@ export function AuthLayout({
     );
   }
 
-  // Gateway Layout (/login and /forgot-password)
+  // Gateway Layout (/login, /forgot-password, and /verify-account)
   if (isDesktop) {
     return (
-      <div className="min-h-screen w-full flex flex-col justify-between bg-surface text-on-surface overflow-x-hidden">
-        <header className="w-full px-12 py-6 border-b border-outline-variant bg-sidebar flex items-center justify-between gap-4">
+      <div className="relative min-h-screen w-full flex flex-col justify-between bg-surface text-on-surface overflow-x-hidden">
+        <AuroraBackdrop intensity="balanced" />
+
+        <header className="relative z-10 w-full px-12 py-4 border-b border-outline-variant bg-sidebar/85 backdrop-blur-xl flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="flex items-center gap-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
               <SthalSyncBrandMark size={22} variant="desktop" />
             </div>
             <div>
@@ -277,37 +270,24 @@ export function AuthLayout({
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-surface-container-lowest border border-outline-variant">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 border border-card-border shadow-sm">
               <span className="w-2 h-2 rounded-full bg-available" />
               <span className="font-mono text-mono-sm text-on-surface">
                 {gatewayTag}
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-              }
-              aria-pressed={isDark}
-              className="w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary flex items-center justify-center transition-colors duration-state-change"
-            >
-              <MaterialIcon
-                name={isDark ? 'light_mode' : 'dark_mode'}
-                size={18}
-              />
-            </button>
+            <ThemeModeSelector variant="pill" />
           </div>
         </header>
 
-        <main className="flex-1 flex items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[460px] rounded-xl bg-surface-container-lowest border border-outline-variant shadow-lg p-8 flex flex-col gap-5 animate-surface-enter">
+        <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-10">
+          <div className="w-full max-w-[460px] rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border shadow-lg p-8 flex flex-col gap-5 animate-surface-enter">
             {children}
           </div>
         </main>
 
-        <footer className="w-full px-12 py-4 border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
+        <footer className="relative z-10 w-full px-12 py-4 border-t border-outline-variant bg-surface-container-low/85 backdrop-blur-xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
               21.1458° N · 79.0882° E
@@ -327,11 +307,13 @@ export function AuthLayout({
 
   // Mobile Gateway Layout (< 1024px)
   return (
-    <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-surface text-on-surface">
-      <header className="px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3 border-b border-outline-variant bg-surface-container-low">
+    <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-surface text-on-surface">
+      <AuroraBackdrop intensity="balanced" />
+
+      <header className="relative z-10 px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3 border-b border-outline-variant bg-surface-container-low/85 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
               <SthalSyncBrandMark size={18} variant="mobile" />
             </div>
             <div>
@@ -345,22 +327,9 @@ export function AuthLayout({
           </Link>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-              }
-              aria-pressed={isDark}
-              className="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest text-on-surface flex items-center justify-center"
-            >
-              <MaterialIcon
-                name={isDark ? 'light_mode' : 'dark_mode'}
-                size={16}
-              />
-            </button>
-            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container-lowest border border-outline-variant text-primary">
-              DEMO
+            <ThemeModeSelector variant="compact" />
+            <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-card-border text-primary">
+              NAGPUR
             </span>
           </div>
         </div>
@@ -377,8 +346,8 @@ export function AuthLayout({
         {mobileHeaderExtra}
       </header>
 
-      <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5">
-        <div className="rounded bg-surface-container-lowest border border-outline-variant shadow-md p-5 flex flex-col gap-4">
+      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5">
+        <div className="rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border shadow-md p-5 flex flex-col gap-4">
           {children}
         </div>
       </main>

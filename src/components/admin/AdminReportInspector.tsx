@@ -30,7 +30,7 @@ export function AdminReportInspector({
     return (
       <aside
         aria-label="Report inspector"
-        className="col-span-5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-5 flex flex-col gap-2"
+        className="col-span-5 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-5 flex flex-col gap-2 shadow-sm"
       >
         <span className="font-mono text-mono-sm text-on-surface-variant">
           REPORT INSPECTOR
@@ -67,7 +67,7 @@ export function AdminReportInspector({
     return (
       <section
         aria-label="Selected report"
-        className="rounded border border-primary bg-surface-container-lowest dark:bg-surface-container-low p-3.5 flex flex-col gap-3"
+        className="rounded-xl border border-amber-accent bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-3.5 flex flex-col gap-3 shadow-sm"
       >
         <div className="flex items-start justify-between gap-2">
           <div>

@@ -119,7 +119,7 @@ export function MobileBottomSheet({
   return (
     <section
       aria-label="Selected parking zone and nearby list"
-      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-md rounded-t-xl border-t border-outline-variant z-30 flex flex-col transition-all duration-drawer-enter ease-drawer-enter shadow-lg"
+      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl rounded-t-2xl border-t border-card-border z-30 flex flex-col transition-all duration-drawer-enter ease-drawer-enter shadow-xl"
     >
       {/* Drag / Tap Handle */}
       <button
@@ -198,7 +198,7 @@ export function MobileBottomSheet({
           <button
             type="button"
             onClick={() => onNavigate(selectedZone)}
-            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
             <span>Navigate</span>
@@ -206,7 +206,7 @@ export function MobileBottomSheet({
           <button
             type="button"
             onClick={() => onReport(selectedZone)}
-            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change"
+            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl border border-amber-accent/35 bg-amber-container/45 text-on-amber-container font-label text-label-lg transition-colors duration-state-change"
           >
             <MaterialIcon name="flag" size={18} />
             <span>Report</span>

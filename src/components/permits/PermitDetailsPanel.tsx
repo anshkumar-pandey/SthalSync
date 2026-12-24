@@ -43,14 +43,14 @@ export function PermitDetailsPanel({
       aria-label="Issued permit inspector"
       className="w-[300px] lg:w-[360px] xl:w-[410px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 overflow-y-auto"
     >
-      <div className="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+      <div className="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container-low/90 dark:bg-surface-container/85 flex items-center justify-between gap-gutter-sm shrink-0">
         <div className="flex items-center gap-gutter-xs">
-          <MaterialIcon name="badge" size={18} className="text-primary" />
+          <MaterialIcon name="badge" size={18} className="text-amber-accent" />
           <h2 className="font-headline text-headline-md text-on-surface">
             Permit Record Inspector
           </h2>
         </div>
-        <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container dark:bg-surface-container-lowest border border-outline-variant text-primary">
+        <span className="font-mono text-mono-sm px-2 py-0.5 rounded-lg bg-info-container border border-info/30 text-on-info-container">
           NAGPUR
         </span>
       </div>
@@ -163,7 +163,7 @@ export function PermitDetailsPanel({
                 type="button"
                 aria-expanded={detailsExpanded}
                 onClick={onToggleDetails}
-                className="flex-1 py-gutter-sm px-gutter-md rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:border-primary text-on-surface font-label text-label-lg transition-colors duration-state-change"
+                className="flex-1 py-gutter-sm px-gutter-md rounded-xl border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:border-primary text-on-surface font-label text-label-lg transition-colors duration-state-change"
               >
                 {detailsExpanded ? 'Hide Details' : 'Inspect Record'}
               </button>
@@ -171,7 +171,7 @@ export function PermitDetailsPanel({
                 type="button"
                 disabled={!hasCategories}
                 onClick={onOpenApplicationModal}
-                className="flex-1 py-gutter-sm px-gutter-md rounded bg-primary hover:bg-primary-container dark:hover:text-on-primary-container text-on-primary font-label text-label-lg transition-colors duration-state-change disabled:opacity-60"
+                className="flex-1 py-gutter-sm px-gutter-md rounded-xl bg-primary hover:bg-primary-container dark:hover:text-on-primary-container text-on-primary font-label text-label-lg transition-colors duration-state-change disabled:opacity-60"
               >
                 New Application
               </button>

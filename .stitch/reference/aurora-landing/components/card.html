@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — SthalSync Aurora Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="p-gutter-xl max-w-5xl mx-auto bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+
+  <header class="mb-gutter-xl">
+    <h1 class="font-headline text-headline-lg mb-gutter-sm" data-design-text-token="headline-lg">Card</h1>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+      Translucent Aurora Glass containers with illuminated 1px borders and colour-coded accent roles for features, steps, and showcases.
+    </p>
+  </header>
+
+  <section class="mb-gutter-xl">
+    <h2 class="font-headline text-headline-md mb-gutter-sm" data-design-text-token="headline-md">elevated</h2>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">
+      Default glassmorphic display card for workflow steps, Nagpur identity highlights, and driver/admin feature summaries.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="p-gutter-lg rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/75 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md"
+      >
+        <header class="flex items-center gap-gutter-md">
+          <div class="w-11 h-11 rounded-md bg-brand-emerald/15 border border-brand-emerald/40 flex items-center justify-center text-light-primary dark:text-dark-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">explore</span>
+          </div>
+          <div>
+            <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Step 1: Discover</h3>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Nagpur Urban Discovery</p>
+          </div>
+        </header>
+        <div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Explore parking locations in Nagpur with clear spatial context and route awareness.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-gutter-xl">
+    <h2 class="font-headline text-headline-md mb-gutter-sm" data-design-text-token="headline-md">action</h2>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">
+      Glass card with an explicit action footer for product previews and role-based driver/admin panels.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="p-gutter-lg rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/75 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-lg"
+      >
+        <header class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Driver Experience</h3>
+          <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">For everyday commuters</p>
+        </header>
+        <div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Discover parking, filter locations, save favourites, and navigate directly to your destination.</p>
+        </div>
+        <footer>
+          <button type="button" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary dark:text-dark-primary">
+            <span data-design-text-token="label-lg">Explore Driver View</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-gutter-xl">
+    <h2 class="font-headline text-headline-md mb-gutter-sm" data-design-text-token="headline-md">interactive</h2>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">
+      Multicolour illuminated bento feature cards (Emerald, Electric Blue, Soft Violet, Warm Amber) with hover elevation.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+      <!-- COMPONENT: card-interactive -->
+      <a
+        href="#features"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="p-gutter-lg rounded-xl bg-light-surface-container-low/85 dark:bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-emerald/40 hover:border-brand-emerald transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg"
+      >
+        <header class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-md bg-brand-emerald/15 border border-brand-emerald/40 flex items-center justify-center text-light-primary dark:text-dark-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">local_parking</span>
+          </div>
+          <span class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </span>
+        </header>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Discover Parking</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Find nearby parking locations and review relevant location information.</p>
+        </div>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="p-gutter-lg rounded-xl bg-light-surface-container-low/85 dark:bg-dark-surface-container-low/80 backdrop-blur-xl border border-brand-blue/40 hover:border-brand-blue transition-colors duration-card-hover ease-card-hover flex flex-col justify-between gap-gutter-lg cursor-pointer"
+      >
+        <header class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-md bg-brand-blue/15 border border-brand-blue/40 flex items-center justify-center text-light-secondary dark:text-dark-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
+          </div>
+          <span class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </span>
+        </header>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Navigate Easily</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Understand routes and navigate towards selected destinations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

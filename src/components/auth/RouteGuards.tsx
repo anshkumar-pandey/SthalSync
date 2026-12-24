@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { AuthButton } from '@/components/auth/AuthButton';
 import { useAuth } from '@/context/AuthContext';
@@ -34,10 +35,11 @@ function AuthGateCard({
   secondaryLink?: { label: string; to: string; iconName?: string };
 }) {
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-6 flex flex-col gap-5 animate-surface-enter">
+    <div className="relative min-h-screen bg-surface text-on-surface flex items-center justify-center p-6 overflow-hidden">
+      <AuroraBackdrop intensity="balanced" />
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl shadow-lg p-6 flex flex-col gap-5 animate-surface-enter">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
             <MaterialIcon name={iconName} size={22} />
           </div>
           <div>
@@ -94,9 +96,10 @@ function AuthGateCard({
 
 export function AuthLoadingScreen() {
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
-      <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-6 py-5 flex items-center gap-3.5">
-        <div className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+    <div className="relative min-h-screen bg-surface text-on-surface flex items-center justify-center p-6 overflow-hidden">
+      <AuroraBackdrop intensity="balanced" />
+      <div className="relative z-10 rounded-2xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl shadow-lg px-6 py-5 flex items-center gap-3.5 animate-surface-enter">
+        <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
           <SthalSyncBrandMark size={18} variant="desktop" />
         </div>
         <div className="flex items-center gap-2.5">
