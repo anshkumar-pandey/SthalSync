@@ -33,11 +33,11 @@ const DRIVER_NAV_ITEMS: Array<{
   iconName: string;
   tone: SidebarAccentTone;
 }> = [
-  { id: 'explore', label: 'Explore map', to: '/explore', iconName: 'explore', tone: 'emerald' },
-  { id: 'saved', label: 'Saved bays', to: '/saved', iconName: 'bookmark', tone: 'violet' },
-  { id: 'routes', label: 'Active routes', to: '/routes', iconName: 'alt_route', tone: 'info' },
-  { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user', tone: 'amber' },
-];
+    { id: 'explore', label: 'Explore map', to: '/explore', iconName: 'explore', tone: 'emerald' },
+    { id: 'saved', label: 'Saved bays', to: '/saved', iconName: 'bookmark', tone: 'violet' },
+    { id: 'routes', label: 'Active routes', to: '/routes', iconName: 'alt_route', tone: 'info' },
+    { id: 'permits', label: 'Permit centre', to: '/permits', iconName: 'verified_user', tone: 'amber' },
+  ];
 
 function useDriverSidebarModel({
   onSelectSection,
@@ -213,7 +213,13 @@ export function LeftNavRail({
       activeId={activeSection}
       utilityActions={utilityActions}
       footerSlot={(isExpanded) => renderFooter(isExpanded)}
-      containerClassName="bg-surface-container-lowest"
+      heritageBackdrop={
+        activeSection === 'routes'
+          ? 'routes'
+          : activeSection === 'explore'
+            ? 'explore'
+            : undefined
+      }
     />
   );
 }

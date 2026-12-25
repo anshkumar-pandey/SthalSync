@@ -84,17 +84,21 @@ export function RoutesPlanningPanel({
   return (
     <section
       aria-label="Route planning and alternatives"
-      className="relative overflow-hidden w-[310px] lg:w-[390px] xl:w-[460px] shrink-0 border-r border-aurora-border bg-aurora-bg flex flex-col min-h-0 font-aurora-body"
+      className="relative overflow-hidden w-[310px] lg:w-[390px] xl:w-[420px] shrink-0 border-r border-aurora-border bg-aurora-panel/90 backdrop-blur-xl flex flex-col min-h-0 font-aurora-body"
     >
-      <HeritageAmbientBackground preset="driver-routes" placement="contained" />
+      <HeritageAmbientBackground
+        preset="driver-routes"
+        placement="contained"
+        scrimMode="panel"
+      />
       {/* Top Planner Form */}
-      <div className="relative z-10 px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-aurora-border bg-aurora-panel/85 backdrop-blur-md flex flex-col gap-gutter-md shrink-0">
+      <div className="relative z-10 px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-aurora-border bg-aurora-panel/75 backdrop-blur-md flex flex-col gap-gutter-md shrink-0">
         <div>
           <div className="flex items-center gap-gutter-sm mb-1">
             <h1 className="font-aurora-display font-bold text-[24px] leading-[28px] text-aurora-text">
               Nagpur Routes
             </h1>
-            <span className="font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#1F6FB8]/12 dark:bg-brand-blue/15 border border-[#1F6FB8]/30 dark:border-brand-blue/35 text-[#1F6FB8] dark:text-brand-blue">
+            <span className="font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#1F6FB8]/15 dark:bg-brand-blue/15 border border-[#1F6FB8]/30 dark:border-brand-blue/35 text-[#1F6FB8] dark:text-brand-blue">
               GOOGLE MAPS
             </span>
           </div>
@@ -270,15 +274,15 @@ export function RoutesPlanningPanel({
 
       {/* Honest GPS & Destination Notices */}
       {gpsMessage && (gpsStatus === 'denied' || gpsStatus === 'outside-nagpur' || gpsStatus === 'unavailable') ? (
-        <div className="px-gutter-xl py-gutter-sm border-b border-outline-variant bg-surface-container-low dark:bg-surface-container shrink-0 flex items-center justify-between gap-2">
+        <div className="relative z-10 px-gutter-xl py-gutter-sm border-b border-aurora-border bg-aurora-card/75 backdrop-blur-md shrink-0 flex items-center justify-between gap-2">
           <div className="flex items-center gap-gutter-xs text-unknown min-w-0">
             <MaterialIcon name="location_off" size={18} className="shrink-0" />
-            <span className="font-body text-body-sm truncate">{gpsMessage}</span>
+            <span className="font-aurora-body text-body-sm truncate">{gpsMessage}</span>
           </div>
           <button
             type="button"
             onClick={onRequestGps}
-            className="font-label text-label-sm text-primary underline shrink-0"
+            className="font-aurora-mono text-[11px] font-semibold text-[#1F6FB8] dark:text-brand-blue underline shrink-0"
           >
             Retry GPS
           </button>
@@ -286,19 +290,19 @@ export function RoutesPlanningPanel({
       ) : null}
 
       {routeWarning ? (
-        <div className="px-gutter-xl py-gutter-sm border-b border-outline-variant bg-surface-container-low dark:bg-surface-container shrink-0">
+        <div className="relative z-10 px-gutter-xl py-gutter-sm border-b border-aurora-border bg-aurora-card/75 backdrop-blur-md shrink-0">
           <div className="flex items-start gap-gutter-xs text-unknown">
             <MaterialIcon name="info" size={17} className="shrink-0 mt-0.5" />
-            <span className="font-body text-body-sm">{routeWarning}</span>
+            <span className="font-aurora-body text-body-sm">{routeWarning}</span>
           </div>
         </div>
       ) : null}
 
       {selectedZone.status === 'unknown' || !selectedZone.legallyVerified ? (
-        <div className="px-gutter-xl py-gutter-sm border-b border-outline-variant bg-surface-container-low dark:bg-surface-container shrink-0">
+        <div className="relative z-10 px-gutter-xl py-gutter-sm border-b border-aurora-border bg-aurora-card/75 backdrop-blur-md shrink-0">
           <div className="flex items-center gap-gutter-xs text-unknown">
             <MaterialIcon name="warning" size={18} />
-            <span className="font-body text-body-sm">
+            <span className="font-aurora-body text-body-sm">
               Destination availability or legal status is unverified. Check posted municipal signage on arrival.
             </span>
           </div>
@@ -308,25 +312,25 @@ export function RoutesPlanningPanel({
       {/* Route Alternatives List or Empty State */}
       <div className="relative z-10 flex-1 overflow-y-auto px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-mono-sm text-on-surface-variant">
+          <span className="font-aurora-mono text-[10.5px] font-semibold tracking-wider text-aurora-muted">
             APPROACH OPTIONS
           </span>
-          <span className="font-mono text-mono-sm text-primary tabular-nums">
+          <span className="font-aurora-mono text-[10.5px] font-semibold text-[#1F6FB8] dark:text-brand-blue tabular-nums">
             {routeOptions.length} OPTION{routeOptions.length !== 1 ? 'S' : ''}
           </span>
         </div>
 
         {routeOptions.length === 0 ? (
-          <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-lg text-center flex flex-col items-center gap-gutter-sm my-gutter-md">
+          <div className="rounded-2xl aurora-glass-card p-gutter-lg text-center flex flex-col items-center gap-gutter-sm my-gutter-md">
             <MaterialIcon
               name="wrong_location"
               size={28}
               className="text-unknown"
             />
-            <h2 className="font-headline text-headline-md text-on-surface">
+            <h2 className="font-aurora-display font-bold text-headline-md text-aurora-text">
               No route options match filter
             </h2>
-            <p className="font-body text-body-sm text-on-surface-variant">
+            <p className="font-aurora-body text-body-sm text-aurora-muted">
               Adjust your verified-legal or facility-type filters, or recalculate from Nagpur Zero Mile.
             </p>
           </div>
@@ -353,17 +357,17 @@ export function RoutesPlanningPanel({
                       </span>
                       <span
                         className={cn(
-                          'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm',
+                          'font-aurora-mono text-[10px] font-semibold px-2 py-0.5 rounded-full',
                           isSelected
-                            ? 'bg-primary text-on-primary'
-                            : 'bg-surface-container dark:bg-surface-container-lowest text-on-surface-variant'
+                            ? 'bg-[#1F6FB8] text-white dark:bg-brand-blue dark:text-[#00253A]'
+                            : 'bg-aurora-panel border border-aurora-border text-aurora-muted'
                         )}
                       >
                         {route.tag}
                       </span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-mono text-mono-md font-semibold text-primary tabular-nums">
+                      <span className="font-aurora-mono text-[13px] font-semibold text-[#1F6FB8] dark:text-brand-blue tabular-nums">
                         {route.eta}
                       </span>
                       <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums ml-1">

@@ -24,7 +24,7 @@ export function RoutesDesktopInspector({
     : `-- · ${zone.routeDistanceFromUser}`;
 
   return (
-    <div className="bg-aurora-panel/92 backdrop-blur-xl px-gutter-xl py-gutter-lg shrink-0 border-t border-aurora-border font-aurora-body">
+    <div className="bg-aurora-panel/90 backdrop-blur-xl px-gutter-xl py-gutter-lg shrink-0 border-t border-aurora-border font-aurora-body">
       <div className="flex items-start justify-between gap-gutter-lg mb-gutter-md">
         <div>
           <div className="flex items-center gap-gutter-xs mb-1 flex-wrap">

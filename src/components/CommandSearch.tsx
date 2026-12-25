@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MaterialIcon } from '@/components/MaterialIcon';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   resolveGooglePlaceSelection,
   searchNagpurPlacesAutocomplete,
@@ -36,6 +37,8 @@ export function CommandSearch({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const reqSeqRef = useRef(0);
   const lastFetchedQueryRef = useRef('');
+  const isFullDesktop = useMediaQuery('(min-width: 1280px)');
+  const isTablet = useMediaQuery('(min-width: 1024px)');
   const isMobile = variant === 'mobile';
   const listboxId = isMobile ? 'mobile-search-results' : 'desktop-search-results';
 
@@ -143,7 +146,11 @@ export function CommandSearch({
             placeholder={
               isMobile
                 ? 'Search Sitabuldi, Dharampeth...'
-                : 'Search Sitabuldi, Sadar, Dharampeth, or landmark...'
+                : isFullDesktop
+                  ? 'Search Sitabuldi, Sadar, Dharampeth, or landmark...'
+                  : isTablet
+                    ? 'Search Nagpur zones...'
+                    : 'Search Nagpur...'
             }
             role="combobox"
             aria-expanded={open}

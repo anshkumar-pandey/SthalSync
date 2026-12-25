@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Map — SthalSync (Mobile Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-light-background text-light-on-background font-body antialiased selection:bg-brand-emerald/20 flex flex-col justify-between relative">
+
+  <!-- Full-Bleed Unobstructed Light Nagpur Google Maps Canvas -->
+  <div class="fixed inset-0 z-0">
+    <img src="../../images/nagpur_hero_map_light.jpg" alt="Light Nagpur Google Maps view" class="w-full h-full object-cover">
+    <div class="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-light-background/90 via-light-background/40 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-light-background/95 via-light-background/50 to-transparent pointer-events-none"></div>
+  </div>
+
+  <!-- Compact Floating Mobile Header -->
+  <header class="relative z-20 px-gutter-md pt-gutter-md flex flex-col gap-gutter-sm">
+    <div class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant shadow-lg">
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <button type="button" aria-label="Menu" class="w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+        <span class="w-7 h-7 rounded-full bg-brand-emerald/20 border border-light-primary/35 flex items-center justify-center text-light-primary shrink-0">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">local_parking</span>
+        </span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-label-lg text-light-on-surface leading-none truncate" data-design-text-token="label-lg">SthalSync</span>
+          <span class="font-mono text-mono-sm text-light-secondary leading-tight truncate" data-design-text-token="mono-sm">NAGPUR · 21.1458° N</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-brand-emerald/15 border border-light-primary/35 font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">4W</button>
+        <button type="button" aria-label="Theme switch" class="w-9 h-9 rounded-full bg-light-surface-container flex items-center justify-center text-light-tertiary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="w-9 h-9 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Input with GPS Button -->
+    <div class="relative flex items-center">
+      <span class="material-symbols-outlined text-title-md text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+      <input
+        type="search"
+        aria-label="Search Nagpur parking zones"
+        placeholder="Search Sitabuldi, Sadar, Dharampeth..."
+        class="w-full pl-10 pr-10 py-gutter-xs rounded-xl bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant text-light-on-surface placeholder:text-light-outline font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+      >
+      <button type="button" aria-label="GPS location" class="absolute right-2.5 text-light-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+      </button>
+    </div>
+
+    <!-- Horizontal Filter Pills -->
+    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs">
+      <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">All Zones</button>
+      <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant text-light-on-surface font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">Open Now</button>
+      <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant text-light-on-surface font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">Verified Legal</button>
+      <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant text-light-on-surface font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">&lt; 500 m</button>
+    </div>
+  </header>
+
+  <!-- Central Map Area with Honest Zero Mile Anchor -->
+  <div class="relative z-10 flex-1 min-h-[220px]">
+    <div style="top: 46%; left: 50%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-secondary text-light-secondary shadow-xl ring-4 ring-brand-blue/25">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+      <span class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">ZERO MILE · NAGPUR</span>
+    </div>
+
+    <!-- Map Legend Bottom-Left -->
+    <div class="absolute bottom-gutter-sm left-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant flex items-center gap-gutter-sm shadow-sm">
+      <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+        <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>Verified
+      </span>
+      <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+        <span class="w-2 h-2 rounded-full bg-brand-amber" aria-hidden="true"></span>Empty
+      </span>
+    </div>
+
+    <!-- Recenter & Layers Bottom-Right -->
+    <div class="absolute bottom-gutter-sm right-gutter-md flex items-center gap-gutter-xs">
+      <button type="button" aria-label="Recenter" class="w-10 h-10 rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant flex items-center justify-center text-light-secondary shadow-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+      </button>
+      <button type="button" aria-label="Layers" class="w-10 h-10 rounded-full bg-light-surface-container-low/95 backdrop-blur-xl border border-light-outline-variant flex items-center justify-center text-light-on-surface shadow-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Discovery Sheet with Visible Nagpur Heritage + 4-Tab MobileBottomNav -->
+  <div class="relative z-20 flex flex-col">
+    <section aria-label="Nagpur Inventory Empty" class="relative rounded-t-xl bg-light-surface-container-low border-t border-light-outline-variant px-gutter-md pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm shadow-2xl overflow-hidden">
+      <!-- Visible Zero Mile & Sitabuldi Heritage Backdrop -->
+      <img src="../../images/bg_zero_mile_sitabuldi.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-t from-light-surface-container-low/95 via-light-surface-container-low/85 to-light-surface-container-low/65"></div>
+
+      <div class="relative z-10 w-10 h-1 rounded-full bg-light-outline/40 mx-auto" aria-hidden="true"></div>
+
+      <div class="relative z-10 flex items-center justify-between gap-gutter-xs">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-amber-container border border-brand-amber/40 font-mono text-mono-sm text-light-on-amber-container" data-design-text-token="mono-sm">Nagpur Inventory Empty</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low/95 border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">0 OPEN BAYS</span>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">No Verified Parking Locations Available</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          No verified parking locations have been published in the backend database. Unverified placeholders are not displayed.
+        </p>
+      </div>
+
+      <!-- COMPONENT: button-primary -->
+      <button
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="relative z-10 w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary shadow-sm"
+      >
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Refresh Nagpur Zones</span>
+      </button>
+    </section>
+
+    <!-- 4-Tab MobileBottomNav -->
+    <nav aria-label="Mobile Bottom Navigation" class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+      <a href="#explore" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg bg-brand-emerald/15 text-light-primary min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Explore</span>
+      </a>
+      <a href="#saved" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-light-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-light-tertiary" aria-hidden="true">bookmarks</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Saved</span>
+      </a>
+      <a href="#routes" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-light-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">route</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Routes</span>
+      </a>
+      <a href="#permits" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-light-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-light-amber" aria-hidden="true">badge</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Permits</span>
+      </a>
+    </nav>
+  </div>
+
+</body>
+</html>

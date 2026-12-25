@@ -498,3 +498,13 @@ table tbody tr:hover {
   -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 54%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
   mask-image: radial-gradient(ellipse 88% 82% at 50% 54%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
 }
+
+.heritage-sidebar-mask {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.95) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+.heritage-panel-mask {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0.92) 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0.92) 85%, transparent 100%);
+}

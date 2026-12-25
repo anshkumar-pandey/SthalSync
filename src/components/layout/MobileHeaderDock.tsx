@@ -58,39 +58,39 @@ export function MobileHeaderDock({
 
   return (
     <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-aurora-panel/90 backdrop-blur-xl border-b border-aurora-border z-30 flex flex-col gap-gutter-sm shrink-0 font-aurora-body">
-      <div className="flex items-center justify-between gap-gutter-sm">
-        <div className="flex items-center gap-gutter-sm min-w-0">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-gutter-sm">
+        <div className="flex items-center gap-1.5 sm:gap-gutter-sm min-w-0">
           {onOpenMenu ? (
             <button
               type="button"
               onClick={onOpenMenu}
               aria-label="Open navigation menu"
-              className="w-9 h-9 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-text flex items-center justify-center shrink-0 hover:border-border-hover transition-colors duration-state-change"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-text flex items-center justify-center shrink-0 hover:border-border-hover transition-colors duration-state-change"
             >
-              <MaterialIcon name="menu" size={20} />
+              <MaterialIcon name="menu" size={19} />
             </button>
           ) : null}
           <div className="w-8 h-8 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
             <SthalSyncBrandMark size={18} variant="mobile" />
           </div>
           <div className="min-w-0">
-            <span className="font-aurora-display font-bold text-[16px] text-aurora-text block leading-none">
+            <span className="font-aurora-display font-bold text-[14.5px] sm:text-[16px] text-aurora-text block leading-none">
               SthalSync
             </span>
-            <span className="font-aurora-mono text-[10px] text-[#006C4F] dark:text-brand-emerald truncate block mt-0.5">
-              NAGPUR · MAHARASHTRA
+            <span className="font-aurora-mono text-[9.5px] sm:text-[10px] text-[#006C4F] dark:text-brand-emerald truncate block mt-0.5">
+              NAGPUR · MH
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-gutter-xs shrink-0">
+        <div className="flex items-center gap-1 sm:gap-gutter-xs shrink-0">
           <button
             type="button"
             onClick={onCycleVehicle}
             aria-label={`Vehicle type: ${vehicleLabel}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-aurora-border bg-aurora-card/90 text-[#006C4F] dark:text-brand-emerald font-aurora-mono text-[11px] font-semibold"
+            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full border border-aurora-border bg-aurora-card/90 text-[#006C4F] dark:text-brand-emerald font-aurora-mono text-[11px] font-semibold"
           >
-            <MaterialIcon name={vehicleIconName} size={15} />
+            <MaterialIcon name={vehicleIconName} size={14} />
             <span>{vehicleLabel}</span>
           </button>
 
@@ -100,9 +100,9 @@ export function MobileHeaderDock({
             type="button"
             onClick={onToggleNotifications}
             aria-label="Notifications"
-            className="relative w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text flex items-center justify-center"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text flex items-center justify-center"
           >
-            <MaterialIcon name="notifications" size={18} />
+            <MaterialIcon name="notifications" size={17} />
             {unreadAlerts ? (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-emerald" />
             ) : null}
@@ -113,9 +113,9 @@ export function MobileHeaderDock({
               type="button"
               onClick={onOpenAccount}
               aria-label="Driver account and reports"
-              className="w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-[#006C4F] dark:text-brand-emerald flex items-center justify-center"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-[#006C4F] dark:text-brand-emerald flex items-center justify-center"
             >
-              <MaterialIcon name="person" size={18} />
+              <MaterialIcon name="person" size={17} />
             </button>
           ) : null}
         </div>

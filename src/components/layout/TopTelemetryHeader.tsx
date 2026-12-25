@@ -16,6 +16,7 @@ interface TopTelemetryHeaderProps {
   onVehicleChange: (mode: VehicleMode) => void;
   unreadAlerts: boolean;
   onToggleNotifications: () => void;
+  accentTone?: 'emerald' | 'info';
 }
 
 const VEHICLES: Array<{ id: VehicleMode; label: string; iconName: string }> = [
@@ -35,7 +36,9 @@ export function TopTelemetryHeader({
   onVehicleChange,
   unreadAlerts,
   onToggleNotifications,
+  accentTone = 'emerald',
 }: TopTelemetryHeaderProps) {
+  const isInfoTone = accentTone === 'info';
   return (
     <header className="h-16 shrink-0 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative font-aurora-body">
       {/* Brand Wordmark + Contextual Location */}
@@ -50,7 +53,14 @@ export function TopTelemetryHeader({
         </div>
         <div className="h-5 w-px bg-aurora-border hidden xl:block" />
         <div className="hidden xl:flex items-center gap-gutter-xs">
-          <span className="w-2 h-2 rounded-full bg-[#006C4F] dark:bg-brand-emerald" />
+          <span
+            className={cn(
+              'w-2 h-2 rounded-full',
+              isInfoTone
+                ? 'bg-[#1F6FB8] dark:bg-brand-blue'
+                : 'bg-[#006C4F] dark:bg-brand-emerald'
+            )}
+          />
           <span className="font-aurora-body font-semibold text-[13px] text-aurora-text">
             Nagpur, MH
           </span>

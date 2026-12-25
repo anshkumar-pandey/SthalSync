@@ -1,3 +1,4 @@
+import dikshabhoomiNagpur from '@/assets/landing/dikshabhoomi_nagpur.jpg';
 import { HeritageAmbientBackground } from '@/components/HeritageAmbientBackground';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import type { NavSectionId, ParkingZone } from '@/types/parking';
@@ -69,21 +70,27 @@ export function ZoneInspectorPanel({
   return (
     <aside
       aria-label="Nagpur parking discovery and zone details"
-      className="relative w-[300px] lg:w-[360px] xl:w-[400px] shrink-0 border-l border-aurora-border bg-aurora-panel/92 backdrop-blur-xl flex flex-col min-h-0 z-20 overflow-hidden font-aurora-body"
+      className="relative w-[320px] lg:w-[360px] xl:w-[380px] shrink-0 border-l border-aurora-border bg-aurora-panel/90 backdrop-blur-xl flex flex-col min-h-0 z-20 overflow-hidden font-aurora-body"
     >
-      <HeritageAmbientBackground preset="driver-explore" placement="contained" className="opacity-70" />
+      <HeritageAmbientBackground
+        preset="driver-explore"
+        placement="contained"
+        scrimMode="panel"
+      />
       <div className="relative z-10 flex flex-col min-h-0 flex-1">
       {/* Contextual Selected Zone Detail Drawer */}
       {loading && totalCatalogCount === 0 ? (
         <section
           aria-label="Loading parking locations"
-          className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-xl flex flex-col gap-gutter-sm"
+          className="border-b border-aurora-border bg-aurora-panel/70 backdrop-blur-md p-6 flex flex-col gap-gutter-sm"
         >
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2 text-[#006C4F] dark:text-brand-emerald">
             <MaterialIcon name="progress_activity" size={18} className="spin-icon" />
-            <span className="font-mono text-mono-sm">SYNCING NAGPUR INVENTORY</span>
+            <span className="font-aurora-mono text-[11px] font-semibold">
+              SYNCING NAGPUR INVENTORY
+            </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-body-sm text-aurora-muted">
             Fetching Nagpur parking locations and verification telemetry from the backend...
           </p>
         </section>
@@ -91,17 +98,19 @@ export function ZoneInspectorPanel({
         <section
           role="alert"
           aria-label="Parking service error"
-          className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-xl flex flex-col gap-gutter-md"
+          className="border-b border-aurora-border bg-aurora-panel/70 backdrop-blur-md p-6 flex flex-col gap-gutter-md"
         >
           <div className="flex items-center gap-2 text-restricted">
             <MaterialIcon name="cloud_off" size={18} />
-            <span className="font-mono text-mono-sm">BACKEND UNAVAILABLE</span>
+            <span className="font-aurora-mono text-[11px] font-semibold">
+              BACKEND UNAVAILABLE
+            </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface">{error}</p>
+          <p className="font-aurora-body text-body-sm text-aurora-text">{error}</p>
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change"
+            className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13px] transition-colors duration-state-change shadow-sm"
           >
             <MaterialIcon name="refresh" size={18} />
             <span>Retry Connection</span>
@@ -110,28 +119,69 @@ export function ZoneInspectorPanel({
       ) : !selectedZone ? (
         <section
           aria-label="No verified parking locations"
-          className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-xl flex flex-col gap-gutter-md"
+          className="border-b border-aurora-border bg-aurora-panel/55 backdrop-blur-md p-5 flex flex-col gap-4"
         >
-          <div className="flex items-center gap-2 text-unknown">
-            <MaterialIcon name="location_off" size={18} />
-            <span className="font-mono text-mono-sm">NAGPUR INVENTORY EMPTY</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-aurora-mono text-[11px] font-semibold text-amber-accent">
+                <MaterialIcon name="location_off" size={15} />
+                <span>
+                  {totalCatalogCount === 0 ? 'INVENTORY EMPTY' : 'NO FILTER MATCHES'}
+                </span>
+              </span>
+              <span className="font-aurora-mono text-[11px] font-medium px-2 py-0.5 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-muted tabular-nums">
+                0 OPEN BAYS
+              </span>
+            </div>
+
+            <h1 className="font-aurora-display font-bold text-[20px] leading-snug text-aurora-text">
+              Nagpur Parking Discovery
+            </h1>
+            <p className="font-aurora-body text-[12.5px] leading-relaxed text-aurora-muted">
+              {totalCatalogCount === 0
+                ? 'Real-time parking telemetry and verified bay availability across Nagpur Municipal limits.'
+                : 'Adjust your vehicle mode or active filter strip to view matching Nagpur locations.'}
+            </p>
           </div>
-          <h1 className="font-headline text-headline-md text-on-surface">
-            No Verified Parking Locations Available
-          </h1>
-          <p className="font-body text-body-sm text-on-surface-variant">
-            {totalCatalogCount === 0
-              ? 'No Nagpur parking locations have been published in the backend database yet. Unverified or fabricated placeholders are not displayed.'
-              : 'No parking locations match your current vehicle or filter selection.'}
-          </p>
+
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] transition-colors duration-state-change shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-border"
           >
-            <MaterialIcon name="refresh" size={18} />
+            <MaterialIcon
+              name="refresh"
+              size={18}
+              className={loading ? 'spin-icon' : undefined}
+            />
             <span>Refresh Nagpur Zones</span>
           </button>
+
+          {/* Seamless Deekshabhoomi Heritage Empty State Card */}
+          <div className="relative overflow-hidden rounded-2xl aurora-glass-card p-4 flex flex-col gap-2.5">
+            <img
+              src={dikshabhoomiNagpur}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[50%_38%] opacity-[0.42] contrast-[1.14] saturate-[1.14] dark:opacity-[0.26] dark:contrast-[1.08]"
+            />
+            <div className="pointer-events-none select-none absolute inset-0 bg-gradient-to-br from-[#FBFDFC]/85 via-[#FBFDFC]/55 to-[#EFF7F1]/45 dark:from-[#101B27]/90 dark:via-[#101B27]/70 dark:to-[#080F17]/90" />
+
+            <div className="relative z-10 flex flex-col gap-2">
+              <span className="w-fit inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-accent/35 bg-amber-container/85 dark:bg-brand-amber/15 font-aurora-mono text-[10.5px] font-semibold text-on-amber-container dark:text-brand-amber">
+                Nagpur Inventory Empty
+              </span>
+              <h2 className="font-aurora-display font-bold text-[15.5px] text-aurora-text leading-snug">
+                No Verified Parking Locations Available
+              </h2>
+              <p className="font-aurora-body text-[12px] text-aurora-muted leading-relaxed">
+                {totalCatalogCount === 0
+                  ? 'No Nagpur parking locations have been published in the backend database yet. Unverified or fabricated placeholders are not displayed.'
+                  : 'No parking locations match your current vehicle or filter selection.'}
+              </p>
+            </div>
+          </div>
         </section>
       ) : (
         (() => {
@@ -143,7 +193,7 @@ export function ZoneInspectorPanel({
           return (
             <section
               aria-label="Selected parking zone details"
-              className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-lg flex flex-col gap-gutter-md"
+              className="border-b border-aurora-border bg-aurora-panel/70 backdrop-blur-md p-gutter-lg flex flex-col gap-gutter-md"
             >
               <div className="flex items-start justify-between gap-gutter-sm">
                 <div className="min-w-0">
@@ -328,20 +378,20 @@ export function ZoneInspectorPanel({
       )}
 
       {/* Nagpur Parking List Header */}
-      <div className="px-gutter-lg py-gutter-sm border-b border-outline-variant flex items-center justify-between bg-surface-container-lowest dark:bg-surface-container-low">
-        <h2 className="font-label text-label-lg text-on-surface">
-          {activeSection === 'saved' ? 'Saved Nagpur Zones' : 'Nagpur Parking Zones'}
+      <div className="px-gutter-lg py-gutter-sm border-b border-aurora-border flex items-center justify-between bg-aurora-panel/80 backdrop-blur-md">
+        <h2 className="font-aurora-body font-semibold text-[13px] text-aurora-text">
+          {activeSection === 'saved' ? 'Saved Nagpur Zones' : 'Parking Zone List'}
         </h2>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-            {zones.length} SHOWN
+          <span className="font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-muted tabular-nums">
+            {zones.length} / {totalCatalogCount} ZONES
           </span>
           <button
             type="button"
             onClick={onRefresh}
             aria-label="Refresh Nagpur zones"
             title="Refresh Nagpur zones"
-            className="p-1 rounded border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change"
+            className="p-1.5 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-muted hover:text-[#006C4F] dark:hover:text-brand-emerald hover:border-border-hover transition-colors duration-state-change"
           >
             <MaterialIcon
               name="refresh"
@@ -353,16 +403,30 @@ export function ZoneInspectorPanel({
       </div>
 
       {/* Discovery List */}
-      <div className="flex-1 overflow-y-auto divide-y divide-outline-variant">
+      <div className="flex-1 overflow-y-auto divide-y divide-aurora-border">
         {zones.length === 0 ? (
-          <div className="p-gutter-lg font-body text-body-sm text-on-surface-variant">
-            {loading
-              ? 'Loading Nagpur parking locations...'
-              : error
-                ? 'Unable to load Nagpur zones right now.'
-                : totalCatalogCount === 0
-                  ? 'No Nagpur parking locations are currently available in the database.'
-                  : 'No parking zones match the active vehicle and filter criteria.'}
+          <div className="p-4">
+            <div className="rounded-2xl border border-aurora-border bg-aurora-card/75 backdrop-blur-md p-4 flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-accent" />
+                <span className="font-aurora-display font-semibold text-[13.5px] text-aurora-text">
+                  {loading
+                    ? 'Syncing Nagpur Registry'
+                    : error
+                      ? 'Registry Connection Interrupted'
+                      : 'Awaiting Verified Registry'}
+                </span>
+              </div>
+              <p className="font-aurora-body text-[12px] text-aurora-muted leading-relaxed">
+                {loading
+                  ? 'Loading Nagpur parking locations...'
+                  : error
+                    ? 'Unable to load Nagpur zones right now.'
+                    : totalCatalogCount === 0
+                      ? 'No Nagpur parking locations are currently available in the database.'
+                      : 'No parking zones match the active vehicle and filter criteria.'}
+              </p>
+            </div>
           </div>
         ) : (
           zones.map((zone) => {
@@ -377,28 +441,28 @@ export function ZoneInspectorPanel({
                 className={cn(
                   'w-full text-left px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm transition-colors duration-state-change',
                   active
-                    ? 'bg-surface-container-low dark:bg-surface-container border-l-2 border-primary'
-                    : 'bg-surface-container-lowest dark:bg-surface-container-low hover:bg-surface-container-low dark:hover:bg-surface-container'
+                    ? 'bg-aurora-card/90 border-l-2 border-[#006C4F] dark:border-brand-emerald'
+                    : 'bg-aurora-panel/50 hover:bg-aurora-card/75'
                 )}
               >
                 <div className="min-w-0">
-                  <span className="font-title text-title-md text-on-surface block truncate">
+                  <span className="font-aurora-display font-semibold text-[14px] text-aurora-text block truncate">
                     {zone.title}
                   </span>
-                  <span className="font-body text-body-sm text-on-surface-variant block truncate">
+                  <span className="font-aurora-body text-[12px] text-aurora-muted block truncate">
                     {zone.locality} · {zone.shortAuthority} · {zone.verifiedAgo}
                   </span>
                 </div>
                 <div className="text-right shrink-0">
                   <span
                     className={cn(
-                      'font-mono text-mono-sm px-1.5 py-0.5 rounded-sm tabular-nums block',
+                      'font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full tabular-nums block',
                       styles.pillClass
                     )}
                   >
                     {styles.rowTag}
                   </span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums mt-0.5 block">
+                  <span className="font-aurora-mono text-[11px] text-aurora-muted tabular-nums mt-0.5 block">
                     {zone.routeDistanceFromUser}
                   </span>
                 </div>

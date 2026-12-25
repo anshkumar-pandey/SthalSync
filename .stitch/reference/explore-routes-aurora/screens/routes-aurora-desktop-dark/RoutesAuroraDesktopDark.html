@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Routes — SthalSync (Desktop Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .heritage-sidebar-mask { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.95) 45%, rgba(0,0,0,0.7) 100%); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.95) 45%, rgba(0,0,0,0.7) 100%); }
+    .heritage-panel-mask { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.25) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.25) 100%); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-dark-background text-dark-on-background font-body antialiased selection:bg-brand-blue/30 flex">
+
+  <!-- Left Navigation Sidebar (240px) with Visible Ambazari & Kasturchand Heritage Backdrop -->
+  <aside id="left-sidebar" style="width: 240px;" class="relative z-20 min-h-screen shrink-0 bg-dark-surface-container-low border-r border-dark-outline-variant flex flex-col justify-between p-gutter-md overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+      <img src="../../images/bg_ambazari_kasturchand.jpg" alt="" class="w-full h-full object-cover opacity-35 heritage-sidebar-mask">
+      <div class="absolute inset-0 bg-gradient-to-b from-dark-background/85 via-dark-surface-container-low/65 to-dark-background/90"></div>
+      <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 240 900" fill="none" preserveAspectRatio="none">
+        <path d="M-20 220 C 70 190, 150 270, 260 230" stroke="#35B8FF" stroke-width="1.25" stroke-dasharray="6 6"/>
+        <path d="M-20 700 C 80 660, 160 740, 260 690" stroke="#FFBD59" stroke-width="1.25"/>
+      </svg>
+    </div>
+
+    <div class="relative z-10 flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <a href="#routes" class="flex items-center gap-gutter-sm min-w-0">
+          <span class="w-9 h-9 rounded-full bg-brand-emerald/20 border border-brand-emerald/50 flex items-center justify-center text-dark-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_parking</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-dark-on-surface leading-none" data-design-text-token="title-md">SthalSync</span>
+            <span class="font-mono text-mono-sm text-dark-secondary leading-tight" data-design-text-token="mono-sm">URBAN INTEL</span>
+          </div>
+        </a>
+        <button type="button" aria-label="Collapse sidebar" class="w-8 h-8 rounded-lg bg-dark-surface-container/85 backdrop-blur-md border border-dark-outline-variant flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+        </button>
+      </div>
+
+      <!-- Multicolour Functional Navigation (Active Routes = Electric Blue) -->
+      <nav aria-label="Driver Navigation" class="flex flex-col gap-gutter-xs">
+        <a href="#explore" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low/60 backdrop-blur-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-lg transition-colors" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">explore</span>
+          <span>Explore Map</span>
+        </a>
+        <a href="#saved" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low/60 backdrop-blur-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-lg transition-colors" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">bookmarks</span>
+          <span>Saved Bays</span>
+        </a>
+        <a href="#routes" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-brand-blue/50 text-dark-secondary font-label text-label-lg" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">route</span>
+          <span>Active Routes</span>
+        </a>
+        <a href="#permits" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low/60 backdrop-blur-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-lg transition-colors" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-title-md text-dark-amber" aria-hidden="true">badge</span>
+          <span>Permit Centre</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="relative z-10 flex flex-col gap-gutter-sm pt-gutter-md border-t border-dark-outline-variant/80">
+      <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-low/60 backdrop-blur-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        <span>Settings</span>
+      </a>
+      <div class="p-gutter-sm rounded-xl bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant flex items-center gap-gutter-sm">
+        <span class="w-8 h-8 rounded-full bg-brand-blue/20 border border-brand-blue/40 flex items-center justify-center font-label text-label-sm text-dark-secondary shrink-0">AD</span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-sm text-dark-on-surface truncate" data-design-text-token="label-sm">Aarav Deshmukh</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">MH-31-AB-4821</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- Shared Top Navigation Header -->
+    <header class="px-gutter-md py-gutter-sm bg-dark-surface-container-low/90 backdrop-blur-xl border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-brand-blue" aria-hidden="true"></span>
+          <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">Nagpur, MH · 21.1458° N, 79.0882° E</span>
+        </span>
+      </div>
+
+      <div class="flex-1 max-w-md relative flex items-center">
+        <span class="material-symbols-outlined text-title-md text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+        <input
+          type="search"
+          aria-label="Search routes or destinations"
+          placeholder="Search Sitabuldi, Zero Mile, MIHAN..."
+          class="w-full pl-10 pr-10 py-gutter-xs rounded-xl bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-outline font-body text-body-md focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+        >
+        <button type="button" aria-label="Use GPS" class="absolute right-2.5 text-dark-secondary hover:opacity-80 flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Vehicle type">
+          <button type="button" onclick="selectVehicle(this)" class="vehicle-btn px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm" data-design-text-token="mono-sm">4W</button>
+          <button type="button" onclick="selectVehicle(this)" class="vehicle-btn px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">2W</button>
+          <button type="button" onclick="selectVehicle(this)" class="vehicle-btn px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">EV</button>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Theme selector">
+          <button type="button" aria-label="Light theme" class="w-7 h-7 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+          </button>
+          <button type="button" aria-label="Dark theme" aria-pressed="true" class="w-7 h-7 rounded-full flex items-center justify-center bg-brand-blue/20 border border-brand-blue/40 text-dark-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="System theme" class="w-7 h-7 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+
+        <button type="button" aria-label="Notifications" class="w-9 h-9 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface hover:border-brand-blue">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Route-Planning Panel (420px) + Central Google Maps Canvas -->
+    <div class="flex-1 flex min-h-0">
+
+      <!-- Route-Planning Panel with Visible Futala Lake Heritage Backdrop -->
+      <section style="width: 420px;" aria-labelledby="routes-heading" class="relative shrink-0 bg-dark-surface-container-low border-r border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto overflow-x-hidden">
+        <!-- Visible Futala Lake Backdrop + Zero Mile Contours -->
+        <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+          <img src="../../images/bg_futala_lake.jpg" alt="" class="w-full h-full object-cover opacity-35 heritage-panel-mask">
+          <div class="absolute inset-0 bg-gradient-to-b from-dark-surface-container-low/90 via-dark-surface-container-low/70 to-dark-background/85"></div>
+          <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 420 840" fill="none" preserveAspectRatio="none">
+            <path d="M-20 480 C 110 440, 260 520, 440 460" stroke="#35B8FF" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <path d="M-20 760 C 130 720, 280 790, 440 740" stroke="#FFBD59" stroke-width="1.25"/>
+          </svg>
+        </div>
+
+        <header class="relative z-10 flex items-center justify-between gap-gutter-sm">
+          <h1 id="routes-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Nagpur Routes</h1>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container/90 border border-brand-blue/40 font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">GOOGLE MAPS</span>
+        </header>
+
+        <!-- Origin & Destination Inputs -->
+        <div class="relative z-10 flex flex-col gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="route-origin" class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Origin</label>
+            <div class="relative flex items-center">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-blue absolute left-3.5 pointer-events-none" aria-hidden="true"></span>
+              <input
+                id="route-origin"
+                type="text"
+                value="Nagpur Zero Mile Anchor (21.1458° N, 79.0882° E)"
+                class="w-full pl-9 pr-10 py-gutter-sm rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface font-body text-body-md focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+              >
+              <button type="button" aria-label="Use GPS origin" class="absolute right-2.5 text-dark-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="route-dest" class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Destination Bay</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-md text-dark-amber absolute left-3 pointer-events-none" aria-hidden="true">local_parking</span>
+              <input
+                id="route-dest"
+                type="text"
+                placeholder="No verified Nagpur destinations..."
+                class="w-full pl-10 pr-10 py-gutter-sm rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-outline font-body text-body-md focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+              >
+              <button type="button" aria-label="Swap origin and destination" class="absolute right-2.5 text-dark-on-surface-variant hover:text-dark-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">swap_vert</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Route Filter Chips -->
+        <div class="relative z-10 flex items-center gap-gutter-xs flex-wrap">
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container/90 border border-brand-blue/40 text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Verified Legal Only</button>
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container/90 border border-dark-outline-variant text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Off-Street / Covered</button>
+        </div>
+
+        <!-- Recalculate Approach Button (Electric Blue) -->
+        <button type="button" class="relative z-10 w-full min-h-10 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-secondary text-dark-on-secondary hover:opacity-90 transition-opacity shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Recalculate Approach</span>
+        </button>
+
+        <!-- Empty Destination State with Recognizable Futala Lake Backdrop -->
+        <section aria-label="Nagpur Inventory Empty" class="relative z-10 rounded-xl border border-brand-amber/40 bg-dark-surface-container/80 backdrop-blur-xl overflow-hidden flex flex-col justify-end min-h-[240px] p-gutter-lg gap-gutter-sm shadow-lg">
+          <img src="../../images/bg_futala_lake.jpg" alt="Futala Lake in Nagpur" class="absolute inset-0 w-full h-full object-cover opacity-40">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-background/95 via-dark-background/80 to-dark-background/45"></div>
+
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <span class="w-10 h-10 rounded-md bg-dark-amber-container/90 border border-brand-amber/50 flex items-center justify-center text-dark-amber">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">wrong_location</span>
+            </span>
+            <span class="font-mono text-mono-sm text-dark-amber pt-gutter-xs" data-design-text-token="mono-sm">Nagpur Inventory Empty</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">No Nagpur Destinations Available</h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Add verified Nagpur parking locations in the backend database before planning route approaches.
+            </p>
+          </div>
+        </section>
+
+        <!-- Route Information & Inventory Status -->
+        <div class="relative z-10 p-gutter-md rounded-xl bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">ROUTE INVENTORY STATUS</span>
+            <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">0 Active Approaches</span>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-amber-container border border-brand-amber/40 font-mono text-mono-sm text-dark-amber" data-design-text-token="mono-sm">CITRUS BELT · NAGPUR</span>
+        </div>
+      </section>
+
+      <!-- Central Unobstructed Dark Nagpur Google Maps Canvas -->
+      <main class="relative flex-1 overflow-hidden bg-dark-surface">
+        <img src="../../images/nagpur_hero_map_dark.jpg" alt="Dark Google Maps view of Nagpur" class="w-full h-full object-cover">
+
+        <!-- Top Map Controls Row -->
+        <div class="absolute top-gutter-md inset-x-gutter-md z-10 flex items-center justify-between gap-gutter-sm pointer-events-none">
+          <div class="pointer-events-auto flex items-center gap-gutter-xs">
+            <div class="flex items-center p-gutter-xs rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-md">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary font-label text-label-sm" data-design-text-token="label-sm">Map</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Satellite</button>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-brand-blue/40 font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">AWAITING DESTINATION</span>
+          </div>
+        </div>
+
+        <!-- Honest Zero Mile Origin Anchor (No Fabricated Route Lines) -->
+        <div style="top: 52%; left: 48%;" class="absolute z-10 -translate-x-1/2 -translate-y-1/2 flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary font-mono text-mono-sm shadow-xl ring-4 ring-brand-blue/30" data-design-text-token="mono-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+          <span>YOU · ZERO MILE</span>
+        </div>
+
+        <!-- Bottom-Left Route Legend -->
+        <div class="absolute bottom-gutter-md left-gutter-md z-10 px-gutter-md py-gutter-sm rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-lg flex items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-blue" aria-hidden="true"></span>Route
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald" aria-hidden="true"></span>Verified Legal
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-amber" aria-hidden="true"></span>Unknown
+          </span>
+        </div>
+
+        <!-- Bottom-Right Zoom +/-, Current Location, and Layers -->
+        <div class="absolute bottom-gutter-md right-gutter-md z-10 flex flex-col gap-gutter-sm">
+          <div class="flex flex-col rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-lg overflow-hidden">
+            <button type="button" aria-label="Zoom in" class="w-10 h-10 flex items-center justify-center text-dark-on-surface hover:bg-dark-surface-container border-b border-dark-outline-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            </button>
+            <button type="button" aria-label="Zoom out" class="w-10 h-10 flex items-center justify-center text-dark-on-surface hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+            </button>
+          </div>
+          <button type="button" aria-label="Current location" class="w-10 h-10 rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-lg flex items-center justify-center text-dark-secondary hover:border-brand-blue">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+          </button>
+          <button type="button" aria-label="Map layers" class="w-10 h-10 rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-lg flex items-center justify-center text-dark-on-surface hover:border-brand-blue">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+          </button>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    function selectVehicle(btn) {
+      document.querySelectorAll('.vehicle-btn').forEach(b => {
+        b.className = 'vehicle-btn px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-mono text-mono-sm';
+      });
+      btn.className = 'vehicle-btn px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm';
+    }
+  </script>
+</body>
+</html>

@@ -505,11 +505,11 @@ export function GoogleMapsView({
           role="group"
           aria-label="Google Maps layer mode"
           className={cn(
-            'absolute z-20 inline-flex items-center rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container/95 p-0.5 shadow-sm backdrop-blur-sm',
+            'absolute z-20 inline-flex items-center rounded-full border border-aurora-border aurora-pill-chrome p-0.5 shadow-md backdrop-blur-xl',
             mapTypeControlPosition === 'top-right'
               ? 'top-3 right-3'
               : mapTypeControlPosition === 'below-top-left'
-                ? 'top-16 left-4'
+                ? 'top-[88px] lg:top-16 left-4'
                 : 'top-3 left-3'
           )}
         >
@@ -522,10 +522,10 @@ export function GoogleMapsView({
                 aria-pressed={active}
                 onClick={() => setMapType(mode)}
                 className={cn(
-                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-sm font-mono text-mono-sm transition-colors duration-state-change',
+                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-aurora-mono text-[11px] font-semibold transition-colors duration-state-change',
                   active
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:text-on-surface'
+                    ? 'bg-[#1F6FB8] text-white dark:bg-brand-blue dark:text-[#00253A] shadow-sm'
+                    : 'text-aurora-muted hover:text-aurora-text'
                 )}
               >
                 <MaterialIcon
@@ -537,7 +537,7 @@ export function GoogleMapsView({
             );
           })}
           {showDemoBadge ? (
-            <span className="hidden sm:inline-flex font-mono text-[10px] px-1.5 py-0.5 ml-1 rounded-sm bg-surface-container dark:bg-surface-container-high text-on-surface-variant">
+            <span className="hidden sm:inline-flex font-aurora-mono text-[10px] px-2 py-0.5 ml-1 mr-0.5 rounded-full bg-aurora-card/90 border border-aurora-border text-aurora-muted">
               DEMO KEY
             </span>
           ) : null}
@@ -546,8 +546,8 @@ export function GoogleMapsView({
 
       {/* Optional Empty State Pill */}
       {loadState === 'ready' && emptyNotice ? (
-        <div className="absolute top-14 left-3 z-20 rounded border border-outline-variant bg-surface-container-lowest/95 dark:bg-surface-container/95 px-3 py-1.5 pointer-events-none">
-          <span className="font-mono text-mono-sm text-on-surface-variant">
+        <div className="absolute top-14 left-3 z-20 rounded-full border border-amber-accent/35 bg-amber-container/90 dark:bg-brand-amber/15 px-3 py-1.5 backdrop-blur-md shadow-sm pointer-events-none">
+          <span className="font-aurora-mono text-[11px] font-medium text-on-amber-container dark:text-brand-amber">
             {emptyNotice}
           </span>
         </div>
@@ -555,14 +555,14 @@ export function GoogleMapsView({
 
       {/* Loading Overlay */}
       {loadState === 'loading' ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface-container-low/90 dark:bg-surface-container-lowest/90">
-          <div className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-4 py-3 flex items-center gap-2.5 shadow-sm">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-aurora-bg/85 backdrop-blur-sm">
+          <div className="rounded-2xl aurora-glass-card px-5 py-3.5 flex items-center gap-2.5 shadow-lg">
             <MaterialIcon
               name="progress_activity"
               size={18}
-              className="spin-icon text-primary"
+              className="spin-icon text-[#006C4F] dark:text-brand-emerald"
             />
-            <span className="font-mono text-mono-sm text-on-surface">
+            <span className="font-aurora-mono text-[11.5px] font-medium text-aurora-text">
               LOADING GOOGLE MAPS · NAGPUR...
             </span>
           </div>
@@ -573,29 +573,29 @@ export function GoogleMapsView({
       {loadState === 'error' ? (
         <div
           role="alert"
-          className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-surface-container-low/95 dark:bg-surface-container-lowest/95"
+          className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-aurora-bg/90 backdrop-blur-sm"
         >
-          <div className="max-w-md w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container p-5 flex flex-col gap-3 shadow-md">
+          <div className="max-w-md w-full rounded-2xl aurora-glass-card p-5 flex flex-col gap-3 shadow-xl">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded bg-unknown-container text-on-unknown-container flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-unknown-container text-on-unknown-container flex items-center justify-center shrink-0">
                 <MaterialIcon name="map" size={20} />
               </div>
               <div>
-                <span className="font-mono text-mono-sm text-unknown block">
+                <span className="font-aurora-mono text-[11px] font-semibold text-unknown block">
                   GOOGLE MAPS · {mapError?.code ?? 'UNAVAILABLE'}
                 </span>
-                <h2 className="font-headline text-headline-md text-on-surface">
+                <h2 className="font-aurora-display font-bold text-headline-md text-aurora-text">
                   Map View Unavailable
                 </h2>
               </div>
             </div>
 
-            <p className="font-body text-body-sm text-on-surface-variant">
+            <p className="font-aurora-body text-body-sm text-aurora-muted">
               {mapError?.message ||
                 'VITE_GOOGLE_MAPS_API_KEY is missing or the Google Maps Demo Key quota has been reached.'}
             </p>
 
-            <p className="font-mono text-mono-sm text-on-surface-variant">
+            <p className="font-aurora-mono text-[11px] text-aurora-muted">
               Parking zone lists, legal status, filters, and external Get Directions links continue working normally.
             </p>
 
@@ -603,7 +603,7 @@ export function GoogleMapsView({
               <button
                 type="button"
                 onClick={handleRetryMap}
-                className="w-fit px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change"
+                className="w-fit px-4 py-2 rounded-full bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] font-aurora-body font-semibold text-[12.5px] hover:bg-[#05815F] dark:hover:bg-[#24E3B0] transition-colors duration-state-change"
               >
                 Retry Map Load
               </button>

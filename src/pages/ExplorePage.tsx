@@ -345,7 +345,9 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
             loading={zonesLoading}
             error={zonesError}
             activeSection={activeSection}
+            savedZoneIds={savedZoneIds}
             onSelectZone={handleSelectZone}
+            onToggleSave={toggleSaveZone}
             onNavigate={handleNavigateToBay}
             onReport={(zone) => setReportZone(zone)}
             onRefresh={() => {

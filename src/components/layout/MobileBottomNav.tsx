@@ -23,10 +23,10 @@ export function MobileBottomNav({
         onClick={() => onSelectSection('explore')}
         aria-current={activeSection === 'explore' ? 'page' : undefined}
         className={cn(
-          'my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
+          'my-1.5 mx-0.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
           activeSection === 'explore'
-            ? 'bg-available-container/70 text-primary'
-            : 'text-on-surface-variant hover:text-on-surface'
+            ? 'bg-available-container/70 text-[#006C4F] dark:text-brand-emerald font-semibold'
+            : 'text-aurora-muted hover:text-aurora-text'
         )}
       >
         <MaterialIcon
@@ -34,7 +34,7 @@ export function MobileBottomNav({
           size={20}
           filled={activeSection === 'explore'}
         />
-        <span className="font-label text-label-sm">Explore</span>
+        <span className="font-aurora-body font-semibold text-[11px]">Explore</span>
       </Link>
 
       <Link
@@ -42,10 +42,10 @@ export function MobileBottomNav({
         onClick={() => onSelectSection('saved')}
         aria-current={activeSection === 'saved' ? 'page' : undefined}
         className={cn(
-          'my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
+          'my-1.5 mx-0.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
           activeSection === 'saved'
-            ? 'bg-violet-container/80 text-violet-accent'
-            : 'text-on-surface-variant hover:text-on-surface'
+            ? 'bg-violet-container/80 text-violet-accent font-semibold'
+            : 'text-aurora-muted hover:text-aurora-text'
         )}
       >
         <MaterialIcon
@@ -53,7 +53,7 @@ export function MobileBottomNav({
           size={20}
           filled={activeSection === 'saved'}
         />
-        <span className="font-label text-label-sm">Saved</span>
+        <span className="font-aurora-body font-semibold text-[11px]">Saved</span>
       </Link>
 
       <Link
@@ -61,14 +61,14 @@ export function MobileBottomNav({
         onClick={() => onSelectSection('routes')}
         aria-current={activeSection === 'routes' ? 'page' : undefined}
         className={cn(
-          'my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
+          'my-1.5 mx-0.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
           activeSection === 'routes'
-            ? 'bg-info-container/80 text-info'
-            : 'text-on-surface-variant hover:text-on-surface'
+            ? 'bg-info-container/80 text-[#1F6FB8] dark:text-brand-blue font-semibold'
+            : 'text-aurora-muted hover:text-aurora-text'
         )}
       >
         <MaterialIcon name="alt_route" size={20} />
-        <span className="font-label text-label-sm">Routes</span>
+        <span className="font-aurora-body font-semibold text-[11px]">Routes</span>
       </Link>
 
       <Link
@@ -76,10 +76,10 @@ export function MobileBottomNav({
         onClick={() => onSelectSection('permits')}
         aria-current={activeSection === 'permits' ? 'page' : undefined}
         className={cn(
-          'my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
+          'my-1.5 mx-0.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change',
           activeSection === 'permits'
-            ? 'bg-amber-container/80 text-amber-accent'
-            : 'text-on-surface-variant hover:text-on-surface'
+            ? 'bg-amber-container/80 text-amber-accent font-semibold'
+            : 'text-aurora-muted hover:text-aurora-text'
         )}
       >
         <MaterialIcon
@@ -87,7 +87,7 @@ export function MobileBottomNav({
           size={20}
           filled={activeSection === 'permits'}
         />
-        <span className="font-label text-label-sm">Permits</span>
+        <span className="font-aurora-body font-semibold text-[11px]">Permits</span>
       </Link>
     </nav>
   );

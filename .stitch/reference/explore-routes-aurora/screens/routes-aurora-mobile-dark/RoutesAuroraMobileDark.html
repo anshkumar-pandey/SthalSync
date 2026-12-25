@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Routes — SthalSync (Mobile Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-dark-background text-dark-on-background font-body antialiased selection:bg-brand-blue/30 flex flex-col justify-between relative">
+
+  <!-- Full-Bleed Unobstructed Dark Nagpur Google Maps Canvas -->
+  <div class="fixed inset-0 z-0">
+    <img src="../../images/nagpur_hero_map_dark.jpg" alt="Dark Nagpur Google Maps view" class="w-full h-full object-cover">
+    <div class="absolute inset-x-0 top-0 h-52 bg-gradient-to-b from-dark-background/95 via-dark-background/55 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-dark-background/95 via-dark-background/55 to-transparent pointer-events-none"></div>
+  </div>
+
+  <!-- Compact Mobile Header + Origin/Destination Bars -->
+  <header class="relative z-20 px-gutter-md pt-gutter-md flex flex-col gap-gutter-xs">
+    <div class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant shadow-lg">
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <button type="button" aria-label="Menu" class="w-9 h-9 rounded-full flex items-center justify-center text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+        <span class="w-7 h-7 rounded-full bg-brand-blue/20 border border-brand-blue/50 flex items-center justify-center text-dark-secondary shrink-0">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">route</span>
+        </span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-label-lg text-dark-on-surface leading-none truncate" data-design-text-token="label-lg">SthalSync</span>
+          <span class="font-mono text-mono-sm text-dark-secondary leading-tight truncate" data-design-text-token="mono-sm">NAGPUR · ROUTES</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <button type="button" aria-label="Theme switch" class="w-9 h-9 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="w-9 h-9 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Origin Bar -->
+    <div class="relative flex items-center">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-blue absolute left-3.5 pointer-events-none" aria-hidden="true"></span>
+      <input
+        type="text"
+        aria-label="Origin"
+        value="Nagpur Zero Mile Anchor"
+        class="w-full pl-9 pr-10 py-gutter-xs rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant text-dark-on-surface font-body text-body-md focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+      >
+      <button type="button" aria-label="GPS origin" class="absolute right-2.5 text-dark-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+      </button>
+    </div>
+
+    <!-- Destination Bar -->
+    <div class="relative flex items-center">
+      <span class="material-symbols-outlined text-title-md text-dark-amber absolute left-3 pointer-events-none" aria-hidden="true">local_parking</span>
+      <input
+        type="text"
+        aria-label="Destination"
+        placeholder="No verified Nagpur destinations..."
+        class="w-full pl-10 pr-10 py-gutter-xs rounded-xl bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-outline font-body text-body-md focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+      >
+      <button type="button" aria-label="Swap origin and destination" class="absolute right-2.5 text-dark-on-surface-variant flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">swap_vert</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Central Map with Honest Zero Mile Anchor -->
+  <div class="relative z-10 flex-1 min-h-[210px]">
+    <div style="top: 48%; left: 50%;" class="absolute -translate-x-1/2 -translate-y-1/2 px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary font-mono text-mono-sm shadow-lg ring-4 ring-brand-blue/30 whitespace-nowrap" data-design-text-token="mono-sm">
+      YOU · ZERO MILE
+    </div>
+
+    <!-- Bottom-Right Zoom / Recenter / Layers -->
+    <div class="absolute bottom-gutter-sm right-gutter-md flex items-center gap-gutter-xs">
+      <button type="button" aria-label="Zoom in" class="w-10 h-10 rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant flex items-center justify-center text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+      </button>
+      <button type="button" aria-label="Recenter" class="w-10 h-10 rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant flex items-center justify-center text-dark-secondary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+      </button>
+      <button type="button" aria-label="Layers" class="w-10 h-10 rounded-full bg-dark-surface-container-low/90 backdrop-blur-xl border border-dark-outline-variant flex items-center justify-center text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet with Visible Futala Lake Heritage + 4-Tab MobileBottomNav -->
+  <div class="relative z-20 flex flex-col">
+    <section aria-label="Nagpur Inventory Empty" class="relative rounded-t-xl bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-md pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm shadow-2xl overflow-hidden">
+      <img src="../../images/bg_futala_lake.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-background/95 via-dark-surface-container-low/85 to-dark-surface-container-low/70"></div>
+
+      <div class="relative z-10 w-10 h-1 rounded-full bg-dark-outline/50 mx-auto" aria-hidden="true"></div>
+
+      <div class="relative z-10 flex items-center justify-between gap-gutter-xs">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-amber-container/90 border border-brand-amber/40 font-mono text-mono-sm text-dark-amber" data-design-text-token="mono-sm">Nagpur Inventory Empty</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container/90 border border-brand-blue/40 font-mono text-mono-sm text-dark-on-secondary-container" data-design-text-token="mono-sm">0 ROUTES</span>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">No Nagpur Destinations Available</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Add verified Nagpur parking locations in the backend database before planning route approaches.
+        </p>
+      </div>
+
+      <button type="button" class="relative z-10 w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Recalculate Approach</span>
+      </button>
+    </section>
+
+    <!-- 4-Tab MobileBottomNav (Routes Active Electric Blue Pill) -->
+    <nav aria-label="Mobile Bottom Navigation" class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+      <a href="#explore" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-dark-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Explore</span>
+      </a>
+      <a href="#saved" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-dark-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">bookmarks</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Saved</span>
+      </a>
+      <a href="#routes" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg bg-brand-blue/15 text-dark-secondary min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">route</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Routes</span>
+      </a>
+      <a href="#permits" class="flex flex-col items-center justify-center py-gutter-xs rounded-lg text-dark-on-surface-variant min-h-[44px]">
+        <span class="material-symbols-outlined text-title-md text-dark-amber" aria-hidden="true">badge</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Permits</span>
+      </a>
+    </nav>
+  </div>
+
+</body>
+</html>

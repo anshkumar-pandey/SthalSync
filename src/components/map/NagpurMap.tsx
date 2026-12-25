@@ -54,21 +54,21 @@ const MAP_PALETTE = {
   },
   dark: {
     monoFont: "'Source Code Pro', 'Spline Sans Mono', monospace",
-    primary: '#10B981',
-    onPrimary: '#071A13',
+    primary: '#10D6A0',
+    onPrimary: '#002B1E',
     pulseDot: '#064E3B',
-    pulseTint: 'rgba(16, 185, 129, 0.24)',
-    available: '#34D399',
-    onAvailable: '#071A13',
+    pulseTint: 'rgba(16, 214, 160, 0.24)',
+    available: '#10D6A0',
+    onAvailable: '#002B1E',
     occupied: '#94A3B8',
     onOccupied: '#0F172A',
-    unknown: '#FBBF24',
+    unknown: '#FFBD59',
     onUnknown: '#442A0E',
     restricted: '#F87171',
     onRestricted: '#450A0A',
-    surfaceLowest: '#1B2B24',
-    youPillBg: '#22362C',
-    youPillFg: '#E8F2EB',
+    surfaceLowest: '#101B27',
+    youPillBg: '#142230',
+    youPillFg: '#F4F8FC',
   },
 } as const;
 
@@ -246,14 +246,15 @@ export function NagpurMap({
       selectedZone &&
       selectedRoute
     ) {
-      const pillBg = isDark ? '#1B2B24' : '#FBFDFC';
+      const pillBg = isDark ? '#101B27' : '#FBFDFC';
+      const routeAccent = isDark ? '#35B8FF' : '#1F6FB8';
       const text = `${selectedRoute.eta.toUpperCase()} · ${selectedRoute.distance.toUpperCase()}`;
       items.push({
         id: 'route-distance-pill',
         position: selectedZone.routePillPosition,
         zIndex: 450,
         html: `
-          <div style="transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 10px; border: 1px solid ${palette.primary}; background: ${pillBg}; color: ${palette.primary}; font-family: ${palette.monoFont}; font-size: 11px; font-weight: 500; line-height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+          <div style="transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px; border: 1px solid ${routeAccent}; background: ${pillBg}; color: ${routeAccent}; font-family: ${palette.monoFont}; font-size: 11px; font-weight: 600; line-height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.22);">
             <span class="material-symbols-outlined" style="font-size: 14px; line-height: 1;" aria-hidden="true">schedule</span>
             <span>${escapeHtml(text)}</span>
           </div>
@@ -323,15 +324,15 @@ export function NagpurMap({
       {
         id: `halo-${selectedRoute.id}-${isDark}-${routesReversed}`,
         path,
-        color: isDark ? '#111C19' : '#FBFDFC',
+        color: isDark ? '#080F17' : '#FBFDFC',
         weight: isMobile ? 7 : 8,
-        opacity: isDark ? 0.85 : 0.75,
+        opacity: isDark ? 0.85 : 0.78,
         zIndex: 200,
       },
       {
         id: `flow-${selectedRoute.id}-${isDark}-${routesReversed}`,
         path,
-        color: palette.primary,
+        color: isDark ? '#35B8FF' : '#1F6FB8',
         weight: isMobile ? 3.5 : 4,
         opacity: 0.95,
         dashed: true,

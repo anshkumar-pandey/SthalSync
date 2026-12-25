@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import bgAmbazariKasturchand from '@/assets/landing/bg_ambazari_kasturchand.jpg';
+import bgZeroMileSitabuldi from '@/assets/landing/bg_zero_mile_sitabuldi.jpg';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { cn } from '@/utils/cn';
@@ -71,6 +73,7 @@ interface CollapsibleSidebarProps {
   utilityActions?: SidebarUtilityAction[];
   footerSlot?: (expanded: boolean) => ReactNode;
   containerClassName?: string;
+  heritageBackdrop?: 'explore' | 'routes';
 }
 
 function SidebarTooltip({ label, badgeCount }: { label: string; badgeCount?: number | null }) {
@@ -100,23 +103,67 @@ export function CollapsibleSidebar({
   utilityActions = [],
   footerSlot,
   containerClassName,
+  heritageBackdrop,
 }: CollapsibleSidebarProps) {
   const brandSurfaceClass =
     brand.brandSurface === 'card'
-      ? 'bg-surface-container-lowest dark:bg-surface-container border border-outline-variant hover:border-primary'
+      ? 'bg-aurora-card/90 border border-aurora-border hover:border-primary'
       : 'bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container';
+
+  const backdropImage =
+    heritageBackdrop === 'routes'
+      ? bgAmbazariKasturchand
+      : heritageBackdrop === 'explore'
+        ? bgZeroMileSitabuldi
+        : null;
 
   return (
     <aside
       aria-label={ariaLabel}
       data-sidebar-state={expanded ? 'expanded' : 'collapsed'}
       className={cn(
-        'shrink-0 min-h-screen border-r border-aurora-border bg-aurora-rail/92 backdrop-blur-xl flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
+        'shrink-0 min-h-screen border-r border-aurora-border bg-aurora-rail/90 backdrop-blur-xl flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
         expanded ? 'w-60' : 'w-16',
         containerClassName
       )}
     >
-      <div className="flex flex-col min-w-0">
+      {backdropImage ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0"
+        >
+          <div className="absolute inset-x-0 bottom-0 h-[56%] heritage-sidebar-mask">
+            <img
+              src={backdropImage}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-center opacity-[0.44] brightness-[1.02] contrast-[1.12] saturate-[1.12] dark:opacity-[0.34] dark:brightness-[0.90]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#EFF7F1]/75 via-[#EFF7F1]/30 to-[#EFF7F1]/90 dark:from-[#0B141E]/90 dark:via-[#0B141E]/45 dark:to-[#0B141E]/95" />
+          </div>
+          <svg
+            className="absolute inset-x-0 bottom-0 w-full h-[52%] opacity-25 dark:opacity-30"
+            viewBox="0 0 240 400"
+            fill="none"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M-20 350 C 40 310, 80 370, 140 280 C 190 210, 210 240, 260 150"
+              stroke={heritageBackdrop === 'routes' ? '#35B8FF' : '#10D6A0'}
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
+            />
+            <path
+              d="M-10 380 C 60 330, 110 350, 170 250 C 210 190, 230 220, 260 190"
+              stroke={heritageBackdrop === 'routes' ? '#10D6A0' : '#35B8FF'}
+              strokeWidth="1"
+            />
+          </svg>
+        </div>
+      ) : null}
+
+      <div className="flex flex-col min-w-0 relative z-10">
         {/* Brand & Collapse/Expand Header */}
         <div
           className={cn(
@@ -321,7 +368,7 @@ export function CollapsibleSidebar({
       {footerSlot ? (
         <div
           className={cn(
-            'border-t border-outline-variant bg-surface-container/70 dark:bg-surface-container-low shrink-0',
+            'relative z-10 border-t border-aurora-border bg-aurora-rail/80 backdrop-blur-md shrink-0',
             expanded ? 'p-3.5' : 'px-2 py-3 flex flex-col items-center gap-2'
           )}
         >

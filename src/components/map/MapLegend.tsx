@@ -15,25 +15,25 @@ export function MapLegend({ variant = 'desktop' }: MapLegendProps) {
   }
 
   return (
-    <div className="absolute bottom-gutter-lg left-gutter-lg z-10 rounded-full border border-aurora-border aurora-pill-chrome shadow-md px-4 py-1.5 flex items-center gap-gutter-lg pointer-events-none">
-      <div className="flex items-center gap-gutter-xs">
-        <span className="w-2.5 h-2.5 rounded-full bg-available" />
-        <span className="font-aurora-body text-[12px] text-aurora-text">Available</span>
+    <div className="absolute bottom-gutter-lg left-gutter-lg z-10 rounded-2xl xl:rounded-full border border-aurora-border aurora-pill-chrome shadow-md px-3.5 py-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 pointer-events-none max-w-[calc(100%-5.5rem)]">
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-available shrink-0" />
+        <span className="font-aurora-body text-[11.5px] text-aurora-text whitespace-nowrap">Available</span>
       </div>
-      <div className="flex items-center gap-gutter-xs">
-        <span className="w-2.5 h-2.5 rounded-full bg-occupied" />
-        <span className="font-aurora-body text-[12px] text-aurora-text">Occupied</span>
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-occupied shrink-0" />
+        <span className="font-aurora-body text-[11.5px] text-aurora-text whitespace-nowrap">Occupied</span>
       </div>
-      <div className="flex items-center gap-gutter-xs">
-        <span className="w-2.5 h-2.5 rounded-full bg-unknown" />
-        <span className="font-aurora-body text-[12px] text-aurora-text">Unknown</span>
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-unknown shrink-0" />
+        <span className="font-aurora-body text-[11.5px] text-aurora-text whitespace-nowrap">Unknown</span>
       </div>
-      <div className="flex items-center gap-gutter-xs">
-        <span className="w-2.5 h-2.5 rounded-full bg-restricted" />
-        <span className="font-aurora-body text-[12px] text-aurora-text">Not Allowed / Claimed</span>
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-restricted shrink-0" />
+        <span className="font-aurora-body text-[11.5px] text-aurora-text whitespace-nowrap">Not Allowed</span>
       </div>
-      <div className="h-3.5 w-px bg-aurora-border" />
-      <span className="font-aurora-mono text-[11px] font-semibold text-[#1F6FB8] dark:text-brand-blue">
+      <div className="hidden xl:block h-3.5 w-px bg-aurora-border" />
+      <span className="hidden xl:inline font-aurora-mono text-[11px] font-semibold text-[#1F6FB8] dark:text-brand-blue whitespace-nowrap">
         GOOGLE MAPS · NAGPUR
       </span>
     </div>

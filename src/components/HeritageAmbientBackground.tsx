@@ -54,12 +54,12 @@ const PRESET_MAP: Record<HeritagePreset, HeritagePresetConfig> = {
     showContours: true,
   },
   'driver-explore': {
-    imageSrc: bgAmbazariKasturchand,
-    objectPosition: 'object-[30%_50%]',
+    imageSrc: bgZeroMileSitabuldi,
+    objectPosition: 'object-[50%_70%]',
     imageOpacityClass:
-      'opacity-[0.14] brightness-[1.22] contrast-[1.06] dark:opacity-[0.16] dark:brightness-[0.88]',
+      'opacity-[0.44] brightness-[1.03] contrast-[1.12] saturate-[1.12] dark:opacity-[0.36] dark:brightness-[0.90] dark:contrast-[1.08]',
     accentPosition: 'top',
-    showContours: false,
+    showContours: true,
   },
   'driver-saved': {
     imageSrc: bgAmbazariKasturchand,
@@ -71,9 +71,9 @@ const PRESET_MAP: Record<HeritagePreset, HeritagePresetConfig> = {
   },
   'driver-routes': {
     imageSrc: bgFutalaLake,
-    objectPosition: 'object-[35%_55%]',
+    objectPosition: 'object-[50%_68%]',
     imageOpacityClass:
-      'opacity-[0.16] brightness-[1.20] contrast-[1.08] dark:opacity-[0.18] dark:brightness-[0.90]',
+      'opacity-[0.34] brightness-[1.08] contrast-[1.08] saturate-[1.10] dark:opacity-[0.36] dark:brightness-[0.90] dark:contrast-[1.08]',
     accentPosition: 'left',
     showContours: true,
   },
@@ -131,6 +131,8 @@ export interface HeritageAmbientBackgroundProps {
   preset: HeritagePreset;
   /** 'fixed' fills viewport behind glass chrome; 'contained' fills nearest relative parent without touching sibling map containers. */
   placement?: 'fixed' | 'contained';
+  /** 'radial' uses a soft viewport radial wash; 'panel' matches the vertical Stitch heritage-panel fade. */
+  scrimMode?: 'radial' | 'panel';
   className?: string;
 }
 
@@ -142,6 +144,7 @@ export interface HeritageAmbientBackgroundProps {
 export function HeritageAmbientBackground({
   preset,
   placement = 'fixed',
+  scrimMode = 'radial',
   className,
 }: HeritageAmbientBackgroundProps) {
   const cfg = PRESET_MAP[preset];
@@ -157,7 +160,12 @@ export function HeritageAmbientBackground({
       )}
     >
       {/* Feathered Environmental Landmark Layer (seamless, never framed) */}
-      <div className="absolute inset-0 heritage-ambient-feather">
+      <div
+        className={cn(
+          'absolute inset-0',
+          scrimMode === 'panel' ? 'heritage-panel-mask' : 'heritage-ambient-feather'
+        )}
+      >
         <img
           src={cfg.imageSrc}
           alt=""
@@ -166,11 +174,12 @@ export function HeritageAmbientBackground({
           className={cn('w-full h-full object-cover', cfg.objectPosition, cfg.imageOpacityClass)}
         />
         <div
-          className="
-            absolute inset-0
-            bg-[radial-gradient(ellipse_at_center,rgba(245,250,247,0.34)_0%,rgba(245,250,247,0.72)_62%,#F5FAF7_100%)]
-            dark:bg-[radial-gradient(ellipse_at_center,rgba(8,15,23,0.36)_0%,rgba(8,15,23,0.74)_62%,#080F17_100%)]
-          "
+          className={cn(
+            'absolute inset-0',
+            scrimMode === 'panel'
+              ? 'bg-gradient-to-b from-[#FBFDFC]/85 via-[#FBFDFC]/45 to-[#EFF7F1]/70 dark:from-[#080F17]/90 dark:via-[#101B27]/55 dark:to-[#080F17]/85'
+              : 'bg-[radial-gradient(ellipse_at_center,rgba(245,250,247,0.34)_0%,rgba(245,250,247,0.72)_62%,#F5FAF7_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(8,15,23,0.36)_0%,rgba(8,15,23,0.74)_62%,#080F17_100%)]'
+          )}
         />
       </div>
 
