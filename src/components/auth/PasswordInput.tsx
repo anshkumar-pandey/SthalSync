@@ -78,14 +78,14 @@ export function PasswordInput({
 
       <div
         className={cn(
-          'flex items-center rounded-[11px] border px-3 transition-colors duration-state-change',
-          compactDesktop ? 'min-h-[40px] py-1.5' : 'min-h-11',
+          'flex items-center rounded-xl border px-3.5 transition-colors duration-state-change',
+          compactDesktop ? 'min-h-[42px] py-1.5' : 'min-h-11',
           surfaceTone === 'cinematic'
-            ? 'bg-input-surface/90 dark:bg-input-surface/80 backdrop-blur-sm'
-            : 'bg-input-surface',
+            ? 'bg-aurora-input/90 backdrop-blur-sm'
+            : 'bg-aurora-input/95',
           isError
             ? 'border-restricted focus-within:border-restricted focus-within:ring-2 focus-within:ring-restricted/25'
-            : 'border-outline-variant hover:border-border-hover focus-within:border-focus-border focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container-low focus-within:ring-2 focus-within:ring-focus-border/20'
+            : 'border-aurora-border hover:border-border-hover focus-within:border-focus-border focus-within:bg-aurora-panel focus-within:ring-2 focus-within:ring-focus-border/20'
         )}
       >
         <MaterialIcon

@@ -31,11 +31,11 @@ export function SavedLocationCard({
       data-zone-id={zone.id}
       onClick={() => onSelect(zone.id)}
       className={cn(
-        'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md transition-all duration-state-change cursor-pointer',
+        'relative z-10 rounded-2xl border aurora-glass-card p-gutter-md transition-all duration-state-change cursor-pointer',
         isMobile && 'flex flex-col gap-gutter-xs',
         selected
-          ? 'border-violet-accent ring-1 ring-violet-accent/30 shadow-md'
-          : 'border-outline-variant hover:border-border-hover'
+          ? 'border-[#6D46B2] dark:border-brand-violet ring-1 ring-[#6D46B2]/35 dark:ring-brand-violet/35 shadow-md'
+          : 'border-aurora-border hover:border-border-hover'
       )}
     >
       <div

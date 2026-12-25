@@ -225,8 +225,8 @@ export function AdminOverviewPage() {
             aria-label="Nagpur operations map and zone inspector"
             className="grid grid-cols-12 gap-5"
           >
-            <div className="col-span-8 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md overflow-hidden flex flex-col shadow-sm">
-              <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low/85 dark:bg-surface-container/85 flex items-center justify-between gap-3">
+            <div className="col-span-8 rounded-2xl border border-aurora-border aurora-glass-card overflow-hidden flex flex-col shadow-sm">
+              <div className="px-4 py-3 border-b border-aurora-border bg-aurora-card/85 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <MaterialIcon
                     name="satellite_alt"
@@ -299,7 +299,7 @@ export function AdminOverviewPage() {
             aria-label="Operational activity and freshness"
             className="grid grid-cols-12 gap-5"
           >
-            <div className="col-span-5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3">
+            <div className="col-span-5 rounded-2xl border border-aurora-border aurora-glass-card p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-label text-label-lg text-on-surface">
                   Recent Citizen Reports
@@ -351,7 +351,7 @@ export function AdminOverviewPage() {
               )}
             </div>
 
-            <div className="col-span-4 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3">
+            <div className="col-span-4 rounded-2xl border border-aurora-border aurora-glass-card p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-label text-label-lg text-on-surface">
                   Recent Audit Activity
@@ -392,7 +392,7 @@ export function AdminOverviewPage() {
               )}
             </div>
 
-            <div className="col-span-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col justify-between gap-3">
+            <div className="col-span-3 rounded-2xl border border-aurora-border aurora-glass-card p-4 flex flex-col justify-between gap-3">
               <div className="flex flex-col gap-2">
                 <h2 className="font-label text-label-lg text-on-surface">
                   Authority Actions

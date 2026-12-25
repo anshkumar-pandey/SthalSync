@@ -502,6 +502,7 @@ export function VerifyAccountPage() {
   return (
     <AuthLayout
       variant="gateway"
+      heritagePreset="auth-verify"
       gatewayTag="MANDATORY VERIFICATION · FIREBASE"
       mobileTitle="Verify Your Account"
       mobileSubtitle="Complete email and mobile OTP verification to unlock SthalSync."
@@ -509,14 +510,14 @@ export function VerifyAccountPage() {
       {isDesktop ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-headline text-headline-lg text-on-surface">
+            <h1 className="font-aurora-display font-bold text-[26px] leading-[32px] text-aurora-text">
               Account Verification
             </h1>
-            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+            <span className="font-aurora-mono text-[11px] px-2.5 py-1 rounded-full bg-[#006C4F]/10 dark:bg-brand-emerald/15 border border-[#006C4F]/25 dark:border-brand-emerald/35 text-[#006C4F] dark:text-brand-emerald">
               {backendUser?.role ?? 'ACCOUNT'}
             </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-[13.5px] leading-[20px] text-aurora-muted">
             Protected SthalSync features require both verified email ownership and Firebase OTP mobile verification.
           </p>
         </div>
@@ -525,24 +526,24 @@ export function VerifyAccountPage() {
       {/* 1. Email Verification Card */}
       <section
         aria-label="Email verification status"
-        className="rounded border border-outline-variant bg-surface-container-low/80 dark:bg-surface-container p-3.5 flex flex-col gap-2.5"
+        className="rounded-2xl border border-aurora-border bg-aurora-card/70 p-4 flex flex-col gap-3"
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <MaterialIcon name="mark_email_read" size={18} className="text-primary" />
-            <span className="font-label text-label-lg text-on-surface">
+            <MaterialIcon name="mark_email_read" size={18} className="text-[#006C4F] dark:text-brand-emerald" />
+            <span className="font-aurora-body font-semibold text-[14.5px] text-aurora-text">
               1. Email Verification
             </span>
           </div>
           <span
             className={cn(
-              'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+              'font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border',
               emailVerified
-                ? 'border-available bg-available-container/60 text-on-available-container'
-                : 'border-unknown bg-unknown-container/70 text-on-unknown-container'
+                ? 'border-[#006C4F]/30 dark:border-brand-emerald/35 bg-[#006C4F]/12 dark:bg-brand-emerald/15 text-[#006C4F] dark:text-brand-emerald'
+                : 'border-[#9A5F12]/35 dark:border-brand-amber/40 bg-[#9A5F12]/12 dark:bg-brand-amber/15 text-[#9A5F12] dark:text-brand-amber'
             )}
           >
-            {emailVerified ? 'EMAIL VERIFIED' : 'PENDING VERIFICATION'}
+            {emailVerified ? 'EMAIL VERIFIED' : '● PENDING VERIFICATION'}
           </span>
         </div>
 
@@ -605,24 +606,24 @@ export function VerifyAccountPage() {
       {/* 2. Mobile Number OTP Verification Card */}
       <section
         aria-label="Mobile OTP verification"
-        className="rounded border border-outline-variant bg-surface-container-low/80 dark:bg-surface-container p-3.5 flex flex-col gap-2.5"
+        className="rounded-2xl border border-aurora-border bg-aurora-card/70 p-4 flex flex-col gap-3"
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <MaterialIcon name="phonelink_lock" size={18} className="text-primary" />
-            <span className="font-label text-label-lg text-on-surface">
+            <MaterialIcon name="phonelink_lock" size={18} className="text-[#006C4F] dark:text-brand-emerald" />
+            <span className="font-aurora-body font-semibold text-[14.5px] text-aurora-text">
               2. Mobile OTP Verification
             </span>
           </div>
           <span
             className={cn(
-              'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+              'font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border',
               phoneVerified
-                ? 'border-available bg-available-container/60 text-on-available-container'
-                : 'border-unknown bg-unknown-container/70 text-on-unknown-container'
+                ? 'border-[#006C4F]/30 dark:border-brand-emerald/35 bg-[#006C4F]/12 dark:bg-brand-emerald/15 text-[#006C4F] dark:text-brand-emerald'
+                : 'border-[#9A5F12]/35 dark:border-brand-amber/40 bg-[#9A5F12]/12 dark:bg-brand-amber/15 text-[#9A5F12] dark:text-brand-amber'
             )}
           >
-            {phoneVerified ? 'MOBILE VERIFIED' : 'OTP REQUIRED'}
+            {phoneVerified ? 'MOBILE VERIFIED' : '● OTP REQUIRED'}
           </span>
         </div>
 
@@ -775,13 +776,13 @@ export function VerifyAccountPage() {
         (firebaseClaimsVerified && !backendSyncedAndVerified)) ? (
         <section
           aria-label="Backend verification synchronization"
-          className="rounded border border-outline-variant bg-surface-container-low/80 dark:bg-surface-container p-3.5 flex flex-col gap-2.5"
+          className="rounded-2xl border border-[#1F6FB8]/35 dark:border-brand-blue/35 bg-[#1F6FB8]/10 dark:bg-brand-blue/10 p-4 flex flex-col gap-2.5"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="font-label text-label-lg text-on-surface">
+            <span className="font-aurora-body font-semibold text-[14.5px] text-aurora-text">
               Backend Profile Synchronization
             </span>
-            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm border border-unknown bg-unknown-container/70 text-on-unknown-container">
+            <span className="font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border border-[#1F6FB8]/35 dark:border-brand-blue/40 bg-[#1F6FB8]/12 dark:bg-brand-blue/15 text-[#1F6FB8] dark:text-brand-blue">
               SYNC REQUIRED
             </span>
           </div>

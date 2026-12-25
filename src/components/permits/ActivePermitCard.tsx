@@ -36,7 +36,7 @@ export function ActivePermitCard({
   return (
     <section
       aria-label="Issued permit record"
-      className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md flex flex-col gap-gutter-sm shadow-sm"
+      className="rounded-2xl border border-aurora-border aurora-glass-card p-gutter-md flex flex-col gap-gutter-sm shadow-sm font-aurora-body"
     >
       {!isAuthenticated ? (
         <PermitEmptyState kind="unauthenticated" variant="mobile" />
@@ -85,7 +85,7 @@ export function ActivePermitCard({
               type="button"
               aria-expanded={detailsExpanded}
               onClick={onToggleDetails}
-              className="flex-1 py-1.5 rounded-xl border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm hover:border-primary transition-colors duration-state-change"
+              className="flex-1 py-2 rounded-full border border-aurora-border bg-aurora-panel/85 text-aurora-text font-aurora-body font-semibold text-[12.5px] hover:border-border-hover transition-colors duration-state-change"
             >
               {detailsExpanded ? 'Hide Details' : 'View Permit'}
             </button>
@@ -93,7 +93,7 @@ export function ActivePermitCard({
               type="button"
               disabled={!hasCategories}
               onClick={onOpenApplicationModal}
-              className="flex-1 py-1.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-sm transition-colors duration-state-change disabled:opacity-60"
+              className="flex-1 py-2 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[12.5px] shadow-sm transition-colors duration-state-change disabled:opacity-60"
             >
               New Application
             </button>

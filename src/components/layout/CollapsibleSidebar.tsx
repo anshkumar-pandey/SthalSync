@@ -111,7 +111,7 @@ export function CollapsibleSidebar({
       aria-label={ariaLabel}
       data-sidebar-state={expanded ? 'expanded' : 'collapsed'}
       className={cn(
-        'shrink-0 min-h-screen border-r border-outline-variant bg-sidebar flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
+        'shrink-0 min-h-screen border-r border-aurora-border bg-aurora-rail/92 backdrop-blur-xl flex flex-col justify-between z-[1050] relative transition-[width] duration-200 ease-state-change motion-reduce:transition-none select-none',
         expanded ? 'w-60' : 'w-16',
         containerClassName
       )}

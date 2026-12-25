@@ -19,6 +19,7 @@ import { PermitDetailsPanel } from '@/components/permits/PermitDetailsPanel';
 import { PermitOverviewCards } from '@/components/permits/PermitOverviewCards';
 import { useAuth } from '@/context/AuthContext';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import { HeritageAmbientBackground } from '@/components/HeritageAmbientBackground';
 import { ThemeModeSelector } from '@/components/ThemeModeSelector';
 import { useParking } from '@/context/ParkingContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -211,7 +212,7 @@ export function PermitsPage() {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
           <LeftNavRail
             activeSection="permits"
             onSelectSection={() => {}}
@@ -221,12 +222,13 @@ export function PermitsPage() {
           />
 
           <div className="relative flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-            <AuroraBackdrop intensity="subtle" />
+            <HeritageAmbientBackground preset="driver-permits" placement="contained" />
+            <AuroraBackdrop intensity="subtle" className="opacity-45" />
             {/* Top Search & Telemetry Bar */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20 relative">
               <div className="flex items-center gap-gutter-md flex-1 max-w-2xl">
                 <div className="relative flex-1 max-w-md">
-                  <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+                  <div className="flex items-center rounded-full border border-aurora-border bg-aurora-input/95 px-gutter-md py-1.5 focus-within:border-focus-border focus-within:bg-aurora-panel transition-colors duration-state-change">
                     <MaterialIcon
                       name="search"
                       size={18}
@@ -306,20 +308,20 @@ export function PermitsPage() {
             </header>
 
             {/* Main Permits Workspace */}
-            <main className="flex-1 min-h-0 flex overflow-hidden">
+            <main className="relative z-10 flex-1 min-h-0 flex overflow-hidden">
               <div className="flex-1 min-w-0 overflow-y-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
                 {/* Editorial Title & Primary CTA */}
                 <div className="flex items-start justify-between gap-gutter-md flex-wrap">
                   <div>
                     <div className="flex items-center gap-gutter-sm mb-1 flex-wrap">
-                      <h1 className="font-headline text-headline-lg text-on-surface">
+                      <h1 className="font-aurora-display font-bold text-[26px] leading-[32px] text-aurora-text">
                         Nagpur Parking Permits
                       </h1>
-                      <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+                      <span className="font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#FFF0D6]/85 dark:bg-brand-amber/15 border border-[#9A5F12]/30 dark:border-brand-amber/35 text-[#9A5F12] dark:text-brand-amber">
                         PERMIT CENTRE
                       </span>
                     </div>
-                    <p className="font-body text-body-md text-on-surface-variant">
+                    <p className="font-aurora-body text-[13.5px] text-aurora-muted">
                       Municipal permit categories, issued credentials, and application tracking for Nagpur, Maharashtra.
                     </p>
                   </div>
@@ -329,7 +331,7 @@ export function PermitsPage() {
                       type="button"
                       onClick={() => void loadPermitsData()}
                       disabled={loading}
-                      className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change"
+                      className="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13px] hover:border-border-hover transition-colors duration-state-change"
                     >
                       <MaterialIcon
                         name="refresh"
@@ -345,7 +347,7 @@ export function PermitsPage() {
                           ? () => handleOpenApplication()
                           : handleScrollToDiscovery
                       }
-                      className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary hover:bg-primary-container dark:hover:text-on-primary-container text-on-primary font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+                      className="inline-flex items-center gap-gutter-xs px-5 py-2 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] shadow-sm transition-colors duration-state-change active:scale-[0.98]"
                     >
                       <MaterialIcon name="edit_document" size={18} />
                       <span>
@@ -484,9 +486,10 @@ export function PermitsPage() {
         </div>
       ) : (
         /* Mobile Viewport Layout (< 1024px) */
-        <div className="relative h-[100dvh] w-full flex flex-col bg-surface text-on-surface overflow-x-hidden">
-          <AuroraBackdrop intensity="subtle" />
-          <header className="shrink-0 border-b border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl px-gutter-md pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-xs z-20">
+        <div className="relative h-[100dvh] w-full flex flex-col bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
+          <HeritageAmbientBackground preset="driver-permits" placement="contained" />
+          <AuroraBackdrop intensity="subtle" className="opacity-45" />
+          <header className="shrink-0 border-b border-aurora-border bg-aurora-panel/90 backdrop-blur-xl px-gutter-md pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-xs z-20">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-gutter-xs min-w-0">
                 <button
@@ -581,7 +584,7 @@ export function PermitsPage() {
             </div>
           </header>
 
-          <main className="flex-1 min-h-0 overflow-y-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+          <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
             {error ? (
               <div
                 role="alert"

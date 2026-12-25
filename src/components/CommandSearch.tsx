@@ -122,7 +122,7 @@ export function CommandSearch({
         }}
         className="relative w-full"
       >
-        <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-gutter-xs focus-within:border-primary focus-within:bg-surface-container-lowest transition-colors duration-state-change ease-state-change">
+        <div className="flex items-center rounded-full border border-aurora-border bg-aurora-input/95 px-gutter-md py-1.5 focus-within:border-focus-border focus-within:bg-aurora-panel transition-colors duration-state-change ease-state-change">
           <MaterialIcon
             name="search"
             size={18}

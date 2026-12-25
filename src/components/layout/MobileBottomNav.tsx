@@ -16,7 +16,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="h-16 border-t border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl grid grid-cols-4 z-40 shrink-0 px-1.5"
+      className="h-16 border-t border-aurora-border bg-aurora-panel/92 backdrop-blur-xl grid grid-cols-4 z-40 shrink-0 px-1.5 font-aurora-body"
     >
       <Link
         to="/explore"

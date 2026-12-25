@@ -100,7 +100,7 @@ export function AdminZoneInspector({
     return (
       <aside
         aria-label="Zone inspector"
-        className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-5 flex flex-col gap-2 shadow-sm"
+        className="rounded-2xl border border-aurora-border aurora-glass-card p-5 flex flex-col gap-2 shadow-sm"
       >
         <span className="font-mono text-mono-sm text-on-surface-variant">
           INSPECTOR READY

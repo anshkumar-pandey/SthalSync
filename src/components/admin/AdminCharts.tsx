@@ -75,20 +75,20 @@ export function AdminCharts({
       {/* Honest Unavailable Notice for Historical Time-Series */}
       <section
         aria-label="Historical telemetry availability notice"
-        className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-4 flex items-start justify-between gap-3 flex-wrap"
+        className="rounded-2xl border border-aurora-border aurora-glass-card p-4 flex items-start justify-between gap-3 flex-wrap shadow-sm"
       >
         <div className="flex items-start gap-2.5 min-w-0">
           <MaterialIcon name="schedule" size={20} className="text-primary shrink-0 mt-0.5" />
           <div>
-            <h2 className="font-label text-label-lg text-on-surface">
+            <h2 className="font-aurora-body font-semibold text-[14px] text-aurora-text">
               Historical Time-Series Telemetry Unavailable
             </h2>
-            <p className="font-body text-body-sm text-on-surface-variant">
+            <p className="font-aurora-body text-[13px] text-aurora-muted">
               The live backend endpoint (<code>/api/v1/admin/analytics/summary</code>) provides current point-in-time Nagpur telemetry only. Multi-day 24H / 7D / 30D occupancy curves and peak-window trends are not simulated.
             </p>
           </div>
         </div>
-        <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container-lowest dark:bg-surface-container-low border border-outline-variant text-on-surface-variant shrink-0">
+        <span className="font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-aurora-card/85 border border-aurora-border text-aurora-muted shrink-0">
           LIVE SNAPSHOT ONLY
         </span>
       </section>
@@ -104,7 +104,7 @@ export function AdminCharts({
         {/* Availability Distribution Donut */}
         <div
           className={cn(
-            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4 flex flex-col gap-3',
+            'rounded-2xl border border-aurora-border aurora-glass-card p-4 flex flex-col gap-3 shadow-sm',
             isMobile ? '' : 'col-span-5'
           )}
         >
@@ -229,7 +229,7 @@ export function AdminCharts({
         {/* Category Mix + Telemetry Freshness */}
         <div
           className={cn(
-            'rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-4 flex flex-col gap-3 shadow-sm',
+            'rounded-2xl border border-aurora-border aurora-glass-card p-4 flex flex-col gap-3 shadow-sm',
             isMobile ? '' : 'col-span-7'
           )}
         >
@@ -277,14 +277,14 @@ export function AdminCharts({
       {/* Ranked Nagpur Zone Utilisation */}
       <section
         aria-label="Ranked Nagpur zone utilisation"
-        className="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden flex flex-col"
+        className="rounded-2xl border border-aurora-border aurora-glass-card overflow-hidden flex flex-col shadow-sm"
       >
-        <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-aurora-border bg-aurora-card/85 flex items-center justify-between">
           <div>
-            <span className="font-mono text-mono-sm text-primary">
+            <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald">
               BACKEND TELEMETRY RANKING
             </span>
-            <h2 className="font-headline text-headline-md text-on-surface">
+            <h2 className="font-aurora-display font-bold text-[18px] text-aurora-text">
               Nagpur Zone Utilisation ({rankedUtilisation.length})
             </h2>
           </div>
@@ -292,7 +292,7 @@ export function AdminCharts({
 
         {rankedUtilisation.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="font-body text-body-sm text-on-surface-variant">
+            <p className="font-aurora-body text-[13px] text-aurora-muted">
               No Nagpur zones available in the active filter to compute utilisation.
             </p>
           </div>
@@ -300,7 +300,7 @@ export function AdminCharts({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container">
+                <tr className="border-b border-aurora-border bg-aurora-card/70">
                   <th className="px-4 py-2.5 font-label text-label-sm text-on-surface-variant">
                     Location
                   </th>
@@ -318,11 +318,11 @@ export function AdminCharts({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant">
+              <tbody className="divide-y divide-aurora-border/70">
                 {rankedUtilisation.map((row) => (
                   <tr
                     key={row.location_id}
-                    className="hover:bg-surface-container-low dark:hover:bg-surface-container"
+                    className="hover:bg-aurora-card/60 transition-colors duration-state-change"
                   >
                     <td className="px-4 py-2.5 font-label text-label-lg text-on-surface">
                       {row.name}

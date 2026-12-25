@@ -54,7 +54,7 @@ export function AdminMobileNav({ activeSection }: AdminMobileNavProps) {
     <nav
       aria-label="Mobile admin navigation"
       className={cn(
-        'sticky bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl px-2 py-1.5 grid gap-1 shrink-0',
+        'sticky bottom-0 z-30 border-t border-aurora-border bg-aurora-panel/92 backdrop-blur-xl px-2 py-1.5 grid gap-1 shrink-0 font-aurora-body',
         visibleItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
       )}
     >

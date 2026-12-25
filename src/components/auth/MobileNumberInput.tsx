@@ -48,29 +48,29 @@ export function MobileNumberInput({
 
       <div
         className={cn(
-          'flex items-center rounded-[11px] border transition-colors duration-state-change overflow-hidden',
-          compactDesktop ? 'min-h-[40px]' : 'min-h-11',
+          'flex items-center rounded-xl border transition-colors duration-state-change overflow-hidden',
+          compactDesktop ? 'min-h-[42px]' : 'min-h-11',
           surfaceTone === 'cinematic'
-            ? 'bg-input-surface/90 dark:bg-input-surface/80 backdrop-blur-sm'
-            : 'bg-input-surface',
+            ? 'bg-aurora-input/90 backdrop-blur-sm'
+            : 'bg-aurora-input/95',
           disabled ? 'opacity-70' : '',
           isError
             ? 'border-restricted focus-within:border-restricted focus-within:ring-2 focus-within:ring-restricted/25'
-            : 'border-outline-variant hover:border-border-hover focus-within:border-focus-border focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container-low focus-within:ring-2 focus-within:ring-focus-border/20'
+            : 'border-aurora-border hover:border-border-hover focus-within:border-focus-border focus-within:bg-aurora-panel focus-within:ring-2 focus-within:ring-focus-border/20'
         )}
       >
-        <div className="flex items-center border-r border-outline-variant bg-surface-container/60 dark:bg-surface-container px-2 self-stretch shrink-0">
+        <div className="flex items-center border-r border-aurora-border bg-aurora-card/85 px-2 self-stretch shrink-0">
           <MaterialIcon
             name="call"
-            size={16}
-            className="text-on-surface-variant mr-1 shrink-0"
+            size={15}
+            className="text-aurora-muted mr-1 shrink-0"
           />
           <select
             aria-label="Country dial code"
             value={countryCode}
             disabled={disabled}
             onChange={(e) => onCountryCodeChange(e.target.value)}
-            className="bg-transparent font-mono text-mono-sm text-on-surface focus:outline-none cursor-pointer pr-1"
+            className="bg-transparent font-aurora-mono text-[11.5px] text-aurora-text focus:outline-none cursor-pointer pr-0.5"
           >
             {SUPPORTED_COUNTRY_CODES.map((opt) => (
               <option

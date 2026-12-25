@@ -221,16 +221,16 @@ export function DriverAccountModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter"
+        className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl border border-aurora-border aurora-glass-card shadow-2xl p-gutter-xl flex flex-col gap-gutter-md animate-surface-enter font-aurora-body"
       >
-        <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <div className="flex items-center justify-between border-b border-aurora-border pb-gutter-sm">
           <div>
-            <span className="font-mono text-mono-sm text-primary block">
+            <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald block">
               STHALSYNC ACCOUNT · NAGPUR
             </span>
             <h2
               id="driver-account-title"
-              className="font-headline text-headline-md text-on-surface"
+              className="font-aurora-display font-bold text-[19px] text-aurora-text"
             >
               Driver Profile &amp; Activity
             </h2>
@@ -239,7 +239,7 @@ export function DriverAccountModal({
             type="button"
             onClick={onClose}
             aria-label="Close account modal"
-            className="w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+            className="w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 flex items-center justify-center text-aurora-muted hover:text-aurora-text hover:border-border-hover transition-colors duration-state-change"
           >
             <MaterialIcon name="close" size={18} />
           </button>
@@ -247,14 +247,14 @@ export function DriverAccountModal({
 
         {!isAuthenticated ? (
           <div className="flex flex-col gap-gutter-md">
-            <p className="font-body text-body-md text-on-surface-variant">
+            <p className="font-aurora-body text-[14px] text-aurora-muted">
               Sign in or register a SthalSync driver account to save Nagpur parking locations, submit discrepancy reports, track review history, and apply for parking permits.
             </p>
             <div className="flex items-center gap-gutter-sm flex-wrap">
               <Link
                 to="/login"
                 onClick={onClose}
-                className="flex-1 min-w-[140px] min-h-10 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[140px] min-h-10 px-4 rounded-full bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] font-aurora-body font-semibold text-[13px] shadow-sm flex items-center justify-center gap-1.5"
               >
                 <MaterialIcon name="login" size={18} />
                 <span>Sign In</span>
@@ -262,7 +262,7 @@ export function DriverAccountModal({
               <Link
                 to="/register"
                 onClick={onClose}
-                className="flex-1 min-w-[140px] min-h-10 px-gutter-md rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-lg flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[140px] min-h-10 px-4 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13px] hover:border-border-hover flex items-center justify-center gap-1.5"
               >
                 <MaterialIcon name="person_add" size={18} />
                 <span>Create Driver Account</span>
@@ -271,13 +271,13 @@ export function DriverAccountModal({
           </div>
         ) : !isProfileRegistered ? (
           <div className="flex flex-col gap-gutter-md">
-            <div className="rounded border border-unknown bg-unknown-container p-gutter-md text-on-unknown-container flex flex-col gap-1">
-              <span className="font-mono text-mono-sm">
+            <div className="rounded-xl border border-unknown/50 bg-unknown-container/80 p-gutter-md text-on-unknown-container flex flex-col gap-1">
+              <span className="font-aurora-mono text-[10.5px]">
                 {profileStatus === 'missing_profile'
                   ? 'PROFILE REGISTRATION INCOMPLETE'
                   : 'BACKEND PROFILE UNAVAILABLE'}
               </span>
-              <p className="font-body text-body-sm">
+              <p className="font-aurora-body text-[13px]">
                 Firebase identity{' '}
                 <span className="font-mono">{firebaseUser?.email || firebaseUser?.uid}</span>{' '}
                 is signed in, but a SthalSync database profile is required before saving locations, reporting issues, or applying for permits.
@@ -288,7 +288,7 @@ export function DriverAccountModal({
                 to="/register"
                 state={{ completeProfile: true }}
                 onClick={onClose}
-                className="flex-1 min-h-10 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-10 px-4 rounded-full bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] font-aurora-body font-semibold text-[13px] shadow-sm flex items-center justify-center gap-1.5"
               >
                 <MaterialIcon name="badge" size={18} />
                 <span>Complete Driver Registration</span>
@@ -296,7 +296,7 @@ export function DriverAccountModal({
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="min-h-10 px-gutter-md rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg"
+                className="min-h-10 px-4 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13px] hover:border-border-hover"
               >
                 Sign Out
               </button>
@@ -308,7 +308,7 @@ export function DriverAccountModal({
             <div
               role="tablist"
               aria-label="Account sections"
-              className="grid grid-cols-2 gap-gutter-xs p-1 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container"
+              className="grid grid-cols-2 gap-1 p-1 rounded-full border border-aurora-border bg-aurora-card/80"
             >
               <button
                 type="button"
@@ -316,10 +316,10 @@ export function DriverAccountModal({
                 aria-selected={tab === 'profile'}
                 onClick={() => setTab('profile')}
                 className={cn(
-                  'py-1.5 rounded-lg font-label text-label-sm transition-colors duration-state-change',
+                  'py-1.5 rounded-full font-aurora-body font-semibold text-[12.5px] transition-colors duration-state-change',
                   tab === 'profile'
-                    ? 'bg-primary text-on-primary shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
+                    ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                    : 'text-aurora-muted hover:text-aurora-text'
                 )}
               >
                 Driver Profile
@@ -330,10 +330,10 @@ export function DriverAccountModal({
                 aria-selected={tab === 'reports'}
                 onClick={() => setTab('reports')}
                 className={cn(
-                  'py-1.5 rounded-lg font-label text-label-sm transition-colors duration-state-change',
+                  'py-1.5 rounded-full font-aurora-body font-semibold text-[12.5px] transition-colors duration-state-change',
                   tab === 'reports'
-                    ? 'bg-primary text-on-primary shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
+                    ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                    : 'text-aurora-muted hover:text-aurora-text'
                 )}
               >
                 My Reports History
@@ -343,49 +343,49 @@ export function DriverAccountModal({
             {tab === 'profile' ? (
               <div className="flex flex-col gap-gutter-md">
                 {/* Identity Summary, Email & Mobile Verification */}
-                <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md flex flex-col gap-2">
+                <div className="rounded-xl border border-aurora-border bg-aurora-card/75 p-gutter-md flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-mono text-mono-sm text-primary">
+                    <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald">
                       ROLE: {backendUser?.role}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
                         className={cn(
-                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          'font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border',
                           emailVerified
-                            ? 'border-available text-available bg-available-container/40'
-                            : 'border-unknown text-unknown bg-unknown-container/40'
+                            ? 'border-available/50 text-available bg-available-container/40'
+                            : 'border-unknown/50 text-unknown bg-unknown-container/40'
                         )}
                       >
                         {emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED'}
                       </span>
                       <span
                         className={cn(
-                          'font-mono text-mono-sm px-2 py-0.5 rounded-sm border',
+                          'font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border',
                           phoneVerified
-                            ? 'border-available text-available bg-available-container/40'
-                            : 'border-unknown text-unknown bg-unknown-container/40'
+                            ? 'border-available/50 text-available bg-available-container/40'
+                            : 'border-unknown/50 text-unknown bg-unknown-container/40'
                         )}
                       >
                         {phoneVerified ? 'MOBILE VERIFIED' : 'MOBILE UNVERIFIED'}
                       </span>
                     </div>
                   </div>
-                  <span className="font-body text-body-sm text-on-surface">
+                  <span className="font-aurora-body text-[13.5px] text-aurora-text">
                     {backendUser?.email || firebaseUser?.email || 'No email on file'}
                   </span>
                   {backendUser?.phone_number ? (
-                    <span className="font-mono text-mono-sm text-on-surface-variant">
+                    <span className="font-aurora-mono text-[11px] text-aurora-muted">
                       Mobile: {backendUser.phone_number}
                     </span>
                   ) : null}
 
                   {(!emailVerified || !phoneVerified) ? (
-                    <div className="pt-2 border-t border-outline-variant flex items-center gap-2 flex-wrap">
+                    <div className="pt-2 border-t border-aurora-border flex items-center gap-2 flex-wrap">
                       <Link
                         to="/verify-account"
                         onClick={onClose}
-                        className="px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm inline-flex items-center gap-1"
+                        className="px-3 py-1 rounded-full bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] font-aurora-body font-semibold text-[11.5px] inline-flex items-center gap-1 shadow-sm"
                       >
                         <MaterialIcon name="verified_user" size={14} />
                         <span>Verify Email / Mobile</span>
@@ -395,7 +395,7 @@ export function DriverAccountModal({
                           type="button"
                           disabled={verificationBusy}
                           onClick={() => void handleSendVerification()}
-                          className="px-2.5 py-1 rounded-sm border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-label text-label-sm disabled:opacity-60"
+                          className="px-3 py-1 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[11.5px] disabled:opacity-60"
                         >
                           Send Verification Email
                         </button>
@@ -404,7 +404,7 @@ export function DriverAccountModal({
                         type="button"
                         disabled={verificationBusy}
                         onClick={() => void handleRefreshSession()}
-                        className="px-2.5 py-1 rounded-sm border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface font-label text-label-sm disabled:opacity-60"
+                        className="px-3 py-1 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[11.5px] disabled:opacity-60"
                       >
                         Refresh Status
                       </button>
@@ -416,12 +416,12 @@ export function DriverAccountModal({
                   <div
                     role={profileNotice.tone === 'error' ? 'alert' : 'status'}
                     className={cn(
-                      'rounded border p-gutter-sm font-body text-body-sm',
+                      'rounded-xl border p-gutter-sm font-aurora-body text-[13px]',
                       profileNotice.tone === 'error'
-                        ? 'border-restricted bg-restricted-container/60 text-on-restricted-container'
+                        ? 'border-restricted/50 bg-restricted-container/60 text-on-restricted-container'
                         : profileNotice.tone === 'success'
-                          ? 'border-available bg-available-container/60 text-on-available-container'
-                          : 'border-primary bg-surface-container-low text-on-surface'
+                          ? 'border-available/50 bg-available-container/60 text-on-available-container'
+                          : 'border-aurora-border bg-aurora-card/85 text-aurora-text'
                     )}
                   >
                     {profileNotice.message}
@@ -433,7 +433,7 @@ export function DriverAccountModal({
                   <div>
                     <label
                       htmlFor="driver-profile-name"
-                      className="font-mono text-mono-sm text-on-surface-variant block mb-1"
+                      className="font-aurora-mono text-[10.5px] text-aurora-muted block mb-1"
                     >
                       FULL NAME *
                     </label>
@@ -443,7 +443,7 @@ export function DriverAccountModal({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-primary"
+                      className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13.5px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -451,7 +451,7 @@ export function DriverAccountModal({
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <label
                         htmlFor="driver-profile-phone"
-                        className="font-mono text-mono-sm text-on-surface-variant"
+                        className="font-aurora-mono text-[10.5px] text-aurora-muted"
                       >
                         PHONE NUMBER
                       </label>
@@ -459,7 +459,7 @@ export function DriverAccountModal({
                         <Link
                           to="/verify-account"
                           onClick={onClose}
-                          className="font-label text-label-sm text-primary hover:underline"
+                          className="font-aurora-body font-semibold text-[12px] text-[#006C4F] dark:text-brand-emerald hover:underline"
                         >
                           Change Number via OTP
                         </Link>
@@ -473,22 +473,22 @@ export function DriverAccountModal({
                       readOnly={phoneVerified}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="+91 98XXXXXXXX"
-                      className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm focus:outline-none focus:border-primary disabled:opacity-75 disabled:cursor-not-allowed"
+                      className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-75 disabled:cursor-not-allowed"
                     />
                     {phoneVerified ? (
-                      <p className="font-body text-body-sm text-on-surface-variant mt-1">
+                      <p className="font-aurora-body text-[12px] text-aurora-muted mt-1">
                         Verified numbers can only be updated using Firebase Phone OTP verification.
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant flex-wrap">
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-aurora-border flex-wrap">
                     <div className="flex items-center gap-2">
                       {canOpenAdmin ? (
                         <Link
                           to="/admin/overview"
                           onClick={onClose}
-                          className="px-3 min-h-9 rounded border border-primary text-primary font-label text-label-sm flex items-center gap-1"
+                          className="px-3.5 min-h-9 rounded-full border border-[#006C4F]/40 dark:border-brand-emerald/40 bg-[#006C4F]/10 dark:bg-brand-emerald/15 text-[#006C4F] dark:text-brand-emerald font-aurora-body font-semibold text-[12.5px] flex items-center gap-1"
                         >
                           <MaterialIcon name="admin_panel_settings" size={16} />
                           <span>Admin Console</span>
@@ -497,7 +497,7 @@ export function DriverAccountModal({
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}
-                        className="px-3 min-h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm"
+                        className="px-3.5 min-h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[12.5px] hover:border-border-hover"
                       >
                         Sign Out
                       </button>
@@ -506,7 +506,7 @@ export function DriverAccountModal({
                     <button
                       type="submit"
                       disabled={savingProfile}
-                      className="px-4 min-h-9 rounded bg-primary text-on-primary font-label text-label-lg disabled:opacity-60"
+                      className="px-5 min-h-9 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13px] shadow-sm transition-colors duration-state-change disabled:opacity-60"
                     >
                       {savingProfile ? 'Saving...' : 'Save Profile'}
                     </button>
@@ -517,14 +517,14 @@ export function DriverAccountModal({
               /* My Reports History Tab */
               <div className="flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-mono-sm text-on-surface-variant">
+                  <span className="font-aurora-mono text-[10.5px] text-aurora-muted">
                     SUBMITTED DISCREPANCY REPORTS
                   </span>
                   <button
                     type="button"
                     onClick={() => void loadReports()}
                     disabled={reportsLoading}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-outline-variant text-on-surface font-mono text-mono-sm hover:border-primary"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-mono text-[10.5px] hover:border-border-hover"
                   >
                     <MaterialIcon
                       name="refresh"
@@ -538,20 +538,20 @@ export function DriverAccountModal({
                 {reportsError ? (
                   <div
                     role="alert"
-                    className="rounded border border-restricted bg-restricted-container/60 text-on-restricted-container p-gutter-sm font-body text-body-sm"
+                    className="rounded-xl border border-restricted/50 bg-restricted-container/60 text-on-restricted-container p-gutter-sm font-aurora-body text-[13px]"
                   >
                     {reportsError}
                   </div>
                 ) : reportsLoading ? (
-                  <p className="font-body text-body-sm text-on-surface-variant py-4 text-center">
+                  <p className="font-aurora-body text-[13px] text-aurora-muted py-4 text-center">
                     Loading your submitted reports...
                   </p>
                 ) : reports.length === 0 ? (
-                  <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-md text-center flex flex-col gap-1">
-                    <span className="font-label text-label-lg text-on-surface">
+                  <div className="rounded-xl border border-aurora-border bg-aurora-card/75 p-gutter-md text-center flex flex-col gap-1">
+                    <span className="font-aurora-body font-semibold text-[14px] text-aurora-text">
                       No Reports Submitted Yet
                     </span>
-                    <span className="font-body text-body-sm text-on-surface-variant">
+                    <span className="font-aurora-body text-[13px] text-aurora-muted">
                       Report discrepancies from any Nagpur parking zone details drawer. Citizen reports queue for municipal review and never auto-alter availability.
                     </span>
                   </div>
@@ -560,45 +560,45 @@ export function DriverAccountModal({
                     {reports.map((rpt) => (
                       <div
                         key={rpt.id}
-                        className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-gutter-sm flex flex-col gap-1"
+                        className="rounded-xl border border-aurora-border bg-aurora-card/75 p-gutter-sm flex flex-col gap-1"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="font-label text-label-lg text-on-surface block truncate">
+                            <span className="font-aurora-body font-semibold text-[13.5px] text-aurora-text block truncate">
                               {rpt.location_name || rpt.location_id.slice(0, 8)}
                             </span>
-                            <span className="font-mono text-mono-sm text-on-surface-variant">
+                            <span className="font-aurora-mono text-[10.5px] text-aurora-muted">
                               {rpt.ward_or_locality ? `${rpt.ward_or_locality} · ` : ''}
                               {rpt.category} · {formatDateTime(rpt.created_at)}
                             </span>
                           </div>
                           <span
                             className={cn(
-                              'font-mono text-mono-sm px-2 py-0.5 rounded-sm border shrink-0',
+                              'font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full border shrink-0',
                               rpt.status === 'RESOLVED' || rpt.status === 'VERIFIED'
-                                ? 'border-available text-available'
+                                ? 'border-available/50 text-available'
                                 : rpt.status === 'REJECTED'
-                                  ? 'border-restricted text-restricted'
-                                  : 'border-primary text-primary'
+                                  ? 'border-restricted/50 text-restricted'
+                                  : 'border-[#006C4F]/40 dark:border-brand-emerald/40 text-[#006C4F] dark:text-brand-emerald'
                             )}
                           >
                             {rpt.status}
                           </span>
                         </div>
                         {rpt.description ? (
-                          <p className="font-body text-body-sm text-on-surface-variant">
+                          <p className="font-aurora-body text-[13px] text-aurora-muted">
                             {rpt.description}
                           </p>
                         ) : null}
                         {rpt.latest_review_notes ? (
-                          <div className="mt-1 pt-1 border-t border-outline-variant font-body text-body-sm text-on-surface">
-                            <span className="font-mono text-mono-sm text-primary block">
+                          <div className="mt-1 pt-1 border-t border-aurora-border font-aurora-body text-[13px] text-aurora-text">
+                            <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald block">
                               ADMIN REVIEW ({formatDateTime(rpt.reviewed_at)}):
                             </span>
                             {rpt.latest_review_notes}
                           </div>
                         ) : (
-                          <span className="font-mono text-mono-sm text-on-surface-variant">
+                          <span className="font-aurora-mono text-[10.5px] text-aurora-muted">
                             Awaiting municipal verification · Availability unchanged
                           </span>
                         )}

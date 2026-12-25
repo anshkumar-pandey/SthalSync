@@ -283,6 +283,7 @@ export function RegisterPage() {
   return (
     <AuthLayout
       variant="cinematic"
+      heritagePreset="auth-register"
       gatewayTag="URBAN MOBILITY NETWORK · NAGPUR"
       mobileTitle="Start Your Journey."
       mobileSubtitle="Create your Nagpur mobility account to discover verified parking."
@@ -290,16 +291,16 @@ export function RegisterPage() {
       {isDesktop ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-headline text-headline-lg text-on-surface">
+            <h2 className="font-aurora-display font-bold text-[24px] leading-[30px] text-aurora-text">
               {needsProfileCompletionOnly
                 ? 'Complete Your Profile'
                 : 'Create Your Account'}
             </h2>
-            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container dark:bg-surface-container-lowest border border-outline-variant dark:border-primary/25 text-primary">
+            <span className="font-aurora-mono text-[11px] px-2.5 py-1 rounded-full bg-[#006C4F]/10 dark:bg-brand-emerald/15 border border-[#006C4F]/25 dark:border-brand-emerald/35 text-[#006C4F] dark:text-brand-emerald">
               NAGPUR
             </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-[13.5px] leading-[20px] text-aurora-muted">
             {needsProfileCompletionOnly
               ? 'Finish creating your SthalSync profile in our database to unlock personalized features.'
               : 'Your smarter Nagpur journey starts here.'}
@@ -368,7 +369,7 @@ export function RegisterPage() {
           <div
             role="group"
             aria-label="Account registration type"
-            className="grid grid-cols-2 gap-2 p-1 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container"
+            className="grid grid-cols-2 gap-1.5 p-1 rounded-full border border-aurora-border bg-aurora-card/85"
           >
             <button
               type="button"
@@ -378,10 +379,10 @@ export function RegisterPage() {
               }}
               aria-pressed={mode === 'driver'}
               className={cn(
-                'py-1.5 px-2 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'py-2 px-3 rounded-full font-aurora-body font-semibold text-[12.5px] transition-all duration-150',
                 mode === 'driver'
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                  : 'text-aurora-muted hover:text-aurora-text'
               )}
             >
               Driver Account
@@ -394,10 +395,10 @@ export function RegisterPage() {
               }}
               aria-pressed={mode === 'employee'}
               className={cn(
-                'py-1.5 px-2 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'py-2 px-3 rounded-full font-aurora-body font-semibold text-[12.5px] transition-all duration-150',
                 mode === 'employee'
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                  : 'text-aurora-muted hover:text-aurora-text'
               )}
             >
               Employee Invite

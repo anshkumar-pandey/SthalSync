@@ -27,7 +27,7 @@ export function RoutesMobileSheet({
   return (
     <section
       aria-label="Route options and selected destination"
-      className="bg-surface-container-lowest/95 dark:bg-surface-container-low/95 backdrop-blur-xl rounded-t-2xl border-t border-card-border z-30 shrink-0 flex flex-col shadow-xl"
+      className="bg-aurora-panel/94 backdrop-blur-xl rounded-t-3xl border-t border-aurora-border z-30 shrink-0 flex flex-col shadow-xl font-aurora-body"
     >
       {/* Drag Handle + Expand Toggle */}
       <button
@@ -158,7 +158,7 @@ export function RoutesMobileSheet({
           <button
             type="button"
             onClick={() => onOpenGoogleMaps(zone)}
-            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] shadow-sm transition-colors duration-state-change active:scale-[0.98]"
           >
             <MaterialIcon name="navigation" size={18} />
             <span>Get Directions</span>

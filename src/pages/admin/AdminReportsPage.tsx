@@ -111,14 +111,14 @@ export function AdminReportsPage() {
           </section>
 
           {/* Governance Guardrail Banner */}
-          <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-[#9A5F12]/30 dark:border-brand-amber/35 bg-[#FFF0D6]/80 dark:bg-brand-amber/10 px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <MaterialIcon name="policy" size={18} className="text-primary" />
-              <span className="font-body text-body-sm text-on-surface">
+              <MaterialIcon name="policy" size={18} className="text-[#9A5F12] dark:text-brand-amber shrink-0" />
+              <span className="font-aurora-body text-[13px] text-aurora-text">
                 Citizen reports are never independent proof of parking availability and cannot auto-update any zone&apos;s availability or legal status.
               </span>
             </div>
-            <span className="font-mono text-mono-sm text-on-surface-variant shrink-0">
+            <span className="font-aurora-mono text-[10.5px] text-[#9A5F12] dark:text-brand-amber shrink-0">
               INVARIANT · ADMIN AUDIT
             </span>
           </div>
@@ -129,7 +129,7 @@ export function AdminReportsPage() {
               <MaterialIcon
                 name="search"
                 size={18}
-                className="text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="text-aurora-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 type="search"
@@ -137,7 +137,7 @@ export function AdminReportsPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by ID, Nagpur zone, or category..."
                 aria-label="Search citizen reports"
-                className="w-full min-h-9 pl-9 pr-3 rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container text-on-surface font-body text-body-sm focus:outline-none focus:border-amber-accent focus:ring-2 focus:ring-amber-accent/25"
+                className="w-full min-h-10 pl-10 pr-3 rounded-full border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] focus:outline-none focus:border-brand-amber focus:ring-2 focus:ring-brand-amber/25"
               />
             </div>
 
@@ -151,10 +151,10 @@ export function AdminReportsPage() {
                   aria-pressed={statusFilter === st}
                   onClick={() => setStatusFilter(st)}
                   className={cn(
-                    'px-2.5 py-1 rounded-lg font-mono text-mono-sm transition-colors duration-state-change',
+                    'px-3 py-1.5 rounded-full font-aurora-mono text-[11px] font-semibold transition-colors duration-state-change',
                     statusFilter === st
-                      ? 'bg-amber-accent text-on-amber shadow-sm'
-                      : 'border border-card-border bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-border-hover'
+                      ? 'bg-[#9A5F12] text-white dark:bg-brand-amber dark:text-[#2E1900] shadow-sm'
+                      : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text hover:border-border-hover'
                   )}
                 >
                   {st}
@@ -168,8 +168,8 @@ export function AdminReportsPage() {
             aria-label="Reports queue and inspector"
             className="grid grid-cols-12 gap-5 items-start"
           >
-            <div className="col-span-7 rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden shadow-sm">
-              <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between">
+            <div className="col-span-7 rounded-2xl border border-aurora-border aurora-glass-card overflow-hidden shadow-sm">
+              <div className="px-4 py-3 border-b border-aurora-border bg-aurora-card/85 flex items-center justify-between">
                 <span className="font-label text-label-lg text-on-surface">
                   Citizen Issue Queue
                 </span>

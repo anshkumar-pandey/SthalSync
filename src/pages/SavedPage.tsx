@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { DriverAccountModal } from '@/components/DriverAccountModal';
+import { HeritageAmbientBackground } from '@/components/HeritageAmbientBackground';
 import { DriverMobileDrawer, LeftNavRail } from '@/components/layout/LeftNavRail';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import type { SthalSyncMapController } from '@/components/map/GoogleMapsView';
@@ -217,7 +218,7 @@ export function SavedPage() {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
           <LeftNavRail
             activeSection={permitsOpen ? 'permits' : 'saved'}
             onSelectSection={() => {}}
@@ -228,7 +229,7 @@ export function SavedPage() {
 
           <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
             {/* Top Contextual Telemetry & Search Header */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
               <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
                 <div className="flex items-baseline gap-gutter-sm">
                   <span className="font-headline text-headline-md text-on-surface tracking-tight">
@@ -337,24 +338,25 @@ export function SavedPage() {
               <section
                 aria-label="Saved parking locations"
                 className={cn(
-                  'bg-surface flex flex-col min-h-0 transition-all border-outline-variant',
+                  'relative overflow-hidden bg-aurora-bg flex flex-col min-h-0 transition-all border-aurora-border',
                   desktopViewMode === 'split'
                     ? 'w-[310px] lg:w-[420px] xl:w-[520px] shrink-0 border-r'
                     : 'flex-1 border-r-0'
                 )}
               >
-                <div className="px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-gutter-md">
+                <HeritageAmbientBackground preset="driver-saved" placement="contained" />
+                <div className="relative z-10 px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-aurora-border bg-aurora-panel/85 backdrop-blur-md flex flex-col gap-gutter-md">
                   <div className="flex items-start justify-between gap-gutter-md">
                     <div>
                       <div className="flex items-center gap-gutter-sm mb-1">
-                        <h1 className="font-headline text-headline-lg text-on-surface">
+                        <h1 className="font-aurora-display font-bold text-[24px] leading-[28px] text-aurora-text">
                           Saved Locations
                         </h1>
-                        <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+                        <span className="font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#6D46B2]/12 dark:bg-brand-violet/15 border border-[#6D46B2]/30 dark:border-brand-violet/35 text-[#6D46B2] dark:text-brand-violet">
                           NAGPUR · SYNCED
                         </span>
                       </div>
-                      <p className="font-body text-body-sm text-on-surface-variant">
+                      <p className="font-aurora-body text-[13px] text-aurora-muted">
                         Bookmarked urban bays with live verification status and legality confidence.
                       </p>
                     </div>
@@ -362,20 +364,20 @@ export function SavedPage() {
                     <div
                       role="group"
                       aria-label="View mode"
-                      className="inline-flex shrink-0 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-0.5"
+                      className="inline-flex shrink-0 rounded-full border border-aurora-border bg-aurora-card/85 p-0.5"
                     >
                       <button
                         type="button"
                         aria-pressed={desktopViewMode === 'split'}
                         onClick={() => setDesktopViewMode('split')}
                         className={cn(
-                          'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                          'inline-flex items-center gap-1 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                           desktopViewMode === 'split'
-                            ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary border border-outline-variant'
-                            : 'text-on-surface-variant hover:text-on-surface border border-transparent'
+                            ? 'bg-[#6D46B2] text-white dark:bg-brand-violet dark:text-[#1E0045] shadow-sm'
+                            : 'text-aurora-muted hover:text-aurora-text border border-transparent'
                         )}
                       >
-                        <MaterialIcon name="map" size={16} />
+                        <MaterialIcon name="map" size={15} />
                         <span>Split</span>
                       </button>
                       <button
@@ -383,24 +385,24 @@ export function SavedPage() {
                         aria-pressed={desktopViewMode === 'list'}
                         onClick={() => setDesktopViewMode('list')}
                         className={cn(
-                          'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                          'inline-flex items-center gap-1 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                           desktopViewMode === 'list'
-                            ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary border border-outline-variant'
-                            : 'text-on-surface-variant hover:text-on-surface border border-transparent'
+                            ? 'bg-[#6D46B2] text-white dark:bg-brand-violet dark:text-[#1E0045] shadow-sm'
+                            : 'text-aurora-muted hover:text-aurora-text border border-transparent'
                         )}
                       >
-                        <MaterialIcon name="view_list" size={16} />
+                        <MaterialIcon name="view_list" size={15} />
                         <span>List</span>
                       </button>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-gutter-sm">
-                    <div className="flex items-center rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+                    <div className="flex items-center rounded-full border border-aurora-border bg-aurora-input/95 px-gutter-md py-1.5 focus-within:border-focus-border focus-within:bg-aurora-panel transition-colors duration-state-change">
                       <MaterialIcon
                         name="filter_list"
                         size={16}
-                        className="text-on-surface-variant mr-gutter-sm shrink-0"
+                        className="text-aurora-muted mr-gutter-sm shrink-0"
                       />
                       <input
                         type="search"
@@ -408,7 +410,7 @@ export function SavedPage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         aria-label="Filter saved locations"
                         placeholder="Filter by zone name, street, or locality..."
-                        className="w-full bg-transparent border-none p-0 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"
+                        className="w-full bg-transparent border-none p-0 font-aurora-body text-[13px] text-aurora-text placeholder:text-aurora-muted focus:outline-none focus:ring-0"
                       />
                     </div>
 
@@ -426,10 +428,10 @@ export function SavedPage() {
                             aria-pressed={active}
                             onClick={() => setStatusFilter(id)}
                             className={cn(
-                              'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                              'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                               active
-                                ? 'bg-primary text-on-primary border border-primary'
-                                : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'
+                                ? 'bg-[#6D46B2] text-white dark:bg-brand-violet dark:text-[#1E0045] border border-transparent shadow-sm'
+                                : 'border border-aurora-border bg-aurora-panel/85 text-aurora-muted hover:text-aurora-text'
                             )}
                           >
                             {dotClass && !active ? (
@@ -475,7 +477,7 @@ export function SavedPage() {
                     onRetry={() => void refreshSavedZones()}
                   />
                 ) : (
-                  <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm">
+                  <div className="relative z-10 flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm">
                     {filteredZones.map((zone) => (
                       <SavedLocationCard
                         key={zone.id}
@@ -530,8 +532,8 @@ export function SavedPage() {
           </div>
         </div>
       ) : (
-        <div className="h-dvh min-h-[640px] flex flex-col bg-surface text-on-surface overflow-hidden">
-          <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant z-30 shrink-0 flex flex-col gap-gutter-sm">
+        <div className="h-dvh min-h-[640px] flex flex-col bg-aurora-bg text-aurora-text font-aurora-body overflow-hidden">
+          <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-aurora-panel/90 backdrop-blur-xl border-b border-aurora-border z-30 shrink-0 flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm min-w-0">
                 <button
@@ -716,8 +718,9 @@ export function SavedPage() {
             {mobileViewMode === 'list' ? (
               <section
                 aria-label="Saved parking list"
-                className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm"
+                className="relative flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-sm"
               >
+                <HeritageAmbientBackground preset="driver-saved" placement="contained" />
                 {savedLoading || savedError || !isAuthenticated || !isProfileRegistered || filteredZones.length === 0 ? (
                   <SavedEmptyState
                     hasAnySaved={vehicleSavedZones.length > 0}

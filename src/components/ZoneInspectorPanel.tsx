@@ -1,3 +1,4 @@
+import { HeritageAmbientBackground } from '@/components/HeritageAmbientBackground';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import type { NavSectionId, ParkingZone } from '@/types/parking';
 import { cn } from '@/utils/cn';
@@ -68,8 +69,10 @@ export function ZoneInspectorPanel({
   return (
     <aside
       aria-label="Nagpur parking discovery and zone details"
-      className="w-[300px] lg:w-[360px] xl:w-[400px] shrink-0 border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col min-h-0 z-20"
+      className="relative w-[300px] lg:w-[360px] xl:w-[400px] shrink-0 border-l border-aurora-border bg-aurora-panel/92 backdrop-blur-xl flex flex-col min-h-0 z-20 overflow-hidden font-aurora-body"
     >
+      <HeritageAmbientBackground preset="driver-explore" placement="contained" className="opacity-70" />
+      <div className="relative z-10 flex flex-col min-h-0 flex-1">
       {/* Contextual Selected Zone Detail Drawer */}
       {loading && totalCatalogCount === 0 ? (
         <section
@@ -305,7 +308,7 @@ export function ZoneInspectorPanel({
                 <button
                   type="button"
                   onClick={() => onNavigate(selectedZone)}
-                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container dark:hover:text-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98]"
+                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] transition-colors duration-state-change ease-state-change shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-border active:scale-[0.98]"
                 >
                   <MaterialIcon name="navigation" size={18} />
                   <span>Navigate</span>
@@ -313,7 +316,7 @@ export function ZoneInspectorPanel({
                 <button
                   type="button"
                   onClick={() => onReport(selectedZone)}
-                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl border border-amber-accent/35 bg-amber-container/45 text-on-amber-container font-label text-label-lg transition-colors duration-state-change hover:bg-amber-container/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent"
+                  className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded-full border border-[#9A5F12]/30 dark:border-brand-amber/35 bg-[#FFF0D6]/85 dark:bg-brand-amber/15 text-[#9A5F12] dark:text-brand-amber font-aurora-body font-semibold text-[13.5px] transition-colors duration-state-change hover:bg-[#FFE4BA] dark:hover:bg-brand-amber/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent"
                 >
                   <MaterialIcon name="flag" size={18} />
                   <span>Report</span>
@@ -403,6 +406,7 @@ export function ZoneInspectorPanel({
             );
           })
         )}
+      </div>
       </div>
     </aside>
   );

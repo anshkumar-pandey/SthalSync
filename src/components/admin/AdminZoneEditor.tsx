@@ -162,16 +162,16 @@ export function AdminZoneEditor({
       id="zone-form-panel"
       aria-label="Add or edit Nagpur parking location"
       className={cn(
-        'rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md flex flex-col gap-4 shadow-sm',
+        'rounded-2xl border border-aurora-border aurora-glass-card flex flex-col gap-4 shadow-sm',
         variant === 'mobile' ? 'p-4' : 'p-5'
       )}
     >
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-outline-variant flex-wrap">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-aurora-border flex-wrap">
         <div>
-          <span className="font-mono text-mono-sm text-primary block">
+          <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald block">
             NAGPUR LOCATION FORM
           </span>
-          <h2 className="font-headline text-headline-md text-on-surface">
+          <h2 className="font-aurora-display font-bold text-[18px] text-aurora-text">
             {mode === 'add'
               ? 'Register Nagpur Parking Location'
               : `Edit Metadata · ${zone?.slug ?? ''}`}
@@ -183,10 +183,10 @@ export function AdminZoneEditor({
             type="button"
             onClick={() => onModeChange('add')}
             className={cn(
-              'px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+              'px-3 py-1.5 rounded-full font-aurora-mono text-[11px] font-semibold transition-colors duration-state-change',
               mode === 'add'
-                ? 'bg-primary text-on-primary'
-                : 'border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant'
+                ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text hover:border-border-hover'
             )}
           >
             Add Location
@@ -196,10 +196,10 @@ export function AdminZoneEditor({
             disabled={!zone}
             onClick={() => onModeChange('edit')}
             className={cn(
-              'px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change disabled:opacity-50',
+              'px-3 py-1.5 rounded-full font-aurora-mono text-[11px] font-semibold transition-colors duration-state-change disabled:opacity-50',
               mode === 'edit'
-                ? 'bg-primary text-on-primary'
-                : 'border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant'
+                ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text hover:border-border-hover'
             )}
           >
             Edit Selected
@@ -209,7 +209,7 @@ export function AdminZoneEditor({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close location form"
-              className="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant"
+              className="w-8 h-8 rounded-full border border-aurora-border bg-aurora-panel/90 flex items-center justify-center text-aurora-muted hover:text-aurora-text"
             >
               <MaterialIcon name="close" size={18} />
             </button>
@@ -220,15 +220,15 @@ export function AdminZoneEditor({
       {formError ? (
         <div
           role="alert"
-          className="rounded border border-restricted bg-restricted-container/70 text-on-restricted-container px-3 py-2 font-body text-body-sm"
+          className="rounded-xl border border-restricted/50 bg-restricted-container/70 text-on-restricted-container px-3.5 py-2.5 font-aurora-body text-[13px]"
         >
           {formError}
         </div>
       ) : null}
 
-      <div className="rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-3.5 py-2.5 flex items-center gap-2">
-        <MaterialIcon name="policy" size={16} className="text-primary shrink-0" />
-        <span className="font-body text-body-sm text-on-surface-variant">
+      <div className="rounded-xl border border-aurora-border bg-aurora-card/75 px-3.5 py-2.5 flex items-center gap-2">
+        <MaterialIcon name="policy" size={16} className="text-[#006C4F] dark:text-brand-emerald shrink-0" />
+        <span className="font-aurora-body text-[13px] text-aurora-muted">
           New Nagpur locations initialize strictly as UNVERIFIED / UNKNOWN. Legal approval requires separate ADMIN verification.
         </span>
       </div>
@@ -252,7 +252,7 @@ export function AdminZoneEditor({
             value={draft.slug}
             onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
             placeholder="sitabuldi-south-lot"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
           />
         </div>
 
@@ -269,7 +269,7 @@ export function AdminZoneEditor({
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             placeholder="Official site or road bay name"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -288,7 +288,7 @@ export function AdminZoneEditor({
               setDraft({ ...draft, wardOrLocality: e.target.value })
             }
             placeholder="e.g. Sitabuldi, Dharampeth, Sadar"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -305,7 +305,7 @@ export function AdminZoneEditor({
             value={draft.address}
             onChange={(e) => setDraft({ ...draft, address: e.target.value })}
             placeholder="Street / Landmark, Nagpur"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -322,7 +322,7 @@ export function AdminZoneEditor({
             value={draft.postalCode}
             onChange={(e) => setDraft({ ...draft, postalCode: e.target.value })}
             placeholder="440012"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -342,7 +342,7 @@ export function AdminZoneEditor({
                 category: e.target.value as AdminParkingCategory,
               })
             }
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             {CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
@@ -365,7 +365,7 @@ export function AdminZoneEditor({
             disabled={mode === 'edit'}
             value={draft.latitude}
             onChange={(e) => setDraft({ ...draft, latitude: e.target.value })}
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
           />
         </div>
 
@@ -382,7 +382,7 @@ export function AdminZoneEditor({
             disabled={mode === 'edit'}
             value={draft.longitude}
             onChange={(e) => setDraft({ ...draft, longitude: e.target.value })}
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm disabled:opacity-60"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
           />
         </div>
 
@@ -401,7 +401,7 @@ export function AdminZoneEditor({
               setDraft({ ...draft, authorityName: e.target.value })
             }
             placeholder="e.g. NMC Traffic Cell"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-body text-body-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body text-[13px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -420,7 +420,7 @@ export function AdminZoneEditor({
               setDraft({ ...draft, operatingSchedule: e.target.value })
             }
             placeholder="e.g. 07:00 - 22:00"
-            className="w-full min-h-10 px-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-mono text-mono-sm"
+            className="w-full min-h-10 px-3 rounded-xl border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-mono text-[12px] hover:border-border-hover focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -434,18 +434,18 @@ export function AdminZoneEditor({
               }
               className="w-4 h-4 accent-primary"
             />
-            <span className="font-body text-body-sm text-on-surface">
+            <span className="font-aurora-body text-[13px] text-aurora-text">
               Covered / Multi-level structure
             </span>
           </label>
         </div>
 
-        <div className="lg:col-span-3 flex items-center justify-end gap-2 pt-2 border-t border-outline-variant">
+        <div className="lg:col-span-3 flex items-center justify-end gap-2.5 pt-3 border-t border-aurora-border">
           {variant === 'mobile' && onCloseMobile ? (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="min-h-10 px-4 rounded border border-outline-variant text-on-surface font-label text-label-sm"
+              className="min-h-10 px-4 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13px] hover:border-border-hover transition-colors duration-state-change"
             >
               Cancel
             </button>
@@ -453,7 +453,7 @@ export function AdminZoneEditor({
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-10 px-5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container dark:hover:text-on-primary-container transition-colors duration-state-change disabled:opacity-60"
+            className="min-h-10 px-5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13px] shadow-sm transition-colors duration-state-change disabled:opacity-60"
           >
             {submitting
               ? 'Saving...'
@@ -472,9 +472,9 @@ export function AdminZoneEditor({
         role="dialog"
         aria-modal="true"
         aria-label="Nagpur Location Editor"
-        className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center"
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end justify-center"
       >
-        <div className="w-full max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface">
+        <div className="w-full max-h-[88dvh] overflow-y-auto rounded-t-2xl border-t border-aurora-border bg-aurora-bg">
           {formContent}
         </div>
       </div>

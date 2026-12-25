@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import cityAerialDayPortrait from '@/assets/city_aerial_day_portrait.jpg';
-import cityAerialDayWide from '@/assets/city_aerial_day_wide.jpg';
-import cityAerialNightPortrait from '@/assets/city_aerial_night_portrait.jpg';
-import cityAerialNightWide from '@/assets/city_aerial_night_wide.jpg';
 import { SthalSyncBrandMark } from '@/assets/SthalSyncBrandMark';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import {
+  HeritageAmbientBackground,
+  type HeritagePreset,
+} from '@/components/HeritageAmbientBackground';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { ThemeModeSelector } from '@/components/ThemeModeSelector';
-import { useTheme } from '@/context/ThemeContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 interface AuthLayoutProps {
   variant: 'cinematic' | 'gateway';
+  heritagePreset?: HeritagePreset;
   gatewayTag: string;
   mobileTitle: string;
   mobileSubtitle: string;
@@ -22,27 +22,31 @@ interface AuthLayoutProps {
 
 const FEATURE_HIGHLIGHTS = [
   {
-    icon: 'explore',
-    text: 'Discover parking intelligently.',
+    icon: 'local_parking',
+    title: 'Discover parking intelligently.',
+    subtitle: 'Locate verified civic lots across Sitabuldi, Dharampeth, and MIHAN.',
     badgeClass:
-      'bg-available-container/80 border border-available/30 text-available',
+      'bg-[#006C4F]/12 dark:bg-brand-emerald/15 border border-[#006C4F]/25 dark:border-brand-emerald/35 text-[#006C4F] dark:text-brand-emerald',
   },
   {
-    icon: 'local_parking',
-    text: 'Find your next parking destination.',
+    icon: 'explore',
+    title: 'Find your next parking destination.',
+    subtitle: 'Compare zone capacity, hours, and landmark proximity before you depart.',
     badgeClass:
-      'bg-info-container/80 border border-info/30 text-info',
+      'bg-[#1F6FB8]/12 dark:bg-brand-blue/15 border border-[#1F6FB8]/25 dark:border-brand-blue/35 text-[#1F6FB8] dark:text-brand-blue',
   },
   {
     icon: 'alt_route',
-    text: 'Navigate the city seamlessly.',
+    title: 'Navigate the city seamlessly.',
+    subtitle: 'Move from arrival gate to active permit without friction.',
     badgeClass:
-      'bg-violet-container/80 border border-violet-accent/30 text-violet-accent',
+      'bg-[#6D46B2]/12 dark:bg-brand-violet/15 border border-[#6D46B2]/25 dark:border-brand-violet/35 text-[#6D46B2] dark:text-brand-violet',
   },
 ];
 
 export function AuthLayout({
   variant,
+  heritagePreset,
   gatewayTag,
   mobileTitle,
   mobileSubtitle,
@@ -50,184 +54,155 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const { isDark } = useTheme();
+  const resolvedPreset: HeritagePreset =
+    heritagePreset ?? (variant === 'cinematic' ? 'auth-register' : 'auth-login');
 
   if (variant === 'cinematic') {
-    const desktopBg = isDark ? cityAerialNightWide : cityAerialDayWide;
-    const mobileBg = isDark ? cityAerialNightPortrait : cityAerialDayPortrait;
-    const bgSrc = isDesktop ? desktopBg : mobileBg;
-    const bgAlt = isDesktop
-      ? isDark
-        ? 'Aerial night view of illuminated city skyline, highway light trails, and urban parking plaza'
-        : 'Morning aerial view of modern city skyline, structured avenues, and urban parking plaza'
-      : isDark
-        ? 'Vertical aerial night view of illuminated city avenues, traffic trails, and urban parking bays'
-        : 'Morning vertical aerial view of modern city avenues and urban parking bays';
-
     if (isDesktop) {
       return (
-        <div className="relative min-h-screen w-full overflow-x-hidden flex bg-surface text-on-surface">
-          <img
-            src={bgSrc}
-            alt={bgAlt}
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-          />
+        <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between bg-aurora-bg text-aurora-text font-aurora-body">
+          <HeritageAmbientBackground preset={resolvedPreset} />
+          <AuroraBackdrop intensity="balanced" className="opacity-50" />
 
-          {/* Theme-calibrated atmospheric overlay matching Stitch Desktop Light & Dark */}
-          {isDark ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest/90 via-surface/75 to-surface-container-lowest/90 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-surface-container-lowest/70 pointer-events-none" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-r from-surface/95 via-surface/80 to-surface/90 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface/90 via-transparent to-surface/75 pointer-events-none" />
-            </>
-          )}
+          {/* Top Floating Aurora Glass Chrome */}
+          <header className="relative z-10 w-full max-w-7xl mx-auto px-6 pt-4">
+            <div className="aurora-pill-chrome rounded-full border border-aurora-border px-5 py-2 flex items-center justify-between gap-4 shadow-sm">
+              <Link
+                to="/"
+                className="flex items-center gap-3 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-border"
+              >
+                <div className="w-9 h-9 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
+                  <SthalSyncBrandMark size={20} variant="desktop" />
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-aurora-display font-bold text-[17px] text-aurora-text tracking-tight">
+                    SthalSync
+                  </span>
+                  <span className="font-aurora-mono text-[11px] text-aurora-muted tracking-wider uppercase">
+                    Urban Mobility
+                  </span>
+                </div>
+              </Link>
 
-          <div className="relative z-10 flex w-full min-h-screen">
-            {/* Left Editorial Branding Column (54%) */}
+              <div className="flex items-center gap-3">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-aurora-card/85 border border-aurora-border">
+                  <span className="w-2 h-2 rounded-full bg-[#006C4F] dark:bg-brand-emerald" />
+                  <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald tracking-wider">
+                    {gatewayTag}
+                  </span>
+                </div>
+
+                <ThemeModeSelector variant="pill" />
+              </div>
+            </div>
+          </header>
+
+          {/* Main 54/46 Split Editorial + Glass Card */}
+          <main className="relative z-10 w-full max-w-7xl mx-auto flex-1 flex items-center px-6 py-4 xl:py-6 gap-8 xl:gap-10">
+            {/* Left Editorial Branding Column (50%) */}
             <section
               aria-label="SthalSync urban mobility introduction"
-              className="w-[54%] flex flex-col justify-between px-12 py-10"
+              className="w-[48%] xl:w-[50%] flex flex-col justify-center gap-5 pr-2"
             >
-              <header className="flex items-center justify-between gap-4">
-                <Link
-                  to="/"
-                  className="flex items-center gap-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <div className="w-10 h-10 rounded bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
-                    <SthalSyncBrandMark size={22} variant="desktop" />
-                  </div>
-                  <div>
-                    <span className="font-headline text-headline-md text-on-surface tracking-tight block leading-none">
-                      SthalSync
-                    </span>
-                    <span className="font-mono text-mono-sm text-primary tracking-wider">
-                      URBAN MOBILITY
-                    </span>
-                  </div>
-                </Link>
-
-                <div className="flex items-center gap-2.5">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 dark:bg-surface-container/80 backdrop-blur-md border border-card-border dark:border-primary/25 shadow-sm">
-                    <span className="w-2 h-2 rounded-full bg-available dark:bg-primary" />
-                    <span className="font-mono text-mono-sm text-on-surface">
-                      {gatewayTag}
-                    </span>
-                  </div>
-
-                  <ThemeModeSelector variant="pill" />
-                </div>
-              </header>
-
-              <div className="max-w-xl flex flex-col gap-6 my-auto py-8">
-                <div className="flex flex-col gap-4">
-                  <span className="font-mono text-mono-sm text-primary tracking-widest">
-                    ENTER THE CITY. OWN YOUR JOURNEY.
-                  </span>
-                  <h1 className="font-headline text-display-lg text-on-surface tracking-tight">
-                    The City Is Yours to Explore.
-                  </h1>
-                  <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface/90 max-w-md">
-                    Discover smarter parking, navigate with confidence, and make every journey count.
-                  </p>
-                </div>
-
-                <ul className="flex flex-col gap-3 pt-4 border-t border-outline-variant dark:border-primary/20 max-w-md">
-                  {FEATURE_HIGHLIGHTS.map(({ icon, text, badgeClass }) => (
-                    <li key={icon} className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${badgeClass}`}>
-                        <MaterialIcon name={icon} size={18} />
-                      </div>
-                      <span className="font-body text-body-md text-on-surface">
-                        {text}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="flex flex-col gap-3.5">
+                <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald tracking-[0.16em] uppercase">
+                  ENTER THE CITY. OWN YOUR JOURNEY.
+                </span>
+                <h1 className="font-aurora-display font-bold text-[44px] leading-[1.08] tracking-[-0.025em] text-aurora-text">
+                  The City Is Yours to Explore.
+                </h1>
+                <p className="font-aurora-body text-[15px] leading-[23px] text-aurora-muted max-w-lg">
+                  Join Nagpur&apos;s connected urban parking network. Save favourite civic
+                  zones, plan clear arrival routes, and keep your vehicle permits ready in
+                  one place.
+                </p>
               </div>
 
-              <footer className="flex items-center justify-between gap-4 text-on-surface-variant border-t border-outline-variant dark:border-primary/15 pt-4">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
-                    21.1458° N · 79.0882° E
-                  </span>
-                  <span className="text-outline-variant dark:text-primary/40">
-                    |
-                  </span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-                    NAGPUR, MAHARASHTRA
-                  </span>
-                </div>
-                <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-                  NAGPUR TRAFFIC TELEMETRY
-                </span>
-              </footer>
+              <ul className="flex flex-col gap-3.5 pt-4 border-t border-aurora-border/80 max-w-lg">
+                {FEATURE_HIGHLIGHTS.map(({ icon, title, subtitle, badgeClass }) => (
+                  <li key={icon} className="flex items-start gap-3">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}`}
+                    >
+                      <MaterialIcon name={icon} size={18} />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-aurora-body font-semibold text-[14px] text-aurora-text">
+                        {title}
+                      </span>
+                      <span className="font-aurora-body text-[12.5px] leading-[18px] text-aurora-muted">
+                        {subtitle}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </section>
 
-            {/* Right Registration Card Column (46%) */}
+            {/* Right Registration Glass Card Column (50%) */}
             <section
               aria-label="Account registration"
-              className="w-[46%] flex items-center justify-center px-10 py-8"
+              className="w-[52%] xl:w-[50%] flex items-center justify-center"
             >
-              <div className="w-full max-w-[490px] rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border dark:border-primary/25 shadow-lg dark:shadow-2xl p-8 flex flex-col gap-4 animate-surface-enter">
+              <div className="w-full max-w-[530px] rounded-2xl aurora-glass-card border border-aurora-border p-5 xl:p-7 flex flex-col gap-3 xl:gap-4 animate-surface-enter">
                 {children}
               </div>
             </section>
-          </div>
+          </main>
+
+          {/* Bottom Floating Telemetry Footer Pill */}
+          <footer className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-4">
+            <div className="aurora-pill-chrome rounded-full border border-aurora-border px-5 py-2 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="font-aurora-mono text-[11px] text-aurora-muted tabular-nums whitespace-nowrap">
+                  21.1458° N · 79.0882° E | NAGPUR, MAHARASHTRA
+                </span>
+              </div>
+              <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald whitespace-nowrap">
+                STHALSYNC URBAN MOBILITY NETWORK
+              </span>
+            </div>
+          </footer>
         </div>
       );
     }
 
     // Mobile Cinematic Layout (< 1024px)
     return (
-      <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-surface text-on-surface">
-        <img
-          src={bgSrc}
-          alt={bgAlt}
-          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-        />
-
-        <div
-          className={
-            isDark
-              ? 'absolute inset-0 bg-gradient-to-b from-surface-container-lowest/80 via-surface/85 to-surface-container-lowest/95 pointer-events-none'
-              : 'absolute inset-0 bg-gradient-to-b from-surface/90 via-surface/85 to-surface/95 pointer-events-none'
-          }
-        />
+      <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-aurora-bg text-aurora-text font-aurora-body">
+        <HeritageAmbientBackground preset={resolvedPreset} />
+        <AuroraBackdrop intensity="balanced" className="opacity-50" />
 
         <div className="relative z-10 flex-1 flex flex-col min-h-0">
-          <header className="px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <Link to="/" className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container dark:border dark:border-primary/40 text-on-primary dark:text-primary flex items-center justify-center shrink-0">
-                  <SthalSyncBrandMark size={18} variant="mobile" />
+          <header className="px-4 pt-4 pb-3 shrink-0 flex flex-col gap-3">
+            <div className="aurora-pill-chrome rounded-full border border-aurora-border px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm">
+              <Link to="/" className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
+                  <SthalSyncBrandMark size={17} variant="mobile" />
                 </div>
-                <div>
-                  <span className="font-headline text-headline-md text-on-surface block leading-none">
+                <div className="min-w-0">
+                  <span className="font-aurora-display font-bold text-[15px] text-aurora-text block leading-none truncate">
                     SthalSync
                   </span>
-                  <span className="font-mono text-mono-sm text-primary">
+                  <span className="font-aurora-mono text-[10px] text-[#006C4F] dark:text-brand-emerald">
                     URBAN MOBILITY
                   </span>
                 </div>
               </Link>
 
-              <div className="flex items-center gap-2">
-                <ThemeModeSelector variant="compact" />
-                <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-card-border dark:border-primary/25 text-primary">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="font-aurora-mono text-[10px] px-2.5 py-1 rounded-full bg-aurora-card/90 border border-aurora-border text-[#006C4F] dark:text-brand-emerald">
                   NAGPUR
                 </span>
+                <ThemeModeSelector variant="compact" />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <h1 className="font-headline text-headline-lg text-on-surface">
+            <div className="flex flex-col gap-0.5 px-1">
+              <h1 className="font-aurora-display font-bold text-[24px] leading-[30px] text-aurora-text">
                 {mobileTitle}
               </h1>
-              <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface/85">
+              <p className="font-aurora-body text-[13px] leading-[18px] text-aurora-muted">
                 {mobileSubtitle}
               </p>
             </div>
@@ -236,7 +211,7 @@ export function AuthLayout({
           </header>
 
           <main className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
-            <div className="rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border dark:border-primary/25 shadow-md p-5 flex flex-col gap-4">
+            <div className="rounded-2xl aurora-glass-card border border-aurora-border p-5 flex flex-col gap-4">
               {children}
             </div>
           </main>
@@ -248,58 +223,57 @@ export function AuthLayout({
   // Gateway Layout (/login, /forgot-password, and /verify-account)
   if (isDesktop) {
     return (
-      <div className="relative min-h-screen w-full flex flex-col justify-between bg-surface text-on-surface overflow-x-hidden">
-        <AuroraBackdrop intensity="balanced" />
+      <div className="relative min-h-screen w-full flex flex-col justify-between bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
+        <HeritageAmbientBackground preset={resolvedPreset} />
+        <AuroraBackdrop intensity="balanced" className="opacity-50" />
 
-        <header className="relative z-10 w-full px-12 py-4 border-b border-outline-variant bg-sidebar/85 backdrop-blur-xl flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
-              <SthalSyncBrandMark size={22} variant="desktop" />
-            </div>
-            <div>
-              <span className="font-headline text-headline-md text-on-surface tracking-tight block leading-none">
-                SthalSync
-              </span>
-              <span className="font-mono text-mono-sm text-primary tracking-wider">
-                URBAN MOBILITY
-              </span>
-            </div>
-          </Link>
+        <header className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-5">
+          <div className="aurora-pill-chrome rounded-full border border-aurora-border px-5 py-2.5 flex items-center justify-between gap-4 shadow-sm">
+            <Link
+              to="/"
+              className="flex items-center gap-3 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-border"
+            >
+              <div className="w-9 h-9 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
+                <SthalSyncBrandMark size={20} variant="desktop" />
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-aurora-display font-bold text-[17px] text-aurora-text tracking-tight">
+                  SthalSync
+                </span>
+                <span className="font-aurora-mono text-[11px] text-aurora-muted tracking-wider uppercase">
+                  Urban Mobility
+                </span>
+              </div>
+            </Link>
 
-          <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 border border-card-border shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-available" />
-              <span className="font-mono text-mono-sm text-on-surface">
-                {gatewayTag}
-              </span>
-            </div>
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-aurora-card/85 border border-aurora-border">
+                <span className="w-2 h-2 rounded-full bg-[#006C4F] dark:bg-brand-emerald" />
+                <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald tracking-wider">
+                  {gatewayTag}
+                </span>
+              </div>
 
-            <ThemeModeSelector variant="pill" />
+              <ThemeModeSelector variant="pill" />
+            </div>
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[460px] rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border shadow-lg p-8 flex flex-col gap-5 animate-surface-enter">
+        <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-8">
+          <div className="w-full max-w-[468px] rounded-2xl aurora-glass-card border border-aurora-border p-8 flex flex-col gap-5 animate-surface-enter">
             {children}
           </div>
         </main>
 
-        <footer className="relative z-10 w-full px-12 py-4 border-t border-outline-variant bg-surface-container-low/85 backdrop-blur-xl flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">
-              21.1458° N · 79.0882° E
+        <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 pb-5">
+          <div className="aurora-pill-chrome rounded-full border border-aurora-border px-5 py-2 flex items-center justify-between gap-4">
+            <span className="font-aurora-mono text-[11px] text-aurora-muted tabular-nums whitespace-nowrap">
+              21.1458° N · 79.0882° E | NAGPUR, MAHARASHTRA
             </span>
-            <span className="text-outline-variant">|</span>
-            <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-              NAGPUR, MAHARASHTRA
+            <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald whitespace-nowrap">
+              ● NAGPUR TRAFFIC TELEMETRY
             </span>
           </div>
-          <span className="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">
-            NAGPUR TRAFFIC TELEMETRY
-          </span>
         </footer>
       </div>
     );
@@ -307,38 +281,39 @@ export function AuthLayout({
 
   // Mobile Gateway Layout (< 1024px)
   return (
-    <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-surface text-on-surface">
-      <AuroraBackdrop intensity="balanced" />
+    <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-aurora-bg text-aurora-text font-aurora-body">
+      <HeritageAmbientBackground preset={resolvedPreset} />
+      <AuroraBackdrop intensity="balanced" className="opacity-50" />
 
-      <header className="relative z-10 px-5 pt-5 pb-3 shrink-0 flex flex-col gap-3 border-b border-outline-variant bg-surface-container-low/85 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-              <SthalSyncBrandMark size={18} variant="mobile" />
+      <header className="relative z-10 px-4 pt-4 pb-2 shrink-0 flex flex-col gap-3">
+        <div className="aurora-pill-chrome rounded-full border border-aurora-border px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
+              <SthalSyncBrandMark size={17} variant="mobile" />
             </div>
-            <div>
-              <span className="font-headline text-headline-md text-on-surface block leading-none">
+            <div className="min-w-0">
+              <span className="font-aurora-display font-bold text-[15px] text-aurora-text block leading-none truncate">
                 SthalSync
               </span>
-              <span className="font-mono text-mono-sm text-primary">
+              <span className="font-aurora-mono text-[10px] text-[#006C4F] dark:text-brand-emerald">
                 URBAN MOBILITY
               </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <ThemeModeSelector variant="compact" />
-            <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-card-border text-primary">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="font-aurora-mono text-[10px] px-2.5 py-1 rounded-full bg-aurora-card/90 border border-aurora-border text-[#006C4F] dark:text-brand-emerald">
               NAGPUR
             </span>
+            <ThemeModeSelector variant="compact" />
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <h1 className="font-headline text-headline-lg text-on-surface">
+        <div className="flex flex-col gap-0.5 px-1">
+          <h1 className="font-aurora-display font-bold text-[24px] leading-[30px] text-aurora-text">
             {mobileTitle}
           </h1>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-[13px] leading-[18px] text-aurora-muted">
             {mobileSubtitle}
           </p>
         </div>
@@ -346,8 +321,8 @@ export function AuthLayout({
         {mobileHeaderExtra}
       </header>
 
-      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5">
-        <div className="rounded-2xl bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl border border-card-border shadow-md p-5 flex flex-col gap-4">
+      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 pb-6 pt-2">
+        <div className="rounded-2xl aurora-glass-card border border-aurora-border p-5 flex flex-col gap-4">
           {children}
         </div>
       </main>

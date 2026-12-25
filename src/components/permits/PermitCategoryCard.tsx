@@ -35,8 +35,8 @@ export function PermitCategoryCard({
       <article
         data-category-id={category.id}
         className={cn(
-          'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md flex flex-col gap-gutter-xs transition-all duration-state-change shadow-sm',
-          expanded ? 'border-amber-accent shadow-md' : 'border-card-border hover:border-border-hover'
+          'rounded-2xl border aurora-glass-card p-gutter-md flex flex-col gap-gutter-xs transition-all duration-state-change shadow-sm',
+          expanded ? 'border-brand-amber shadow-md' : 'border-aurora-border hover:border-border-hover'
         )}
       >
         <div className="flex items-start justify-between gap-gutter-sm">
@@ -96,8 +96,8 @@ export function PermitCategoryCard({
     <article
       data-category-id={category.id}
       className={cn(
-        'rounded-xl border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 p-gutter-md flex flex-col gap-gutter-sm transition-all duration-state-change shadow-sm',
-        expanded ? 'border-amber-accent shadow-md' : 'border-card-border hover:border-border-hover'
+        'rounded-2xl border aurora-glass-card p-gutter-md flex flex-col gap-gutter-sm transition-all duration-state-change shadow-sm',
+        expanded ? 'border-brand-amber shadow-md' : 'border-aurora-border hover:border-border-hover'
       )}
     >
       <div className="flex items-start justify-between gap-gutter-sm">
@@ -135,19 +135,19 @@ export function PermitCategoryCard({
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 pt-1 mt-auto border-t border-outline-variant">
+      <div className="flex items-center justify-between gap-2 pt-2 mt-auto border-t border-aurora-border">
         <button
           type="button"
           aria-expanded={expanded}
           onClick={() => onToggleExpand(category.id)}
-          className="inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm border border-outline-variant bg-surface-container-low dark:bg-surface-container hover:border-primary text-on-surface font-label text-label-sm transition-colors duration-state-change"
+          className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full border border-aurora-border bg-aurora-panel/85 hover:border-border-hover text-aurora-text font-aurora-body font-semibold text-[12px] transition-colors duration-state-change"
         >
           <span>{expanded ? 'Hide Eligibility' : 'View Eligibility'}</span>
         </button>
         <button
           type="button"
           onClick={() => onApply(category.id)}
-          className="inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm bg-primary text-on-primary hover:bg-primary-container font-label text-label-sm transition-colors duration-state-change"
+          className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[12px] shadow-sm transition-colors duration-state-change"
         >
           <MaterialIcon name="edit_document" size={15} />
           <span>Apply for Category</span>

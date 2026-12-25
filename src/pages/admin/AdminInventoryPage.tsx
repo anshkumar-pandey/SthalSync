@@ -186,14 +186,14 @@ export function AdminInventoryPage() {
           {/* Search, Filters & Actions Bar */}
           <section
             aria-label="Inventory filters and actions"
-            className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-4 flex items-center justify-between gap-3 flex-wrap shadow-sm"
+            className="rounded-2xl border border-aurora-border aurora-glass-card p-4 flex items-center justify-between gap-3 flex-wrap shadow-sm"
           >
             <div className="flex items-center gap-2.5 flex-wrap">
               <div className="relative w-64">
                 <MaterialIcon
                   name="search"
                   size={18}
-                  className="text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="text-aurora-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
                 <input
                   type="search"
@@ -201,7 +201,7 @@ export function AdminInventoryPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search slug, name, or ward..."
                   aria-label="Search zone slug, name, or ward"
-                  className="w-full min-h-10 pl-9 pr-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface placeholder:text-on-surface-variant font-body text-body-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
+                  className="w-full min-h-10 pl-10 pr-3 rounded-full border border-aurora-border bg-aurora-input/95 text-aurora-text placeholder:text-aurora-muted font-aurora-body text-[13px] focus:outline-none focus:border-[#1F6FB8] dark:focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
                 />
               </div>
 
@@ -211,7 +211,7 @@ export function AdminInventoryPage() {
                 onChange={(e) =>
                   setStatusFilter(e.target.value as 'ALL' | AdminParkingStatus)
                 }
-                className="min-h-10 px-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
+                className="min-h-10 px-3.5 rounded-full border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body font-semibold text-[12px] focus:outline-none focus:border-[#1F6FB8] dark:focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
               >
                 <option value="ALL">Status: All</option>
                 <option value="AVAILABLE">AVAILABLE</option>
@@ -229,7 +229,7 @@ export function AdminInventoryPage() {
                     e.target.value as 'ALL' | AdminParkingCategory
                   )
                 }
-                className="min-h-10 px-3 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm focus:outline-none focus:border-info focus:ring-2 focus:ring-info/25"
+                className="min-h-10 px-3.5 rounded-full border border-aurora-border bg-aurora-input/95 text-aurora-text font-aurora-body font-semibold text-[12px] focus:outline-none focus:border-[#1F6FB8] dark:focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
               >
                 <option value="ALL">Category: All</option>
                 <option value="ON_STREET_CURB">On-Street Curb</option>
@@ -244,7 +244,7 @@ export function AdminInventoryPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="min-h-10 px-3.5 rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-lg flex items-center gap-1.5 hover:border-info transition-colors"
+                className="min-h-10 px-4 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13px] flex items-center gap-1.5 hover:border-[#1F6FB8] dark:hover:border-brand-blue transition-colors"
               >
                 <MaterialIcon name="download" size={18} />
                 <span>Export CSV</span>
@@ -252,7 +252,7 @@ export function AdminInventoryPage() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="min-h-10 px-4 rounded-xl bg-primary text-on-primary font-label text-label-lg flex items-center gap-1.5 hover:bg-primary-container dark:hover:text-on-primary-container shadow-sm transition-colors"
+                className="min-h-10 px-5 rounded-full bg-[#1F6FB8] hover:bg-[#195E9D] text-white dark:bg-brand-blue dark:hover:bg-[#5AC8FF] dark:text-[#00253A] font-aurora-body font-semibold text-[13px] flex items-center gap-1.5 shadow-sm transition-colors"
               >
                 <MaterialIcon name="add" size={18} />
                 <span>Add Nagpur Zone</span>

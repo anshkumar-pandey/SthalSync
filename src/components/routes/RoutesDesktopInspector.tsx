@@ -24,7 +24,7 @@ export function RoutesDesktopInspector({
     : `-- · ${zone.routeDistanceFromUser}`;
 
   return (
-    <div className="bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md px-gutter-xl py-gutter-lg shrink-0">
+    <div className="bg-aurora-panel/92 backdrop-blur-xl px-gutter-xl py-gutter-lg shrink-0 border-t border-aurora-border font-aurora-body">
       <div className="flex items-start justify-between gap-gutter-lg mb-gutter-md">
         <div>
           <div className="flex items-center gap-gutter-xs mb-1 flex-wrap">
@@ -133,7 +133,7 @@ export function RoutesDesktopInspector({
         <button
           type="button"
           onClick={() => onOpenGoogleMaps(zone)}
-          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] shadow-sm transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
           <span>Get Directions</span>
@@ -142,9 +142,9 @@ export function RoutesDesktopInspector({
         <button
           type="button"
           onClick={() => onViewParkingDetails(zone.id)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container hover:border-info/50 text-on-surface font-label text-label-lg transition-colors duration-state-change"
+          className="inline-flex items-center justify-center gap-gutter-xs px-5 py-2.5 rounded-full border border-aurora-border bg-aurora-panel/85 hover:border-[#1F6FB8]/50 dark:hover:border-brand-blue/50 text-aurora-text font-aurora-body font-semibold text-[13.5px] transition-colors duration-state-change"
         >
-          <MaterialIcon name="info" size={18} className="text-info" />
+          <MaterialIcon name="info" size={18} className="text-[#1F6FB8] dark:text-brand-blue" />
           <span>Zone Details</span>
         </button>
       </div>

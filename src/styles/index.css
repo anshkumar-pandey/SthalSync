@@ -458,3 +458,43 @@ table tbody tr:hover {
     transform: none !important;
   }
 }
+
+/* Aurora Glass App Shell & Surface Utilities */
+.aurora-panel {
+  background-color: rgb(var(--ss-aurora-panel) / 0.92);
+  border-color: rgb(var(--ss-aurora-border) / 0.88);
+  box-shadow: var(--ss-shadow-card), var(--ss-inner-highlight);
+}
+
+.aurora-glass-card {
+  background-color: rgb(var(--ss-aurora-panel) / 0.90);
+  border-color: rgb(var(--ss-aurora-border) / 0.86);
+  box-shadow: var(--ss-shadow-card), var(--ss-inner-highlight);
+}
+
+.aurora-pill-chrome {
+  background-color: rgb(var(--ss-aurora-panel) / 0.88);
+  border-color: rgb(var(--ss-aurora-border) / 0.85);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .aurora-panel {
+    background-color: rgb(var(--ss-aurora-panel) / 0.84);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+
+  .aurora-glass-card {
+    background-color: rgb(var(--ss-aurora-panel) / 0.80);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+
+  .aurora-pill-chrome {
+    background-color: rgb(var(--ss-aurora-panel) / 0.78);
+    backdrop-filter: blur(14px) saturate(130%);
+  }
+}
+
+.heritage-ambient-feather {
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 54%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 82% at 50% 54%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+}

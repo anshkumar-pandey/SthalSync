@@ -205,7 +205,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
           <LeftNavRail
             activeSection={activeSection}
             onSelectSection={setActiveSection}
@@ -289,7 +289,7 @@ export function ExplorePage({ initialSection = 'explore' }: ExplorePageProps) {
           </div>
         </div>
       ) : (
-        <div className="h-dvh min-h-[640px] flex flex-col bg-surface text-on-surface relative overflow-hidden">
+        <div className="h-dvh min-h-[640px] flex flex-col bg-aurora-bg text-aurora-text font-aurora-body relative overflow-hidden">
           <MobileHeaderDock
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}

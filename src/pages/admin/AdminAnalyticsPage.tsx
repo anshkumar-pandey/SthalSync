@@ -79,7 +79,7 @@ export function AdminAnalyticsPage() {
       {/* Category Filter & Refresh Strip */}
       <section
         aria-label="Analytics filters"
-        className="rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-4 flex-wrap shadow-sm"
+        className="rounded-2xl border border-aurora-border aurora-glass-card px-4 py-3 flex items-center justify-between gap-4 flex-wrap shadow-sm"
       >
         <div className="flex items-center gap-3 flex-wrap">
           <label

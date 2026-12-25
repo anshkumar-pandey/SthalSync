@@ -32,7 +32,7 @@ export function SavedDesktopInspector({
   return (
     <section
       aria-label="Selected saved location inspector"
-      className="bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-gutter-xl shrink-0"
+      className="bg-aurora-panel/92 backdrop-blur-xl p-gutter-xl shrink-0 border-t border-aurora-border font-aurora-body"
     >
       <div className="flex items-start justify-between gap-gutter-lg mb-gutter-md">
         <div>
@@ -137,7 +137,7 @@ export function SavedDesktopInspector({
         <button
           type="button"
           onClick={() => onNavigate(zone)}
-          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98]"
+          className="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[13.5px] shadow-sm transition-colors duration-state-change active:scale-[0.98]"
         >
           <MaterialIcon name="navigation" size={18} />
           <span>Navigate to Bay</span>
@@ -145,7 +145,7 @@ export function SavedDesktopInspector({
         <button
           type="button"
           onClick={() => onRemoveBookmark(zone.id)}
-          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-xl border border-violet-accent/35 bg-violet-container/45 hover:bg-violet-container/75 text-on-violet-container font-label text-label-lg transition-colors duration-state-change"
+          className="inline-flex items-center justify-center gap-gutter-xs px-5 py-2.5 rounded-full border border-[#6D46B2]/35 dark:border-brand-violet/35 bg-[#ECDCFF]/60 dark:bg-brand-violet/15 hover:bg-[#ECDCFF] dark:hover:bg-brand-violet/25 text-[#6D46B2] dark:text-brand-violet font-aurora-body font-semibold text-[13.5px] transition-colors duration-state-change"
         >
           <MaterialIcon name="bookmark_remove" size={18} />
           <span>Remove Bookmark</span>

@@ -56,6 +56,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout
       variant="gateway"
+      heritagePreset="auth-login"
       gatewayTag="ACCOUNT RECOVERY · FIREBASE"
       mobileTitle="Reset Your Password"
       mobileSubtitle="Enter your email to receive a Firebase password reset link."
@@ -63,14 +64,14 @@ export function ForgotPasswordPage() {
       {isDesktop ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-headline text-headline-lg text-on-surface">
+            <h1 className="font-aurora-display font-bold text-[26px] leading-[32px] text-aurora-text">
               Reset Your Password
             </h1>
-            <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+            <span className="inline-flex items-center gap-1 font-aurora-mono text-[11px] px-2.5 py-1 rounded-full bg-[#1F6FB8]/10 dark:bg-brand-blue/15 border border-[#1F6FB8]/25 dark:border-brand-blue/35 text-[#1F6FB8] dark:text-brand-blue">
               NAGPUR
             </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-[13.5px] leading-[20px] text-aurora-muted">
             Enter the email address associated with your SthalSync account to receive a password reset link.
           </p>
         </div>

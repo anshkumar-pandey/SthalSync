@@ -35,24 +35,24 @@ function AuthGateCard({
   secondaryLink?: { label: string; to: string; iconName?: string };
 }) {
   return (
-    <div className="relative min-h-screen bg-surface text-on-surface flex items-center justify-center p-6 overflow-hidden">
+    <div className="relative min-h-screen bg-aurora-bg text-aurora-text font-aurora-body flex items-center justify-center p-6 overflow-hidden">
       <AuroraBackdrop intensity="balanced" />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl shadow-lg p-6 flex flex-col gap-5 animate-surface-enter">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-aurora-border aurora-glass-card shadow-lg p-6 flex flex-col gap-5 animate-surface-enter">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-10 h-10 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0 shadow-sm">
             <MaterialIcon name={iconName} size={22} />
           </div>
           <div>
-            <span className="font-mono text-mono-sm text-primary block">
+            <span className="font-aurora-mono text-[11px] text-[#006C4F] dark:text-brand-emerald tracking-wider block">
               {tag}
             </span>
-            <h1 className="font-headline text-headline-md text-on-surface">
+            <h1 className="font-aurora-display font-bold text-[20px] leading-[26px] text-aurora-text">
               {title}
             </h1>
           </div>
         </div>
 
-        <p className="font-body text-body-sm text-on-surface-variant">
+        <p className="font-aurora-body text-[13.5px] leading-[20px] text-aurora-muted">
           {message}
         </p>
 
@@ -71,7 +71,7 @@ function AuthGateCard({
           {secondaryLink ? (
             <Link
               to={secondaryLink.to}
-              className="w-full min-h-11 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container hover:border-primary transition-colors duration-state-change"
+              className="w-full min-h-11 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text font-aurora-body font-semibold text-[13.5px] flex items-center justify-center gap-2 hover:border-border-hover transition-colors duration-state-change"
             >
               <MaterialIcon name={secondaryLink.iconName ?? 'arrow_back'} size={18} />
               <span>{secondaryLink.label}</span>
@@ -96,15 +96,15 @@ function AuthGateCard({
 
 export function AuthLoadingScreen() {
   return (
-    <div className="relative min-h-screen bg-surface text-on-surface flex items-center justify-center p-6 overflow-hidden">
+    <div className="relative min-h-screen bg-aurora-bg text-aurora-text font-aurora-body flex items-center justify-center p-6 overflow-hidden">
       <AuroraBackdrop intensity="balanced" />
-      <div className="relative z-10 rounded-2xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl shadow-lg px-6 py-5 flex items-center gap-3.5 animate-surface-enter">
-        <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+      <div className="relative z-10 rounded-full border border-aurora-border aurora-pill-chrome shadow-lg px-6 py-3.5 flex items-center gap-3.5 animate-surface-enter">
+        <div className="w-9 h-9 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
           <SthalSyncBrandMark size={18} variant="desktop" />
         </div>
         <div className="flex items-center gap-2.5">
-          <MaterialIcon name="progress_activity" size={18} className="spin-icon text-primary" />
-          <span className="font-mono text-mono-sm text-on-surface">
+          <MaterialIcon name="progress_activity" size={18} className="spin-icon text-[#006C4F] dark:text-brand-emerald" />
+          <span className="font-aurora-mono text-[11.5px] text-aurora-text tracking-wider">
             VERIFYING AUTHENTICATION SESSION...
           </span>
         </div>

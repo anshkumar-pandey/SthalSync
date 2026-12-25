@@ -46,20 +46,20 @@ export function AdminKpiCard({
 
   if (compact && fullWidthMobile) {
     return (
-      <div className="col-span-2 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3 flex items-center justify-between gap-2">
+      <div className="col-span-2 rounded-2xl border border-aurora-border aurora-glass-card p-3 flex items-center justify-between gap-2 font-aurora-body">
         <div>
-          <span className="font-label text-label-sm text-on-surface-variant block">
+          <span className="font-aurora-body font-semibold text-[12px] text-aurora-muted block">
             {label}
           </span>
           {sublabel ? (
-            <span className="font-mono text-mono-sm text-on-surface-variant">
+            <span className="font-aurora-mono text-[10.5px] text-aurora-muted">
               {sublabel}
             </span>
           ) : null}
         </div>
         <span
           className={cn(
-            'font-headline text-headline-md tabular-nums',
+            'font-aurora-mono font-bold text-[20px] tabular-nums',
             valClass
           )}
         >
@@ -72,23 +72,23 @@ export function AdminKpiCard({
   return (
     <div
       className={cn(
-        'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low flex flex-col',
+        'rounded-2xl border border-aurora-border aurora-glass-card flex flex-col font-aurora-body',
         compact ? 'p-3 gap-0.5' : 'p-4 gap-1.5'
       )}
     >
       <div className="flex items-center justify-between gap-1">
-        <span className="font-label text-label-sm text-on-surface-variant">
+        <span className="font-aurora-body font-semibold text-[12.5px] text-aurora-muted">
           {label}
         </span>
         {!compact && tagLabel ? (
-          <span className={cn('font-mono text-mono-sm', demoClass)}>{tagLabel}</span>
+          <span className={cn('font-aurora-mono text-[10.5px]', demoClass)}>{tagLabel}</span>
         ) : null}
       </div>
 
       <span
         className={cn(
-          'font-headline tabular-nums',
-          compact ? 'text-headline-md' : 'text-headline-lg',
+          'font-aurora-mono font-bold tabular-nums',
+          compact ? 'text-[20px]' : 'text-[26px] leading-[30px]',
           valClass
         )}
       >
@@ -96,7 +96,7 @@ export function AdminKpiCard({
       </span>
 
       {sublabel ? (
-        <span className={cn('font-mono text-mono-sm', subClass)}>
+        <span className={cn('font-aurora-mono text-[10.5px]', subClass)}>
           {sublabel}
         </span>
       ) : null}

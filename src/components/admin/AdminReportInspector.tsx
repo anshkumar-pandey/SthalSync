@@ -30,7 +30,7 @@ export function AdminReportInspector({
     return (
       <aside
         aria-label="Report inspector"
-        className="col-span-5 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-5 flex flex-col gap-2 shadow-sm"
+        className="col-span-5 rounded-2xl border border-aurora-border aurora-glass-card p-5 flex flex-col gap-2 shadow-sm"
       >
         <span className="font-mono text-mono-sm text-on-surface-variant">
           REPORT INSPECTOR
@@ -67,7 +67,7 @@ export function AdminReportInspector({
     return (
       <section
         aria-label="Selected report"
-        className="rounded-xl border border-amber-accent bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-md p-3.5 flex flex-col gap-3 shadow-sm"
+        className="rounded-2xl border border-[#9A5F12]/40 dark:border-brand-amber/50 aurora-glass-card p-4 flex flex-col gap-3 shadow-sm"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -108,7 +108,7 @@ export function AdminReportInspector({
             onClick={() => {
               void handleDecision('UNDER_REVIEW');
             }}
-            className="min-h-10 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm hover:border-primary disabled:opacity-60"
+            className="min-h-10 rounded-full border border-[#1F6FB8]/35 dark:border-brand-blue/35 bg-[#D8EEFF]/70 dark:bg-brand-blue/15 text-[#1F6FB8] dark:text-brand-blue font-aurora-body font-semibold text-[12px] disabled:opacity-60"
           >
             Under Review
           </button>
@@ -118,7 +118,7 @@ export function AdminReportInspector({
             onClick={() => {
               void handleDecision('VERIFIED');
             }}
-            className="min-h-10 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container disabled:opacity-60"
+            className="min-h-10 rounded-full bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] font-aurora-body font-semibold text-[12px] shadow-sm disabled:opacity-60"
           >
             Verify
           </button>
@@ -128,7 +128,7 @@ export function AdminReportInspector({
             onClick={() => {
               void handleDecision('REJECTED');
             }}
-            className="min-h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-restricted font-label text-label-sm disabled:opacity-60"
+            className="min-h-10 rounded-full border border-aurora-border bg-aurora-panel/90 text-restricted font-aurora-body font-semibold text-[12px] disabled:opacity-60"
           >
             Reject
           </button>
@@ -138,7 +138,7 @@ export function AdminReportInspector({
             onClick={() => {
               void handleDecision('RESOLVED');
             }}
-            className="min-h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-available font-label text-label-sm disabled:opacity-60"
+            className="min-h-10 rounded-full border border-[#9A5F12]/30 dark:border-brand-amber/35 bg-[#FFF0D6]/85 dark:bg-brand-amber/15 text-[#9A5F12] dark:text-brand-amber font-aurora-body font-semibold text-[12px] disabled:opacity-60"
           >
             Resolve
           </button>
@@ -150,7 +150,7 @@ export function AdminReportInspector({
   return (
     <aside
       aria-label="Report inspector"
-      className="col-span-5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-5 flex flex-col gap-4"
+      className="col-span-5 rounded-2xl border border-aurora-border aurora-glass-card p-5 flex flex-col gap-4 shadow-sm"
     >
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
         <div className="min-w-0">
@@ -224,14 +224,14 @@ export function AdminReportInspector({
       </div>
 
       {/* Review Actions (Strictly never alters underlying zone availability) */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           disabled={busy}
           onClick={() => {
             void handleDecision('UNDER_REVIEW');
           }}
-          className="min-h-10 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface font-label text-label-sm hover:border-primary transition-colors duration-state-change disabled:opacity-60"
+          className="min-h-10 rounded-full border border-[#1F6FB8]/35 dark:border-brand-blue/35 bg-[#D8EEFF]/70 dark:bg-brand-blue/15 text-[#1F6FB8] dark:text-brand-blue font-aurora-body font-semibold text-[12.5px] transition-colors duration-state-change disabled:opacity-60"
         >
           Mark Under Review
         </button>
@@ -241,7 +241,7 @@ export function AdminReportInspector({
           onClick={() => {
             void handleDecision('VERIFIED');
           }}
-          className="min-h-10 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container dark:hover:text-on-primary-container transition-colors duration-state-change disabled:opacity-60"
+          className="min-h-10 rounded-full bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] font-aurora-body font-semibold text-[12.5px] shadow-sm transition-colors duration-state-change disabled:opacity-60"
         >
           Verify Report
         </button>
@@ -251,7 +251,7 @@ export function AdminReportInspector({
           onClick={() => {
             void handleDecision('REJECTED');
           }}
-          className="min-h-10 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-restricted font-label text-label-sm hover:border-restricted transition-colors duration-state-change disabled:opacity-60"
+          className="min-h-10 rounded-full border border-aurora-border bg-aurora-panel/90 text-restricted font-aurora-body font-semibold text-[12.5px] hover:border-restricted transition-colors duration-state-change disabled:opacity-60"
         >
           Reject
         </button>
@@ -261,7 +261,7 @@ export function AdminReportInspector({
           onClick={() => {
             void handleDecision('RESOLVED');
           }}
-          className="min-h-10 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-available font-label text-label-sm hover:border-available transition-colors duration-state-change disabled:opacity-60"
+          className="min-h-10 rounded-full border border-[#9A5F12]/30 dark:border-brand-amber/35 bg-[#FFF0D6]/85 dark:bg-brand-amber/15 text-[#9A5F12] dark:text-brand-amber font-aurora-body font-semibold text-[12.5px] transition-colors duration-state-change disabled:opacity-60"
         >
           Resolve
         </button>

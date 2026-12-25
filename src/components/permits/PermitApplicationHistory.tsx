@@ -162,10 +162,10 @@ export function PermitApplicationHistory({
             actionLabel={hasCategories ? 'Submit Permit Application' : undefined}
           />
         ) : (
-          <div className="rounded-xl border border-card-border bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-aurora-border aurora-glass-card overflow-hidden shadow-sm">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container">
+                <tr className="border-b border-aurora-border bg-aurora-card/85">
                   <th
                     scope="col"
                     className="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant"

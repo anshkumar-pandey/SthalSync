@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HeritageAmbientBackground } from '@/components/HeritageAmbientBackground';
 import { MaterialIcon } from '@/components/MaterialIcon';
 import { getSavedStatusStyles } from '@/components/saved/savedStatusStyles';
 import type { GpsPermissionState } from '@/services/routingService';
@@ -83,27 +84,28 @@ export function RoutesPlanningPanel({
   return (
     <section
       aria-label="Route planning and alternatives"
-      className="w-[310px] lg:w-[390px] xl:w-[460px] shrink-0 border-r border-outline-variant bg-surface flex flex-col min-h-0"
+      className="relative overflow-hidden w-[310px] lg:w-[390px] xl:w-[460px] shrink-0 border-r border-aurora-border bg-aurora-bg flex flex-col min-h-0 font-aurora-body"
     >
+      <HeritageAmbientBackground preset="driver-routes" placement="contained" />
       {/* Top Planner Form */}
-      <div className="px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-gutter-md shrink-0">
+      <div className="relative z-10 px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-aurora-border bg-aurora-panel/85 backdrop-blur-md flex flex-col gap-gutter-md shrink-0">
         <div>
           <div className="flex items-center gap-gutter-sm mb-1">
-            <h1 className="font-headline text-headline-lg text-on-surface">
+            <h1 className="font-aurora-display font-bold text-[24px] leading-[28px] text-aurora-text">
               Nagpur Routes
             </h1>
-            <span className="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+            <span className="font-aurora-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#1F6FB8]/12 dark:bg-brand-blue/15 border border-[#1F6FB8]/30 dark:border-brand-blue/35 text-[#1F6FB8] dark:text-brand-blue">
               GOOGLE MAPS
             </span>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-aurora-body text-[13px] text-aurora-muted">
             Preview Nagpur parking coordinates and launch driving directions in Google Maps.
           </p>
         </div>
 
         {/* Origin & Destination Inputs */}
         <div className="flex flex-col gap-gutter-xs relative">
-          <div className="flex items-center rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-info focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+          <div className="flex items-center rounded-full border border-aurora-border bg-aurora-input/95 px-gutter-md py-1.5 focus-within:border-[#1F6FB8] dark:focus-within:border-brand-blue focus-within:bg-aurora-panel transition-colors duration-state-change">
             <span
               className={cn(
                 'w-2.5 h-2.5 rounded-full mr-gutter-sm shrink-0',
@@ -133,7 +135,7 @@ export function RoutesPlanningPanel({
           </div>
 
           <div ref={destContainerRef} className="relative">
-            <div className="flex items-center rounded-xl border border-card-border bg-surface-container-low dark:bg-surface-container px-gutter-md py-1.5 focus-within:border-info focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container transition-colors duration-state-change">
+            <div className="flex items-center rounded-full border border-aurora-border bg-aurora-input/95 px-gutter-md py-1.5 focus-within:border-[#1F6FB8] dark:focus-within:border-brand-blue focus-within:bg-aurora-panel transition-colors duration-state-change">
               <MaterialIcon
                 name="local_parking"
                 size={16}
@@ -228,10 +230,10 @@ export function RoutesPlanningPanel({
               aria-pressed={preferences.verified}
               onClick={() => onTogglePreference('verified')}
               className={cn(
-                'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'inline-flex items-center gap-1 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                 preferences.verified
-                  ? 'bg-primary text-on-primary border border-primary'
-                  : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#1F6FB8] text-white dark:bg-brand-blue dark:text-[#00253A] border border-transparent'
+                  : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text'
               )}
             >
               <MaterialIcon name="verified" size={14} />
@@ -242,10 +244,10 @@ export function RoutesPlanningPanel({
               aria-pressed={preferences.wide}
               onClick={() => onTogglePreference('wide')}
               className={cn(
-                'inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'inline-flex items-center gap-1 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                 preferences.wide
-                  ? 'bg-primary text-on-primary border border-primary'
-                  : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#1F6FB8] text-white dark:bg-brand-blue dark:text-[#00253A] border border-transparent'
+                  : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text'
               )}
             >
               <span>Off-Street / Covered</span>
@@ -256,7 +258,7 @@ export function RoutesPlanningPanel({
             type="button"
             onClick={onCalculateRoute}
             disabled={uiState === 'calculating'}
-            className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container dark:hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-full bg-[#1F6FB8] hover:bg-[#195E9D] text-white dark:bg-brand-blue dark:hover:bg-[#5AC8FF] dark:text-[#00253A] font-aurora-body font-semibold text-[13.5px] shadow-sm transition-colors duration-state-change active:scale-[0.98] disabled:opacity-60"
           >
             <MaterialIcon name="directions" size={18} />
             <span>
@@ -304,7 +306,7 @@ export function RoutesPlanningPanel({
       ) : null}
 
       {/* Route Alternatives List or Empty State */}
-      <div className="flex-1 overflow-y-auto px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm">
+      <div className="relative z-10 flex-1 overflow-y-auto px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between">
           <span className="font-mono text-mono-sm text-on-surface-variant">
             APPROACH OPTIONS
@@ -338,10 +340,10 @@ export function RoutesPlanningPanel({
                   type="button"
                   onClick={() => onSelectRoute(route.id)}
                   className={cn(
-                    'text-left w-full rounded border p-gutter-md transition-colors duration-state-change',
+                    'text-left w-full rounded-2xl border aurora-glass-card p-gutter-md transition-colors duration-state-change',
                     isSelected
-                      ? 'border-primary bg-surface-container-lowest dark:bg-surface-container-high'
-                      : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:border-on-surface-variant'
+                      ? 'border-[#1F6FB8] dark:border-brand-blue ring-1 ring-[#1F6FB8]/30 dark:ring-brand-blue/35 shadow-sm'
+                      : 'border-aurora-border hover:border-border-hover'
                   )}
                 >
                   <div className="flex items-start justify-between gap-gutter-sm mb-1">

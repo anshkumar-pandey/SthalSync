@@ -26,13 +26,13 @@ export function AuthButton({
       type={type}
       disabled={isDisabled}
       className={cn(
-        'w-full min-h-11 px-4 py-2 rounded-xl font-label text-label-lg flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.99] motion-reduce:active:scale-100 disabled:opacity-75 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'w-full min-h-11 px-4 py-2.5 rounded-full font-aurora-body font-semibold text-[14px] flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.99] motion-reduce:active:scale-100 disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-border',
         variant === 'primary' &&
-          'bg-primary text-on-primary shadow-sm hover:bg-primary-container dark:hover:text-on-primary-container',
+          'bg-[#006C4F] hover:bg-[#05815F] text-white dark:bg-brand-emerald dark:hover:bg-[#24E3B0] dark:text-[#002B1E] shadow-[0_8px_20px_-6px_rgba(0,108,79,0.45)] dark:shadow-[0_8px_22px_-6px_rgba(16,214,160,0.42)]',
         variant === 'secondary' &&
-          'border border-card-border bg-surface-container-low/85 dark:bg-surface-container/75 text-on-surface hover:bg-surface-container hover:border-border-hover',
+          'border border-aurora-border bg-aurora-panel/85 text-aurora-text hover:bg-aurora-card hover:border-border-hover',
         variant === 'google' &&
-          'border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/80 text-on-surface hover:bg-surface-container hover:border-border-hover'
+          'border border-aurora-border bg-aurora-panel/90 text-aurora-text hover:bg-aurora-card hover:border-border-hover'
       )}
       {...props}
     >

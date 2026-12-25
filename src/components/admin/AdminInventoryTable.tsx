@@ -67,8 +67,8 @@ export function AdminInventoryTable({
               key={zone.id}
               onClick={() => onSelectZone(zone.id)}
               className={cn(
-                'rounded border bg-surface-container-lowest dark:bg-surface-container-low p-3.5 flex flex-col gap-2 transition-colors duration-state-change cursor-pointer',
-                selected ? 'border-primary' : 'border-outline-variant'
+                'rounded-2xl border aurora-glass-card p-3.5 flex flex-col gap-2 transition-colors duration-state-change cursor-pointer',
+                selected ? 'border-[#1F6FB8] dark:border-brand-blue ring-1 ring-brand-blue/30' : 'border-aurora-border hover:border-border-hover'
               )}
             >
               <div className="flex items-start justify-between gap-2">
@@ -117,8 +117,8 @@ export function AdminInventoryTable({
   }
 
   return (
-    <div className="col-span-8 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low overflow-hidden">
-      <div className="px-4 py-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container flex items-center justify-between gap-2">
+    <div className="col-span-8 rounded-2xl border border-aurora-border aurora-glass-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-aurora-border bg-aurora-card/85 flex items-center justify-between gap-2">
         <span className="font-label text-label-lg text-on-surface">
           Registered Nagpur Parking Zones
         </span>

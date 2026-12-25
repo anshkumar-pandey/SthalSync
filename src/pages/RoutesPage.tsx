@@ -329,7 +329,7 @@ export function RoutesPage() {
   return (
     <>
       {isDesktop ? (
-        <div className="min-h-screen md:h-screen flex bg-surface text-on-surface overflow-x-hidden">
+        <div className="min-h-screen md:h-screen flex bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
           <LeftNavRail
             activeSection={permitsOpen ? 'permits' : 'routes'}
             onSelectSection={() => {}}
@@ -340,7 +340,7 @@ export function RoutesPage() {
 
           <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
             {/* Top Contextual Telemetry Header */}
-            <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
+            <header className="h-16 shrink-0 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-20">
               <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
                 <div className="flex items-baseline gap-gutter-sm">
                   <span className="font-headline text-headline-md text-on-surface tracking-tight">
@@ -584,8 +584,8 @@ export function RoutesPage() {
           </div>
         </div>
       ) : (
-        <div className="h-dvh min-h-[640px] flex flex-col bg-surface text-on-surface overflow-hidden">
-          <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest/90 dark:bg-surface-container-low/90 backdrop-blur-xl border-b border-outline-variant z-30 shrink-0 flex flex-col gap-gutter-sm">
+        <div className="h-dvh min-h-[640px] flex flex-col bg-aurora-bg text-aurora-text font-aurora-body overflow-hidden">
+          <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-aurora-panel/90 backdrop-blur-xl border-b border-aurora-border z-30 shrink-0 flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm min-w-0">
                 <button

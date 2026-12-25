@@ -64,15 +64,15 @@ export function PermitOverviewCards({
         {cards.map((card) => (
           <div
             key={card.id}
-            className="w-36 shrink-0 text-left rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-sm flex flex-col gap-1"
+            className="w-36 shrink-0 text-left rounded-2xl border aurora-glass-card p-gutter-sm flex flex-col gap-1"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="font-label text-label-sm text-on-surface-variant">
+              <span className="font-aurora-body font-semibold text-[12px] text-aurora-muted">
                 {card.mobileLabel}
               </span>
               <MaterialIcon name={card.iconName} size={15} className={card.iconColorClass} />
             </div>
-            <span className="font-mono text-mono-lg text-on-surface tabular-nums">
+            <span className="font-aurora-mono text-[20px] font-bold text-aurora-text tabular-nums">
               {card.value}
             </span>
           </div>
@@ -90,20 +90,20 @@ export function PermitOverviewCards({
         <div
           key={card.id}
           className={cn(
-            'rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs'
+            'rounded-2xl border aurora-glass-card p-gutter-md flex flex-col gap-gutter-xs'
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-label text-label-sm text-on-surface-variant">
+            <span className="font-aurora-body font-semibold text-[12.5px] text-aurora-muted">
               {card.desktopLabel}
             </span>
             <MaterialIcon name={card.iconName} size={18} className={card.iconColorClass} />
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-mono text-headline-lg text-on-surface tabular-nums">
+            <span className="font-aurora-mono text-[26px] font-bold text-aurora-text tabular-nums">
               {card.value}
             </span>
-            <span className="font-mono text-mono-sm text-primary">NAGPUR</span>
+            <span className="font-aurora-mono text-[10.5px] text-[#006C4F] dark:text-brand-emerald">NAGPUR</span>
           </div>
         </div>
       ))}

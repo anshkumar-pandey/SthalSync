@@ -8,7 +8,19 @@ import { SettingsModal, ToastBanner } from '@/components/Overlays';
 import { useAdmin } from '@/context/AdminContext';
 import { useAuth } from '@/context/AuthContext';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import {
+  HeritageAmbientBackground,
+  type HeritagePreset,
+} from '@/components/HeritageAmbientBackground';
 import { ThemeModeSelector } from '@/components/ThemeModeSelector';
+
+const SECTION_HERITAGE_PRESET: Record<AdminSectionId, HeritagePreset> = {
+  overview: 'admin-overview',
+  inventory: 'admin-inventory',
+  reports: 'admin-reports',
+  analytics: 'admin-analytics',
+  governance: 'admin-governance',
+};
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { AdminSectionId } from '@/types/admin';
 
@@ -128,8 +140,12 @@ export function AdminLayout({
   return (
     <>
       {isDesktopOrTablet ? (
-        <div className="relative min-h-screen w-full flex bg-surface text-on-surface overflow-x-hidden">
-      <AuroraBackdrop intensity="subtle" />
+        <div className="relative min-h-screen w-full flex bg-aurora-bg text-aurora-text font-aurora-body overflow-x-hidden">
+          <HeritageAmbientBackground
+            preset={SECTION_HERITAGE_PRESET[activeSection]}
+            placement="contained"
+          />
+          <AuroraBackdrop intensity="subtle" className="opacity-40" />
           <AdminSidebar
             activeSection={activeSection}
             activeReportCount={openReportCount}
@@ -137,18 +153,18 @@ export function AdminLayout({
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
-          <div className="flex-1 min-w-0 flex flex-col">
-            <header className="px-4 lg:px-6 py-3.5 border-b border-outline-variant bg-surface-container-low/90 dark:bg-surface-container-lowest/85 backdrop-blur-xl flex items-center justify-between gap-3 flex-wrap relative z-20">
+          <div className="relative z-10 flex-1 min-w-0 flex flex-col">
+            <header className="px-4 lg:px-6 py-3.5 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl flex items-center justify-between gap-3 flex-wrap relative z-20">
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="font-headline text-headline-md text-on-surface">
+                  <h1 className="font-aurora-display font-bold text-[20px] leading-[26px] text-aurora-text">
                     {title}
                   </h1>
-                  <span className="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant text-primary">
+                  <span className="font-aurora-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#006C4F]/10 dark:bg-brand-emerald/15 border border-[#006C4F]/25 dark:border-brand-emerald/35 text-[#006C4F] dark:text-brand-emerald">
                     NAGPUR · {backendUser?.role ?? 'AUTH'}
                   </span>
                 </div>
-                <p className="font-body text-body-sm text-on-surface-variant">
+                <p className="font-aurora-body text-[12.5px] text-aurora-muted">
                   {subtitle}
                 </p>
               </div>
@@ -231,8 +247,12 @@ export function AdminLayout({
           </div>
         </div>
       ) : (
-        <div className="h-[100dvh] w-full flex flex-col bg-surface text-on-surface overflow-hidden">
-          <header className="px-4 pt-4 pb-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container-lowest flex flex-col gap-2.5 shrink-0">
+        <div className="relative h-[100dvh] w-full flex flex-col bg-aurora-bg text-aurora-text font-aurora-body overflow-hidden">
+          <HeritageAmbientBackground
+            preset={SECTION_HERITAGE_PRESET[activeSection]}
+            placement="contained"
+          />
+          <header className="relative z-20 px-4 pt-4 pb-3 border-b border-aurora-border bg-aurora-panel/90 backdrop-blur-xl flex flex-col gap-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <button
@@ -318,7 +338,7 @@ export function AdminLayout({
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+          <main className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col gap-4">
             {renderStateBanner()}
             {children}
           </main>

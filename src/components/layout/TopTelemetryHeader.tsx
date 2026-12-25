@@ -37,24 +37,24 @@ export function TopTelemetryHeader({
   onToggleNotifications,
 }: TopTelemetryHeaderProps) {
   return (
-    <header className="h-16 shrink-0 border-b border-outline-variant bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative">
+    <header className="h-16 shrink-0 border-b border-aurora-border bg-aurora-panel/88 backdrop-blur-xl px-4 lg:px-gutter-xl flex items-center justify-between gap-3 lg:gap-gutter-lg z-30 relative font-aurora-body">
       {/* Brand Wordmark + Contextual Location */}
       <div className="flex items-center gap-3 lg:gap-gutter-lg shrink-0">
         <div className="flex items-baseline gap-gutter-sm">
-          <span className="font-headline text-headline-md text-on-surface tracking-tight">
+          <span className="font-aurora-display font-bold text-[17px] text-aurora-text tracking-tight">
             SthalSync
           </span>
-          <span className="hidden lg:inline font-mono text-mono-sm text-on-surface-variant">
+          <span className="hidden lg:inline font-aurora-mono text-[11px] text-aurora-muted">
             URBAN INTEL
           </span>
         </div>
-        <div className="h-5 w-px bg-outline-variant hidden xl:block" />
+        <div className="h-5 w-px bg-aurora-border hidden xl:block" />
         <div className="hidden xl:flex items-center gap-gutter-xs">
-          <MaterialIcon name="near_me" size={16} className="text-primary" />
-          <span className="font-label text-label-lg text-on-surface">
+          <span className="w-2 h-2 rounded-full bg-[#006C4F] dark:bg-brand-emerald" />
+          <span className="font-aurora-body font-semibold text-[13px] text-aurora-text">
             Nagpur, MH
           </span>
-          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+          <span className="font-aurora-mono text-[11px] text-aurora-muted tabular-nums">
             21.1458° N
           </span>
         </div>
@@ -76,7 +76,7 @@ export function TopTelemetryHeader({
         <div
           role="group"
           aria-label="Vehicle type"
-          className="inline-flex rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 p-0.5"
+          className="inline-flex rounded-full border border-aurora-border bg-aurora-card/85 p-0.5"
         >
           {VEHICLES.map(({ id, label, iconName }) => {
             const active = vehicleMode === id;
@@ -87,13 +87,13 @@ export function TopTelemetryHeader({
                 aria-pressed={active}
                 onClick={() => onVehicleChange(id)}
                 className={cn(
-                  'inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-lg font-label text-label-sm transition-colors duration-state-change',
+                  'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full font-aurora-mono text-[11.5px] font-semibold transition-colors duration-state-change',
                   active
-                    ? 'bg-surface-container-lowest dark:bg-surface-container-highest text-primary border border-card-border shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface border border-transparent'
+                    ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                    : 'text-aurora-muted hover:text-aurora-text border border-transparent'
                 )}
               >
-                <MaterialIcon name={iconName} size={16} />
+                <MaterialIcon name={iconName} size={15} />
                 <span>{label}</span>
               </button>
             );
@@ -106,14 +106,14 @@ export function TopTelemetryHeader({
           type="button"
           onClick={onToggleNotifications}
           aria-label="Notifications"
-          className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-on-surface hover:border-border-hover flex items-center justify-center transition-colors duration-state-change"
+          className="relative w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text hover:border-border-hover flex items-center justify-center transition-colors duration-state-change"
         >
           <MaterialIcon name="notifications" size={18} />
           {unreadAlerts ? (
             <span
               role="status"
               aria-label="New telemetry alert"
-              className="absolute top-2 right-2 w-2 h-2 rounded-full bg-available"
+              className="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-emerald"
             />
           ) : null}
         </button>

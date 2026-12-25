@@ -42,7 +42,7 @@ export function ThemeModeSelector({
         aria-label={`Theme mode: ${theme}. Tap to switch to ${nextMode}.`}
         title={`Appearance: ${theme} (tap for ${nextMode})`}
         className={cn(
-          'w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 hover:border-primary/60 text-on-surface flex items-center justify-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+          'w-9 h-9 rounded-full border border-aurora-border bg-aurora-card/90 hover:border-border-hover text-aurora-text flex items-center justify-center shadow-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
           className
         )}
       >
@@ -67,10 +67,10 @@ export function ThemeModeSelector({
               onClick={() => setTheme(mode)}
               aria-pressed={selected}
               className={cn(
-                'flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                'flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl border font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                 selected
                   ? 'border-primary bg-primary/15 text-primary shadow-sm'
-                  : 'border-card-border bg-surface-container-low/80 dark:bg-surface-container/70 text-on-surface-variant hover:text-on-surface hover:border-border-hover'
+                  : 'border-aurora-border bg-aurora-card/80 text-aurora-muted hover:text-aurora-text hover:border-border-hover'
               )}
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function ThemeModeSelector({
       role="group"
       aria-label="Theme selector"
       className={cn(
-        'inline-flex items-center gap-0.5 p-1 rounded-full border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 backdrop-blur-md',
+        'inline-flex items-center gap-0.5 p-1 rounded-full border border-aurora-border aurora-pill-chrome shadow-sm',
         className
       )}
     >

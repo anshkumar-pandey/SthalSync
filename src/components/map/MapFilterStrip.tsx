@@ -27,7 +27,7 @@ export function MapFilterStrip({
       <div
         role="group"
         aria-label="Zone availability filters"
-        className="flex items-center gap-gutter-xs pointer-events-auto bg-surface-container-lowest/90 dark:bg-surface-container/90 backdrop-blur-xl border border-card-border rounded-xl p-1 shadow-md"
+        className="flex items-center gap-1 pointer-events-auto aurora-pill-chrome border border-aurora-border rounded-full p-1 shadow-md"
       >
         {DESKTOP_FILTERS.map(({ id, label }) => {
           const active = value === id;
@@ -38,10 +38,10 @@ export function MapFilterStrip({
               aria-pressed={active}
               onClick={() => onChange(id)}
               className={cn(
-                'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg font-label text-label-sm transition-colors duration-state-change',
+                'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                 active
-                  ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface'
+                  ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] shadow-sm'
+                  : 'text-aurora-muted hover:bg-aurora-card/80 hover:text-aurora-text'
               )}
             >
               <span>{label}</span>
@@ -51,9 +51,9 @@ export function MapFilterStrip({
       </div>
 
       {/* Live Availability Telemetry Counter */}
-      <div className="pointer-events-auto inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/90 backdrop-blur-xl shadow-md">
-        <span className="w-2 h-2 rounded-full bg-available" />
-        <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+      <div className="pointer-events-auto inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full border border-aurora-border aurora-pill-chrome shadow-md">
+        <span className="w-2 h-2 rounded-full bg-brand-emerald" />
+        <span className="font-aurora-mono text-[11px] font-semibold text-[#006C4F] dark:text-brand-emerald tabular-nums">
           {animatedCount} {animatedCount === 1 ? 'BAY' : 'BAYS'} OPEN NEARBY
         </span>
       </div>

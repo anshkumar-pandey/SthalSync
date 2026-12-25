@@ -57,7 +57,7 @@ export function MobileHeaderDock({
     vehicleMode === 'bike' ? '2W' : vehicleMode === 'ev' ? 'EV' : '4W';
 
   return (
-    <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-surface-container-lowest/85 dark:bg-surface-container-low/85 backdrop-blur-xl border-b border-outline-variant z-30 flex flex-col gap-gutter-sm shrink-0">
+    <header className="px-gutter-lg pt-gutter-md pb-gutter-sm bg-aurora-panel/90 backdrop-blur-xl border-b border-aurora-border z-30 flex flex-col gap-gutter-sm shrink-0 font-aurora-body">
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm min-w-0">
           {onOpenMenu ? (
@@ -65,19 +65,19 @@ export function MobileHeaderDock({
               type="button"
               onClick={onOpenMenu}
               aria-label="Open navigation menu"
-              className="w-9 h-9 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface flex items-center justify-center shrink-0 hover:border-primary transition-colors duration-state-change"
+              className="w-9 h-9 rounded-full border border-aurora-border bg-aurora-card/85 text-aurora-text flex items-center justify-center shrink-0 hover:border-border-hover transition-colors duration-state-change"
             >
               <MaterialIcon name="menu" size={20} />
             </button>
           ) : null}
-          <div className="w-8 h-8 rounded bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container dark:border dark:border-primary/30 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#006C4F] dark:bg-brand-emerald/20 dark:border dark:border-brand-emerald/40 text-white dark:text-brand-emerald flex items-center justify-center shrink-0">
             <SthalSyncBrandMark size={18} variant="mobile" />
           </div>
           <div className="min-w-0">
-            <span className="font-headline text-headline-md text-on-surface block leading-none">
+            <span className="font-aurora-display font-bold text-[16px] text-aurora-text block leading-none">
               SthalSync
             </span>
-            <span className="font-mono text-mono-sm text-on-surface-variant truncate block mt-0.5">
+            <span className="font-aurora-mono text-[10px] text-[#006C4F] dark:text-brand-emerald truncate block mt-0.5">
               NAGPUR · MAHARASHTRA
             </span>
           </div>
@@ -88,9 +88,9 @@ export function MobileHeaderDock({
             type="button"
             onClick={onCycleVehicle}
             aria-label={`Vehicle type: ${vehicleLabel}`}
-            className="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-xl border border-card-border bg-surface-container-low/85 dark:bg-surface-container/80 text-primary font-label text-label-sm"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-aurora-border bg-aurora-card/90 text-[#006C4F] dark:text-brand-emerald font-aurora-mono text-[11px] font-semibold"
           >
-            <MaterialIcon name={vehicleIconName} size={16} />
+            <MaterialIcon name={vehicleIconName} size={15} />
             <span>{vehicleLabel}</span>
           </button>
 
@@ -100,11 +100,11 @@ export function MobileHeaderDock({
             type="button"
             onClick={onToggleNotifications}
             aria-label="Notifications"
-            className="relative w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-on-surface flex items-center justify-center"
+            className="relative w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-aurora-text flex items-center justify-center"
           >
             <MaterialIcon name="notifications" size={18} />
             {unreadAlerts ? (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-available" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-emerald" />
             ) : null}
           </button>
 
@@ -113,7 +113,7 @@ export function MobileHeaderDock({
               type="button"
               onClick={onOpenAccount}
               aria-label="Driver account and reports"
-              className="w-9 h-9 rounded-xl border border-card-border bg-surface-container-lowest/90 dark:bg-surface-container/85 text-primary flex items-center justify-center"
+              className="w-9 h-9 rounded-full border border-aurora-border bg-aurora-panel/90 text-[#006C4F] dark:text-brand-emerald flex items-center justify-center"
             >
               <MaterialIcon name="person" size={18} />
             </button>
@@ -145,10 +145,10 @@ export function MobileHeaderDock({
               aria-pressed={active}
               onClick={() => onFilterChange(id)}
               className={cn(
-                'shrink-0 px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change',
+                'shrink-0 px-3 py-1 rounded-full font-aurora-body font-semibold text-[12px] transition-colors duration-state-change',
                 active
-                  ? 'bg-primary text-on-primary border border-primary'
-                  : 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant'
+                  ? 'bg-[#006C4F] text-white dark:bg-brand-emerald dark:text-[#002B1E] border border-transparent'
+                  : 'border border-aurora-border bg-aurora-panel/90 text-aurora-muted hover:text-aurora-text'
               )}
             >
               {label}
